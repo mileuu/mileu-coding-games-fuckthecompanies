@@ -17,30 +17,32 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100%}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit}
-.wrap{max-width:900px;margin:0 auto;padding:20px max(16px,4vw) 48px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-h1{font:600 clamp(22px,3.4vw,30px)/1.1 Inter,sans-serif;letter-spacing:-.03em;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(16px,3vw) 16px;height:100%;min-height:520px;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font:600 clamp(18px,2.6vw,26px)/1.15 Inter,sans-serif;letter-spacing:-.03em;margin:0}
 h2{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;margin:0 0 2px}
 .ghost{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
 .ghost:hover{color:var(--ink);border-color:#55555c}
-.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
-.sc{background:var(--bg);padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:inset 0 -2px 0 transparent}
-.sc.giver{box-shadow:inset 0 -2px 0 var(--c)}
-.sc .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-.sc .nm{flex:1;font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc .pt{font:600 26px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;flex:none}
+.sc{background:var(--c);color:#000;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;outline:3px solid transparent;outline-offset:3px}
+.sc.giver{outline-color:#fff}
+.sc .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .gv{font-size:12px;font-weight:600;background:#000;color:#fff;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sc .pt{font:700 28px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
 .sc .adj{display:flex;flex-direction:column;gap:2px}
-.sc .adj button{background:none;border:0;color:#55555c;cursor:pointer;width:24px;height:18px;line-height:1;padding:0;font-size:11px}
-.sc .adj button:hover{color:var(--ink)}
-.fig{position:relative;aspect-ratio:2/1.08;touch-action:none;cursor:crosshair;margin-top:8px}
+.sc .adj button{background:none;border:0;color:rgba(0,0,0,.45);cursor:pointer;width:24px;height:18px;line-height:1;padding:0;font-size:11px}
+.sc .adj button:hover{color:#000}
+.fig{position:relative;flex:1 1 auto;min-height:160px;touch-action:none;cursor:crosshair;margin-top:10px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ends{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:4px 0 0}
+.ends{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:4px 0 0}
 .ends .e{font:600 clamp(17px,3vw,24px)/1.15 Inter,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
 .ends .e:last-child{text-align:right}
 .ends .arr{color:#3a3a40}
-.panel{margin-top:28px;border-top:1px solid var(--line);padding-top:22px;display:grid;gap:14px}
+.panel{flex:none;margin-top:12px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;max-height:55%;overflow:auto}
+.panel.col{display:grid;justify-content:stretch}
 .panel p{margin:0;color:var(--mute);max-width:62ch}
 .panel p b{color:var(--ink);font-weight:500}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -50,19 +52,22 @@ h2{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;margin:0 0 2px}
 .btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.sec:hover{border-color:#55555c}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.tag{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink)}
-.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.res div{background:var(--bg);padding:12px 14px;box-shadow:inset 0 2px 0 var(--c)}
-.res b{display:block;font:600 28px/1.15 Inter,sans-serif}
-.res span{color:var(--mute);font-size:14px}
+.tag{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--c);color:#000;font-weight:600}
+.locked{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mute);font-size:14px}
+.res{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 320px}
+.res div{background:var(--c);color:#000;border-radius:12px;padding:8px 14px;flex:1 1 120px;display:flex;align-items:baseline;gap:10px}
+.res b{font:700 26px/1.1 Inter,sans-serif}
+.res span{font-size:14px;font-weight:500}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:30px;height:30px;border-radius:50%;border:0;background:var(--v);cursor:pointer;outline:2px solid transparent;outline-offset:2px}
+.sw button[aria-pressed=true]{outline-color:#fff}
+.tm{display:grid;gap:8px;padding:12px;border-radius:12px;border:1px solid var(--line);box-shadow:inset 4px 0 0 var(--c)}
 label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
 input[type=text],input[type=number]{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
 input:focus{border-color:#55555c}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-.win{font:700 clamp(28px,6vw,48px)/1.05 Inter,sans-serif;letter-spacing:-.03em;color:var(--c)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.win{font:700 clamp(24px,4vw,40px)/1.05 Inter,sans-serif;letter-spacing:-.03em;color:var(--c)}
+@media(max-height:620px){.wrap{height:auto}.fig{min-height:240px}}
 </style>
 </head>
 <body>
@@ -72,16 +77,17 @@ input:focus{border-color:#55555c}
     <div class="row"><button class="ghost" id="newCard" type="button">New card</button><button class="ghost" id="setupBtn" type="button">Teams &amp; settings</button></div>
   </header>
   <div class="scores" id="scores"></div>
-  <div class="fig" id="fig"><svg id="dial" viewBox="0 0 400 216" aria-label="Dial"></svg></div>
+  <div class="fig" id="fig"><svg id="dial" viewBox="0 0 400 216" preserveAspectRatio="xMidYMax meet" aria-label="Dial"></svg></div>
   <div class="ends"><div class="e" id="left"></div><div class="arr">⟷</div><div class="e" id="right"></div></div>
   <div class="panel" id="panel" aria-live="polite"></div>
 </div>
 <script>
 {
-const COLORS=['#2fd0e0','#b6e33c','#c58bff','#ffffff'];
+const PAL=['#2fd0e0','#b6e33c','#c58bff','#ff7ac6','#4d8bff','#2ee59d','#d9b38c','#ffffff'];
+const C=i=>st.teams[i].c||PAL[i];
 const CARDS=[["Hot","Cold"],["Overrated","Underrated"],["Useless","Useful"],["Boring","Exciting"],["Cheap","Expensive"],["Healthy","Unhealthy"],["Easy to spell","Hard to spell"],["Smells bad","Smells good"],["Sad song","Happy song"],["Normal pet","Weird pet"],["Soft","Hard"],["Villain","Hero"],["Rough","Smooth"],["Fantasy","Reality"],["Old-fashioned","Futuristic"],["Small talk topic","Deep talk topic"],["Bad habit","Good habit"],["Forgettable","Unforgettable"],["Easy job","Hard job"],["Quiet place","Loud place"],["Mild","Spicy"],["Casual","Formal"],["Bad movie","Great movie"],["Ugly animal","Cute animal"],["Fragile","Indestructible"],["Morning thing","Night thing"],["Underpaid","Overpaid"],["Unknown","Famous"],["Dangerous","Safe"],["Snack","Meal"],["Lazy sport","Exhausting sport"],["Mainstream","Niche"],["Basic","Fancy"],["Tastes bad","Tastes good"],["Short-lived","Lasts forever"],["Wet","Dry"],["Unpopular opinion","Popular opinion"],["Bad gift","Great gift"],["Kid's food","Adult food"],["Peaceful","Chaotic"],["Low skill","High skill"],["Thing to do alone","Thing to do with friends"],["Ethical","Unethical"],["Disgusting","Delicious"],["Tiny","Huge"],["Annoying","Charming"],["Worst superpower","Best superpower"],["Unreliable","Reliable"],["Romantic","Unromantic"],["Cheesy pickup line","Smooth pickup line"],["Normal thing to own","Weird thing to own"],["Underrated city","Overrated city"],["Smart","Dumb"],["Light","Heavy"],["Comedy","Drama"],["Relaxing","Stressful"],["Rare","Common"],["Good for a first date","Bad for a first date"],["Introvert activity","Extrovert activity"],["Sweet","Savory"],["Analog","Digital"],["Guilty pleasure","Proud pleasure"],["Ordinary","Magical"],["Classy","Trashy"],["Waste of money","Worth every cent"],["Feels like 5 minutes","Feels like 5 hours"],["Bad name for a boat","Great name for a boat"],["Simple","Complicated"],["Calm animal","Wild animal"],["Inside","Outside"]];
 const W=0.04; // width of one scoring band as a share of the dial
-const st={teams:[{n:"Team A",s:0},{n:"Team B",s:0}],goal:10,round:0,phase:'setup',card:null,target:.5,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[]};
+const st={teams:[{n:"Team A",s:0,c:PAL[0]},{n:"Team B",s:0,c:PAL[1]}],goal:10,round:0,phase:'setup',card:null,target:.5,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -107,8 +113,8 @@ function draw(){
   }
   h+=`<path d="M10 200A190 190 0 0 1 390 200" fill="none" stroke="#fff" stroke-width="1.5"/><line x1="4" y1="200" x2="396" y2="200" stroke="#26262a" stroke-width="1"/>`;
   const needles=[];
-  if(st.phase==='reveal')st.guesses.forEach((g,i)=>{if(g!=null)needles.push([g,COLORS[i]])});
-  if(st.phase==='guess')needles.push([st.pos,COLORS[st.order[st.turn]]]);
+  if(st.phase==='reveal')st.guesses.forEach((g,i)=>{if(g!=null)needles.push([g,C(i)])});
+  if(st.phase==='guess')needles.push([st.pos,C(st.order[st.turn])]);
   needles.forEach(([v,c])=>{const p=pt(v,186);h+=`<line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="${c}"/>`});
   h+=`<circle cx="200" cy="200" r="5" fill="#fff"/>`;
   $('dial').innerHTML=h;
@@ -116,28 +122,28 @@ function draw(){
 }
 function scores(){
   const g=st.round%st.teams.length;
-  $('scores').innerHTML=st.teams.map((t,i)=>`<div class="sc${st.phase!=='setup'&&i===g?' giver':''}" style="--c:${COLORS[i]}"><span class="dot"></span><span class="nm">${esc(t.n)}</span><span class="pt">${t.s}</span><span class="adj"><button type="button" data-adj="${i}" data-d="1" aria-label="Add a point to ${esc(t.n)}">▲</button><button type="button" data-adj="${i}" data-d="-1" aria-label="Remove a point from ${esc(t.n)}">▼</button></span></div>`).join('');
+  $('scores').innerHTML=st.teams.map((t,i)=>`<div class="sc${st.phase!=='setup'&&i===g?' giver':''}" style="--c:${C(i)}"><span class="nm">${esc(t.n)}</span>${st.phase!=='setup'&&i===g?'<span class="gv">clue</span>':''}<span class="pt">${t.s}</span><span class="adj"><button type="button" data-adj="${i}" data-d="1" aria-label="Add a point to ${esc(t.n)}">▲</button><button type="button" data-adj="${i}" data-d="-1" aria-label="Remove a point from ${esc(t.n)}">▼</button></span></div>`).join('');
 }
-const tag=i=>`<span class="tag" style="--c:${COLORS[i]}">${esc(st.teams[i].n)}</span>`;
+const tag=i=>`<span class="tag" style="--c:${C(i)}">${esc(st.teams[i].n)}</span>`;
 function panel(){
   const P=$('panel'),g=st.round%st.teams.length;let h='';
+  P.className=st.phase==='setup'?'panel col':'panel';
   if(st.phase==='setup'){
-    h=`<h2>Teams &amp; settings</h2><p>Every team guesses on the <b>same clue</b>. Each round one team sends a clue-giver, who peeks at the target and says a clue out loud. Then every team takes a turn at the dial, secretly. Bullseye <b>+3</b>, next band <b>+2</b>, outer band <b>+1</b>.</p>
-    <div class="grid2">${st.teams.map((t,i)=>`<label>Team ${i+1} name<input type="text" id="tn${i}" value="${esc(t.n)}" maxlength="24"></label>`).join('')}<label>Points to win<input type="number" id="goal" min="1" max="99" value="${st.goal}"></label></div>
-    <div class="row">${st.teams.length<4?'<button class="btn sec" id="addT" type="button">Add a team</button>':''}${st.teams.length>2?'<button class="btn sec" id="remT" type="button">Remove last team</button>':''}</div>
+    h=`<h2>Teams</h2><div class="grid2">${st.teams.map((t,i)=>`<div class="tm" style="--c:${C(i)}"><label>Team ${i+1} name<input type="text" id="tn${i}" value="${esc(t.n)}" maxlength="24"></label><div class="sw" role="group" aria-label="Colour for team ${i+1}">${PAL.map(v=>`<button type="button" data-col="${i}" data-v="${v}" style="--v:${v}" aria-label="Colour ${v}" aria-pressed="${C(i)===v}"></button>`).join('')}</div></div>`).join('')}</div>
+    <div class="row"><label style="width:140px">Points to win<input type="number" id="goal" min="1" max="99" value="${st.goal}"></label>${st.teams.length<4?'<button class="btn sec" id="addT" type="button" style="align-self:end">Add a team</button>':''}${st.teams.length>2?'<button class="btn sec" id="remT" type="button" style="align-self:end">Remove last team</button>':''}</div>
     <div class="row"><button class="btn" id="start" type="button">${st.card?'Save &amp; continue':'Start game'}</button>${st.card?'<button class="btn sec" id="restart" type="button">Restart from 0</button>':''}</div>`;
   }else if(st.phase==='giver'){
-    h=`<h2>Round ${st.round+1}</h2><p>${tag(g)} picks a clue-giver. Everyone else looks away from the screen.</p><p>Clue-giver: peek at the target, think of a clue that sits there between <b>${esc(st.card[0])}</b> and <b>${esc(st.card[1])}</b>, hide it, then say the clue out loud.</p><div class="row"><button class="btn team" style="--c:${COLORS[g]}" id="peek" type="button">Peek at target</button><button class="btn sec" id="swap" type="button">Different card</button></div>`;
+    h=`<h2>Round ${st.round+1} · ${tag(g)} gives the clue</h2><div class="row"><button class="btn team" style="--c:${C(g)}" id="peek" type="button">Peek at target</button><button class="btn sec" id="swap" type="button">Different card</button></div>`;
   }else if(st.phase==='peek'){
-    h=`<h2>Only the clue-giver looks</h2><p>The arrow points at the target. Remember where it is, then hide it before anyone turns around.</p><div class="row"><button class="btn" id="hide" type="button">Hide it, I have my clue</button><button class="btn sec" id="reroll" type="button">Spin a new target</button></div>`;
+    h=`<h2>Clue-giver only</h2><div class="row"><button class="btn" id="hide" type="button">Hide target</button><button class="btn sec" id="reroll" type="button">New target</button></div>`;
   }else if(st.phase==='guess'){
     const ti=st.order[st.turn],done=st.order.slice(0,st.turn);
-    h=`<h2>${esc(st.teams[ti].n)}, your turn</h2><p>Drag the needle (or use the arrow keys) to where you think the clue lands. Other teams: no peeking. Your guess hides once you lock it in.</p>${done.length?`<p>Locked in: ${done.map(tag).join(' ')}</p>`:''}<div class="row"><button class="btn team" style="--c:${COLORS[ti]}" id="lock" type="button">Lock in ${esc(st.teams[ti].n)}</button>${st.turn?'<button class="btn sec" id="undo" type="button">Undo last lock</button>':''}</div>`;
+    h=`<div><h2>${tag(ti)} guess</h2>${done.length?`<div class="locked">Locked in: ${done.map(tag).join('')}</div>`:''}</div><div class="row"><button class="btn team" style="--c:${C(ti)}" id="lock" type="button">Lock in</button>${st.turn?'<button class="btn sec" id="undo" type="button">Undo</button>':''}</div>`;
   }else if(st.phase==='reveal'){
     const L=st.last;
-    h=`<h2>${L.best!=null?`Closest: ${esc(st.teams[L.best].n)}`:'The reveal'}</h2><div class="res">${st.teams.map((t,i)=>`<div style="--c:${COLORS[i]}"><span>${esc(t.n)}</span><b>+${L.pts[i]}</b><span>${L.pts[i]?['','outer band','close','bullseye'][L.pts[i]]:'missed'}</span></div>`).join('')}</div><div class="legend"><span><i style="background:var(--b3)"></i>3 points</span><span><i style="background:var(--b2)"></i>2 points</span><span><i style="background:var(--b1)"></i>1 point</span></div>`;
+    h=`<div class="res">${st.teams.map((t,i)=>`<div style="--c:${C(i)}"><span>${esc(t.n)}</span><b>+${L.pts[i]}</b>${L.best===i?'<span>closest</span>':''}</div>`).join('')}</div>`;
     const w=st.teams.map((t,i)=>i).filter(i=>st.teams[i].s>=st.goal).sort((a,b)=>st.teams[b].s-st.teams[a].s);
-    if(w.length){const top=st.teams[w[0]].s,tie=w.filter(i=>st.teams[i].s===top);h+=tie.length>1?`<div class="win" style="--c:var(--b1)">Tie at ${top}! Play one more round.</div><div class="row"><button class="btn" id="next" type="button">Tiebreak round</button></div>`:`<div class="win" style="--c:${COLORS[w[0]]}">${esc(st.teams[w[0]].n)} wins!</div><div class="row"><button class="btn" id="restart" type="button">Play again</button></div>`}
+    if(w.length){const top=st.teams[w[0]].s,tie=w.filter(i=>st.teams[i].s===top);h+=tie.length>1?`<div class="win" style="--c:var(--b1)">Tie at ${top}!</div><div class="row"><button class="btn" id="next" type="button">Tiebreak round</button></div>`:`<div class="win" style="--c:${C(w[0])}">${esc(st.teams[w[0]].n)} wins!</div><div class="row"><button class="btn" id="restart" type="button">Play again</button></div>`}
     else h+=`<div class="row"><button class="btn" id="next" type="button">Next round</button></div>`;
   }
   P.innerHTML=h;
@@ -156,7 +162,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.adj){const t=st.teams[+b.dataset.adj];t.s=Math.max(0,t.s+ +b.dataset.d);scores();if(st.phase==='reveal')panel();return}
   if(id==='setupBtn'){if(st.phase!=='setup'){st.back=st.phase;st.phase='setup';render()}return}
   if(id==='newCard'){if(st.phase==='giver'||st.phase==='peek'){drawCard();render()}return}
-  if(id==='addT'){readSetup();st.teams.push({n:`Team ${["A","B","C","D"][st.teams.length]}`,s:0});if(st.card)st.back=null;panel();scores();return}
+  if(b.dataset.col){readSetup();const i=+b.dataset.col,v=b.dataset.v,o=st.teams.findIndex((t,j)=>j!==i&&C(j)===v);if(o>=0)st.teams[o].c=C(i);st.teams[i].c=v;panel();scores();return}
+  if(id==='addT'){readSetup();const used=st.teams.map((t,j)=>C(j));st.teams.push({n:`Team ${["A","B","C","D"][st.teams.length]}`,s:0,c:PAL.find(v=>!used.includes(v))});if(st.card)st.back=null;panel();scores();return}
   if(id==='remT'){readSetup();st.teams.pop();if(st.card)st.back=null;panel();scores();return}
   if(id==='start'){readSetup();if(st.card&&st.back&&st.guesses.length===st.teams.length){st.phase=st.back;st.back=null;render()}else newRound();return}
   if(id==='restart'){if(st.phase==='setup')readSetup();st.teams.forEach(t=>t.s=0);st.round=0;st.back=null;newRound();return}
@@ -168,7 +175,7 @@ document.addEventListener('click',e=>{
   if(id==='undo'){st.turn--;st.pos=st.guesses[st.order[st.turn]];st.guesses[st.order[st.turn]]=null;render();return}
   if(id==='next'){st.round++;newRound();return}
 });
-function start(d){if(d&&d.teams)Object.assign(st,d);render()}
+function start(d){if(d&&d.teams)Object.assign(st,d);st.teams.forEach((t,i)=>{if(!t.c)t.c=PAL[i]});render()}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
