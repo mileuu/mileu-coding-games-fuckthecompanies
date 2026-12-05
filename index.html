@@ -98,7 +98,7 @@ function wedge(a,b,r){a=Math.max(0,a);b=Math.min(1,b);if(b<=a)return'';const p=p
 function score(g,t){const d=Math.abs(g-t);return d<=W/2?3:d<=W*1.5?2:d<=W*2.5?1:0}
 function drawCard(){if(!st.deck.length)st.deck=CARDS.map((_,i)=>i).sort(()=>Math.random()-.5);st.card=CARDS[st.deck.pop()]}
 function draw(){
-  const show=st.phase==='peek'||st.phase==='reveal';
+  const show=st.phase==='reveal';
   const t=st.target;let h='';
   h+=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#efe4d1"/></linearGradient></defs>`;
   h+=`<path d="${wedge(0,1,190)}" fill="url(#sky)" stroke="#2a1f36" stroke-width="3"/>`;
@@ -110,7 +110,8 @@ function draw(){
   }else{
     h+=`<path id="shutter" d="${wedge(0,1,168)}" fill="#2a1f36"/>`;
     for(let i=1;i<6;i++)h+=`<path d="${wedge(0,1,168-i*24)}" fill="none" stroke="#3d2f4c" stroke-width="2"/>`;
-    h+=`<text x="200" y="120" text-anchor="middle" font-family="Archivo Black" font-size="16" fill="#8f7fa0">${st.phase==='setup'?'SET UP TEAMS BELOW':st.phase==='giver'?'TARGET HIDDEN':'TUNE IN'}</text>`;
+    if(st.phase==='peek'){const a=pt(t,176),b=pt(t,150),l=pt(t-.018,150),r=pt(t+.018,150);h+=`<line x1="200" y1="200" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--b3)" stroke-width="6" stroke-linecap="round"/><path d="M${f(a[0])} ${f(a[1])}L${f(l[0])} ${f(l[1])}L${f(r[0])} ${f(r[1])}Z" fill="var(--b3)" stroke="var(--b3)" stroke-width="4" stroke-linejoin="round"/>`}
+    else h+=`<text x="200" y="120" text-anchor="middle" font-family="Archivo Black" font-size="16" fill="#8f7fa0">${st.phase==='setup'?'SET UP TEAMS BELOW':st.phase==='giver'?'TARGET HIDDEN':'TUNE IN'}</text>`;
   }
   const needles=[];
   if(st.phase==='reveal')st.guesses.forEach((g,i)=>{if(g!=null)needles.push([g,COLORS[i]])});
@@ -135,7 +136,7 @@ function panel(){
   }else if(st.phase==='giver'){
     h=`<h2>Round ${st.round+1}</h2><p>${tag(g)} picks a clue-giver. Everyone else looks away from the screen.</p><p>Clue-giver: peek at the target, think of a clue that sits there between <b>${esc(st.card[0])}</b> and <b>${esc(st.card[1])}</b>, hide it, then say the clue out loud.</p><div class="row"><button class="btn team" style="--c:${COLORS[g]}" id="peek" type="button">Peek at target</button><button class="btn sec" id="swap" type="button">Different card</button></div>`;
   }else if(st.phase==='peek'){
-    h=`<h2>Only the clue-giver looks</h2><p>The target is showing. Remember where the pink bullseye is, then hide it before anyone turns around.</p><div class="row"><button class="btn" id="hide" type="button">Hide it, I have my clue</button><button class="btn sec" id="reroll" type="button">Spin a new target</button></div>`;
+    h=`<h2>Only the clue-giver looks</h2><p>The arrow points at the target. Remember where it is, then hide it before anyone turns around.</p><div class="row"><button class="btn" id="hide" type="button">Hide it, I have my clue</button><button class="btn sec" id="reroll" type="button">Spin a new target</button></div>`;
   }else if(st.phase==='guess'){
     const ti=st.order[st.turn],done=st.order.slice(0,st.turn);
     h=`<h2>${esc(st.teams[ti].n)}, your turn</h2><p>Drag the needle (or use the arrow keys) to where you think the clue lands. Other teams: no peeking. Your guess hides once you lock it in.</p>${done.length?`<p>Locked in: ${done.map(tag).join(' ')}</p>`:''}<div class="row"><button class="btn team" style="--c:${COLORS[ti]}" id="lock" type="button">Lock in ${esc(st.teams[ti].n)}</button>${st.turn?'<button class="btn sec" id="undo" type="button">Undo last lock</button>':''}</div>`;
