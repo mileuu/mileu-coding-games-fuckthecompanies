@@ -5,66 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wavelength Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: a party game for friends around one laptop
-   IDEA a chunky tabletop radio receiver: tune the needle to the hidden frequency
-   PICTURE the half-circle dial in its red housing, target bands behind a shutter, one needle per team
-   COLOUR night-plum room, tomato-red radio body, ivory dial face; yellow/orange/pink bands; team needle colours
-   TYPE Archivo Black display + Rubik text
-   LAYOUT scoreboard strip, then the radio (dial + spectrum ends), then the step panel under it; same stack on phone */
-:root{color-scheme:dark;--bg:#1d1526;--bg2:#2a1f36;--ink:#fbf4ea;--mute:#c9bcd6;--body:#d8352a;--bodyd:#a8231b;--face:#f6efe2;--faced:#e4d8c4;--b3:#ff4f81;--b2:#ff8a3d;--b1:#ffd23f;--line:#3a2d48}
+/* VOICE occasion, but hushed: a party game dressed minimal for a dark room
+   IDEA a precision dial drawn in white hairlines on true black
+   PICTURE the half-circle dial, target hidden under a dark shutter, warm bands only at the reveal
+   COLOUR pure black ground, white lines and type; yellow/orange/pink bands; cyan, lime, violet, white team needles
+   TYPE Inter throughout, weight contrast only
+   LAYOUT scoreboard row, dial with spectrum ends, step panel under it; same stack on phone */
+:root{color-scheme:dark;--bg:#000;--bg2:#0f0f10;--ink:#fff;--mute:#9b9ba1;--line:#26262a;--b3:#ff3b6b;--b2:#ff8a3d;--b1:#ffd23f}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100%}
 button,input{font:inherit}
-.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,4vw) 40px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-h1{font:400 clamp(26px,4.4vw,40px)/1.05 "Archivo Black",Impact,sans-serif;letter-spacing:-.02em;margin:0}
-h2{font:400 22px/1.1 "Archivo Black",Impact,sans-serif;margin:0 0 6px}
-.ghost{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
-.ghost:hover{color:var(--ink);border-color:var(--mute)}
-.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
-.sc{background:var(--bg2);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;border:2px solid transparent}
-.sc.giver{border-color:var(--c)}
-.sc .dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
-.sc .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc .pt{font:400 28px/1 "Archivo Black",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:900px;margin:0 auto;padding:20px max(16px,4vw) 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font:600 clamp(22px,3.4vw,30px)/1.1 Inter,sans-serif;letter-spacing:-.03em;margin:0}
+h2{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;margin:0 0 2px}
+.ghost{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.ghost:hover{color:var(--ink);border-color:#55555c}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.sc{background:var(--bg);padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:inset 0 -2px 0 transparent}
+.sc.giver{box-shadow:inset 0 -2px 0 var(--c)}
+.sc .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.sc .nm{flex:1;font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .pt{font:600 26px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
 .sc .adj{display:flex;flex-direction:column;gap:2px}
-.sc .adj button{background:none;border:0;color:var(--mute);cursor:pointer;width:24px;height:18px;line-height:1;padding:0}
+.sc .adj button{background:none;border:0;color:#55555c;cursor:pointer;width:24px;height:18px;line-height:1;padding:0;font-size:11px}
 .sc .adj button:hover{color:var(--ink)}
-.radio{background:linear-gradient(180deg,var(--body),var(--bodyd));border-radius:28px 28px 22px 22px;padding:18px 18px 14px;box-shadow:inset 0 3px 0 rgba(255,255,255,.18),inset 0 -6px 0 rgba(0,0,0,.18),0 14px 0 -4px #120c18}
-.grill{height:10px;margin:0 30px 12px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 6px,transparent 6px 12px);border-radius:6px}
-.face{background:var(--face);border-radius:18px;padding:10px 10px 0;box-shadow:inset 0 0 0 4px var(--faced)}
-.fig{position:relative;aspect-ratio:2/1.08;touch-action:none;cursor:crosshair}
+.fig{position:relative;aspect-ratio:2/1.08;touch-action:none;cursor:crosshair;margin-top:8px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ends{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:10px 6px 12px;color:#2a1f36}
-.ends .e{font:400 clamp(16px,3vw,24px)/1.1 "Archivo Black",sans-serif;overflow-wrap:anywhere}
+.ends{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:4px 0 0}
+.ends .e{font:600 clamp(17px,3vw,24px)/1.15 Inter,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
 .ends .e:last-child{text-align:right}
-.ends .arr{color:#9a8aa6;font-weight:700}
-.panel{margin-top:22px;background:var(--bg2);border-radius:18px;padding:18px 20px;display:grid;gap:12px}
+.ends .arr{color:#3a3a40}
+.panel{margin-top:28px;border-top:1px solid var(--line);padding-top:22px;display:grid;gap:14px}
 .panel p{margin:0;color:var(--mute);max-width:62ch}
-.panel p b{color:var(--ink)}
+.panel p b{color:var(--ink);font-weight:500}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 22px;min-height:46px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #0f0a14}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0f0a14}
-.btn.team{background:var(--c);color:#14101a}
-.btn.sec{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--b1);outline-offset:2px}
-.tag{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--c);color:#14101a;font-weight:700}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.res div{background:var(--bg);border-radius:12px;padding:10px 12px;border-left:6px solid var(--c)}
-.res b{display:block;font:400 26px/1.1 "Archivo Black",sans-serif}
+.btn{background:var(--ink);color:#000;border:0;border-radius:999px;padding:12px 22px;min-height:46px;font-weight:600;cursor:pointer}
+.btn:hover{background:#dcdcdc}
+.btn.team{background:var(--c)}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sec:hover{border-color:#55555c}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink)}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.res div{background:var(--bg);padding:12px 14px;box-shadow:inset 0 2px 0 var(--c)}
+.res b{display:block;font:600 28px/1.15 Inter,sans-serif}
 .res span{color:var(--mute);font-size:14px}
-label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-input[type=text],input[type=number]{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute)}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.win{font:400 clamp(28px,6vw,52px)/1.05 "Archivo Black",sans-serif;color:var(--c)}
-@media(max-width:600px){.radio{padding:12px 10px 10px;border-radius:20px}.face{padding:6px 6px 0}.panel{padding:16px}.grill{margin:0 16px 10px}}
-@media(prefers-reduced-motion:reduce){#needleG *,#shutter{transition:none!important}}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=number]{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+input:focus{border-color:#55555c}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.win{font:700 clamp(28px,6vw,48px)/1.05 Inter,sans-serif;letter-spacing:-.03em;color:var(--c)}
 </style>
 </head>
 <body>
@@ -74,13 +72,8 @@ input[type=text],input[type=number]{background:var(--bg);color:var(--ink);border
     <div class="row"><button class="ghost" id="newCard" type="button">New card</button><button class="ghost" id="setupBtn" type="button">Teams &amp; settings</button></div>
   </header>
   <div class="scores" id="scores"></div>
-  <div class="radio">
-    <div class="grill"></div>
-    <div class="face">
-      <div class="fig" id="fig"><svg id="dial" viewBox="0 0 400 216" aria-label="Dial"></svg></div>
-      <div class="ends"><div class="e" id="left"></div><div class="arr">⟷</div><div class="e" id="right"></div></div>
-    </div>
-  </div>
+  <div class="fig" id="fig"><svg id="dial" viewBox="0 0 400 216" aria-label="Dial"></svg></div>
+  <div class="ends"><div class="e" id="left"></div><div class="arr">⟷</div><div class="e" id="right"></div></div>
   <div class="panel" id="panel" aria-live="polite"></div>
 </div>
 <script>
@@ -100,24 +93,24 @@ function drawCard(){if(!st.deck.length)st.deck=CARDS.map((_,i)=>i).sort(()=>Math
 function draw(){
   const show=st.phase==='reveal';
   const t=st.target;let h='';
-  h+=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#efe4d1"/></linearGradient></defs>`;
-  h+=`<path d="${wedge(0,1,190)}" fill="url(#sky)" stroke="#2a1f36" stroke-width="3"/>`;
-  for(let i=0;i<=20;i++){const p=pt(i/20,190),q=pt(i/20,i%5?180:172);h+=`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="#2a1f36" stroke-width="${i%5?1.5:3}"/>`}
+  h+=`<path d="${wedge(0,1,190)}" fill="#000"/>`;
+  for(let i=0;i<=20;i++){const p=pt(i/20,190),q=pt(i/20,i%5?184:178);h+=`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="${i%5?'#3a3a40':'#8a8a90'}" stroke-width="1.2"/>`}
   if(show){
     const bands=[[2.5,1.5,'--b1'],[1.5,.5,'--b2'],[.5,-.5,'--b3'],[-.5,-1.5,'--b2'],[-1.5,-2.5,'--b1']];
-    bands.forEach(([a,b,c])=>{h+=`<path d="${wedge(t-a*W,t-b*W,168)}" fill="var(${c})" stroke="#2a1f36" stroke-width="1.5"/>`});
-    [[-2,1],[-1,2],[0,3],[1,2],[2,1]].forEach(([k,n])=>{const v=t+k*W;if(v<0.01||v>.99)return;const p=pt(v,150);h+=`<text x="${f(p[0])}" y="${f(p[1])}" text-anchor="middle" dominant-baseline="middle" font-family="Archivo Black" font-size="15" fill="#2a1f36">${n}</text>`});
+    bands.forEach(([a,b,c])=>{h+=`<path d="${wedge(t-a*W,t-b*W,172)}" fill="var(${c})"/>`});
+    [[-2,1],[-1,2],[0,3],[1,2],[2,1]].forEach(([k,n])=>{const v=t+k*W;if(v<0.01||v>.99)return;const p=pt(v,155);h+=`<text x="${f(p[0])}" y="${f(p[1])}" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-weight="700" font-size="13" fill="#000">${n}</text>`});
   }else{
-    h+=`<path id="shutter" d="${wedge(0,1,168)}" fill="#2a1f36"/>`;
-    for(let i=1;i<6;i++)h+=`<path d="${wedge(0,1,168-i*24)}" fill="none" stroke="#3d2f4c" stroke-width="2"/>`;
-    if(st.phase==='peek'){const a=pt(t,176),b=pt(t,150),l=pt(t-.018,150),r=pt(t+.018,150);h+=`<line x1="200" y1="200" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--b3)" stroke-width="6" stroke-linecap="round"/><path d="M${f(a[0])} ${f(a[1])}L${f(l[0])} ${f(l[1])}L${f(r[0])} ${f(r[1])}Z" fill="var(--b3)" stroke="var(--b3)" stroke-width="4" stroke-linejoin="round"/>`}
-    else h+=`<text x="200" y="120" text-anchor="middle" font-family="Archivo Black" font-size="16" fill="#8f7fa0">${st.phase==='setup'?'SET UP TEAMS BELOW':st.phase==='giver'?'TARGET HIDDEN':'TUNE IN'}</text>`;
+    h+=`<path id="shutter" d="${wedge(0,1,172)}" fill="#0f0f10"/>`;
+    for(let i=1;i<6;i++)h+=`<path d="${wedge(0,1,172-i*26)}" fill="none" stroke="#1d1d20" stroke-width="1"/>`;
+    if(st.phase==='peek'){const a=pt(t,168),b=pt(t,144),l=pt(t-.016,144),r=pt(t+.016,144);h+=`<line x1="200" y1="200" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--b3)" stroke-width="3" stroke-linecap="round"/><path d="M${f(a[0])} ${f(a[1])}L${f(l[0])} ${f(l[1])}L${f(r[0])} ${f(r[1])}Z" fill="var(--b3)" stroke="var(--b3)" stroke-width="2" stroke-linejoin="round"/>`}
+    else h+=`<text x="200" y="120" text-anchor="middle" font-family="Inter,sans-serif" font-weight="500" font-size="13" letter-spacing=".5" fill="#55555c">${st.phase==='setup'?'Set up teams below':st.phase==='giver'?'Target hidden':'Drag the needle'}</text>`;
   }
+  h+=`<path d="M10 200A190 190 0 0 1 390 200" fill="none" stroke="#fff" stroke-width="1.5"/><line x1="4" y1="200" x2="396" y2="200" stroke="#26262a" stroke-width="1"/>`;
   const needles=[];
   if(st.phase==='reveal')st.guesses.forEach((g,i)=>{if(g!=null)needles.push([g,COLORS[i]])});
   if(st.phase==='guess')needles.push([st.pos,COLORS[st.order[st.turn]]]);
-  needles.forEach(([v,c])=>{const p=pt(v,182);h+=`<line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="#14101a" stroke-width="9" stroke-linecap="round"/><line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="7" fill="${c}" stroke="#14101a" stroke-width="2.5"/>`});
-  h+=`<circle cx="200" cy="200" r="20" fill="var(--body)" stroke="#2a1f36" stroke-width="3"/><circle cx="200" cy="200" r="7" fill="#2a1f36"/>`;
+  needles.forEach(([v,c])=>{const p=pt(v,186);h+=`<line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="${c}"/>`});
+  h+=`<circle cx="200" cy="200" r="5" fill="#fff"/>`;
   $('dial').innerHTML=h;
   $('left').textContent=st.card?st.card[0]:'Left';$('right').textContent=st.card?st.card[1]:'Right';
 }
