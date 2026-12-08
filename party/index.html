@@ -183,7 +183,7 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 .sbox h3{margin:0;font:800 18px/1.2 'Space Grotesk',Inter,sans-serif}
 .srow{display:grid;gap:6px}
 .deckline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.deckline b{font:800 20px/1.2 'Space Grotesk',Inter,sans-serif}.deckline span{color:var(--mute)}
-.small-link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:14px;padding:6px 4px}
+.tryrow{color:var(--mute);font-size:14px;margin-top:4px}.small-link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:14px;padding:6px 4px}
 .small-link:hover{color:var(--ink)}
 .sc.moving{animation:pulse .5s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:translateY(-3px)}}
@@ -196,7 +196,7 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 @keyframes snfade{from{opacity:0}}
 .snph .snmsg{display:grid;justify-items:center;gap:12px;text-align:center;color:#8a8a90;font-size:clamp(15px,1.3vw,18px)}
 .snph .snmsg b{font:700 clamp(44px,6vw,84px)/1 'Space Grotesk',Inter,sans-serif;color:#e9e9ec;letter-spacing:-.04em}
-.snr svg{width:100%;height:auto;display:block;overflow:visible}
+.snr svg{width:100%;height:auto;display:block;overflow:visible}.snr.pick{touch-action:none;cursor:pointer}.snr.pick svg{outline:none}.sntm{font:800 20px/1 Inter,sans-serif}
 .snt{animation:snin .7s ease-out backwards}
 @keyframes snin{from{opacity:0;transform:translateY(-8px)}}
 .sna{display:flex;align-items:center;justify-content:center;gap:12px 18px;flex-wrap:wrap;min-height:56px}
@@ -591,7 +591,8 @@ function panel(){
       <div class="srow"><span class="lbl">Secret target for the clue-giver</span><div class="chips"><button type="button" class="chip" data-pop="0" aria-pressed="${!st.popup}">On this screen</button><button type="button" class="chip" data-pop="1" aria-pressed="${!!st.popup}">Pop-up on the laptop</button></div></div>
       <div class="srow"><span class="lbl">Where teams guess</span><div class="chips"><button type="button" class="chip" data-gp="0" aria-pressed="${!st.guessPop}">On this screen</button><button type="button" class="chip" data-gp="1" aria-pressed="${!!st.guessPop}">Hidden, on the laptop</button></div></div></div>
     </div>
-    <div class="row"><button class="btn" id="start" type="button">${st.card?'Save &amp; continue':'Start game'}</button>${st.card?'<button class="btn sec" id="restart" type="button">Restart from 0</button>':''}${!st.card&&prev?'<button class="small-link" id="resume" type="button">Continue the last game instead</button>':''}</div>`;
+    <div class="row"><button class="btn" id="start" type="button">${st.card?'Save &amp; continue':'Start game'}</button>${st.card?'<button class="btn sec" id="restart" type="button">Restart from 0</button>':''}${!st.card&&prev?'<button class="small-link" id="resume" type="button">Continue the last game instead</button>':''}</div>
+    ${st.card?'':`<div class="tryrow">Try a mini-game on its own: ${MGS.map(g=>`<button class="small-link" data-try="${g.id}" type="button">${esc(g.name)}</button>`).join(' · ')}</div>`}`;
   }else if(st.phase==='giver'){
     const one=c=>`<div class="opts" style="--o:${ON(C(g))};--c:${C(g)}"><div class="card" aria-pressed="true"><span class="cl">${esc(c[0])}</span><span class="mid"></span><span class="cr">${esc(c[1])}</span></div></div>`;
     const op=(st.opts||[]).length>1?`<div class="opts" style="--o:${ON(C(g))};--c:${C(g)}">${st.opts.map((c,i)=>`<button type="button" class="card" data-opt="${i}" aria-pressed="${st.picked&&c===st.card}"><span class="no">${i+1}</span><span class="cl">${esc(c[0])}</span><span class="mid"></span><span class="cr">${esc(c[1])}</span></button>`).join('')}</div>`:'',wait=op&&!st.picked;
@@ -700,7 +701,20 @@ function startMg(type){if(type==='snip'){snipStart();return}const x=st.mq[0],t=s
    if every team is equally close, nobody scores. 3 photos per mini-game. */
 const SY0=1930,SY1=2026,SN=3;
 const snipTitle=t=>t.replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,'').replace(/\s*\(\d+\)$/,'').replace(/[_]/g,' ');
-async function snipFetch(){for(let a=0;a<6;a++){const y=SY0+Math.floor(rand()*(SY1-SY0+1));
+/* The photos come from a hand-built list (snip-photos.json): about 30 per year, 1930-2026, picked from Commons'
+   "YEAR photographs" categories for being widely used and different from each other. Each photo is shown once per browser
+   until the list runs out. If the list can't be loaded, a live Commons search is the fallback. */
+let snPool=null;
+async function snipPool(){if(snPool)return snPool;try{snPool=await (await fetch('snip-photos.json',{cache:'force-cache'})).json()}catch(e){snPool=null}return snPool}
+async function snipFetch(){const pool=await snipPool();
+  if(pool){let seen=[];try{seen=JSON.parse(localStorage.getItem('wl.snseen')||'[]')}catch(e){}
+    const taken=new Set([...seen,...((st.mg&&st.mg.photos)||[]).filter(Boolean).map(p=>p.file)]);
+    let ys=Object.keys(pool).filter(y=>pool[y].some(t=>!taken.has(t)));if(!ys.length){seen=[];taken.clear();ys=Object.keys(pool)}
+    const want=String(SY0+Math.floor(rand()*(SY1-SY0+1)));
+    if(pool[want]||Object.keys(pool).length>=SY1-SY0+1){const y=pool[want]&&pool[want].some(t=>!taken.has(t))?want:ys[Math.floor(rand()*ys.length)],fr=pool[y].filter(t=>!taken.has(t)),t=fr[Math.floor(rand()*fr.length)];
+    seen.push(t);try{localStorage.setItem('wl.snseen',JSON.stringify(seen.slice(-2500)))}catch(e){}
+    return{src:`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(t)}?width=1600`,year:+y,title:snipTitle(t),file:t}}}
+  for(let a=0;a<6;a++){const y=SY0+Math.floor(rand()*(SY1-SY0+1));
   try{const q=encodeURIComponent(`incategory:${y}_photographs filetype:bitmap`);
     const r=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrsort=random&gsrlimit=4&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1600&iiextmetadatafilter=DateTimeOriginal`);
     const d=await r.json(),ps=Object.values((d.query||{}).pages||{});
@@ -710,11 +724,11 @@ async function snipFetch(){for(let a=0;a<6;a++){const y=SY0+Math.floor(rand()*(S
       if(ys.some(v=>v!==y))continue;return{src:ii.thumburl,year:y,title:snipTitle(p.title),url:ii.descriptionurl}}}catch(e){}}
   return null}
 function snipLoad(i){const m=st.mg;m.photos[i]={loading:true};snipFetch().then(P=>{if(st.mg!==m)return;m.photos[i]=P||{err:true};
-  if(P){const im=new Image();im.src=P.src}if(i===m.qi&&m.step==='load'&&P){m.step='guess';m.turn=0;m.ans={};m.pass=false}if(i===m.qi){render();writeSnip()}else save()})}
+  if(P){const im=new Image();im.onerror=()=>{if(st.mg===m&&m.photos[i]===P&&!P.ans&&!(i===m.qi&&m.step==='locked')){if(i===m.qi)m.step='load';snipLoad(i)}};im.src=P.src}if(i===m.qi&&m.step==='load'&&P){m.step='guess';m.turn=0;m.ans={};m.pass=false}if(i===m.qi){render();writeSnip()}else save()})}
 function snipStart(){const x=st.mq[0],N=st.teams.length;st.mg={type:'snip',team:x.i,tile:x.k,n:SN,qi:0,photos:[],step:'intro',ans:{},order:st.teams.map((_,j)=>(x.i+j)%N),turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';
   for(let i=0;i<SN;i++)snipLoad(i);render()}
 const snReady=()=>{const P=st.mg.photos[st.mg.qi];return!!(P&&P.src)};
-function snipGo(){const m=st.mg;m.step=snReady()?'guess':'load';m.turn=0;m.ans={};m.pass=false;render();writeSnip()}
+function snipGo(){const m=st.mg;m.step=snReady()?'guess':'load';m.turn=0;m.ans={};m.pass=false;m.cur=1978;if(m.step==='load')snipLoad(m.qi);render();writeSnip()}
 function snipOther(){const m=st.mg;m.step='load';snipLoad(m.qi);render();writeSnip()}
 function snipReveal(){const m=st.mg,P=m.photos[m.qi],ds=m.order.map(k=>Math.abs(m.ans[k]-P.year)),mn=Math.min(...ds),pts={};
   if(mn===0)m.order.forEach((k,j)=>{if(ds[j]===0)pts[k]=3});else{const w=m.order.filter((k,j)=>ds[j]===mn);if(w.length<m.order.length)w.forEach(k=>pts[k]=1)}
@@ -722,9 +736,10 @@ function snipReveal(){const m=st.mg,P=m.photos[m.qi],ds=m.order.map(k=>Math.abs(
   if(Object.keys(pts).length)setTimeout(hop,HOP_DELAY)}
 function snipNext(){const m=st.mg;if(m.qi<m.n-1){m.qi++;const P=m.photos[m.qi];if(!P||P.err)snipLoad(m.qi);snipGo();return}m.step='end';render();writeSnip()}
 const SCSS=`*{box-sizing:border-box}body{margin:0;background:#1c1c1e;color:#e9e9ec;font:16px/1.4 Inter,system-ui,sans-serif;padding:16px 18px;min-height:100vh;user-select:none}
-main{max-width:640px;margin:0 auto;display:grid;gap:14px}.k{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#8a8a90;font-size:13px}
+main{display:grid;gap:14px;height:calc(100vh - 32px);grid-template-rows:auto minmax(0,1fr) auto auto}main.cm{display:block;height:auto}.k{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#8a8a90;font-size:13px}
 .t{display:inline-block;font-weight:800;border-radius:999px;padding:2px 12px}h1{font-size:20px;margin:0;font-weight:600}
-img{width:100%;max-height:36vh;object-fit:contain;background:#141416;display:block}
+img{width:100%;height:100%;object-fit:contain;display:block;min-height:0}.ph{min-height:0;position:relative}.ph img{position:absolute;inset:0}
+#pk{touch-action:none;cursor:pointer;padding:0 6px}#pk svg{width:100%;height:auto;display:block;overflow:visible;outline:none}
 .yr{font:700 76px/1 Inter,system-ui,sans-serif;text-align:center;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:#f2f2f4;height:40px;margin:0}.ends{display:flex;justify-content:space-between;color:#6b6b72;font-size:13px;margin-top:-8px}
 .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -734,20 +749,25 @@ button:hover{background:#fff}button.s{background:#2c2c30;color:#e9e9ec;min-heigh
 function writeSnip(){const m=st.mg;if(!m||m.type!=='snip')return;
   if(m.step==='guess'){const ti=m.order[m.turn],P=m.photos[m.qi];
     if(m.pass){qWrite('Pass the laptop',`<div class="c"><h1>Year locked.</h1><p>Pass the laptop to ${chip(ti)}</p><button id="go">We're ${esc(st.teams[ti].n)}</button></div>`,d=>{d.getElementById('go').onclick=()=>{m.pass=false;save();writeSnip()}},SCSS);return}
-    qWrite(`Guess: ${st.teams[ti].n}`,`<div class="k"><span>Photo ${m.qi+1} of ${m.n}</span>${chip(ti)}</div><h1>${esc(st.teams[ti].n)}, when was this photo taken?</h1>${m.here?`<img src="${esc(P.src)}" alt="">`:''}
-      <div class="yr" id="yr">1978</div><input type="range" id="r" min="${SY0}" max="${SY1}" step="1" value="1978" aria-label="Year"><div class="ends"><span>${SY0}</span><span>${SY1}</span></div>
-      <div class="row"><button class="s" data-d="-10">−10</button><button class="s" data-d="-1">−1</button><button class="s" data-d="1">+1</button><button class="s" data-d="10">+10</button></div>
-      <button id="lock">Lock in 1978</button>`,d=>{const r=d.getElementById('r'),set=v=>{v=Math.min(SY1,Math.max(SY0,v));r.value=v;d.getElementById('yr').textContent=v;d.getElementById('lock').textContent='Lock in '+v};
-        r.oninput=()=>set(+r.value);d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>set(+r.value+ +b.dataset.d));
-        d.getElementById('lock').onclick=()=>{m.ans[ti]=+r.value;m.turn++;if(m.turn>=m.order.length)m.step='locked';else m.pass=true;render();writeSnip()}},SCSS);return}
+    if(m.here){if(qFrame){qFrame.remove();qFrame=null}return}
+    let v=1978;qWrite(`Guess: ${st.teams[ti].n}`,`<div class="k"><span>Photo ${m.qi+1} of ${m.n} · ${esc(st.teams[ti].n)}, when was this taken?</span>${chip(ti)}</div><div class="ph"><img src="${esc(P.src)}" alt="Photo to date"></div><div id="pk"></div>
+      <button id="lock">Lock in 1978</button>`,d=>{snPick(d.getElementById('pk'),v,C(ti),n=>{v=n;d.getElementById('lock').textContent='Lock in '+n});
+        d.getElementById('lock').onclick=()=>{m.ans[ti]=v;m.turn++;if(m.turn>=m.order.length)m.step='locked';else m.pass=true;render();writeSnip()}},SCSS);return}
   if(m.here){if(qFrame){qFrame.remove();qFrame=null}return}
   if(remoteOn()){remoteSig='';syncRemote();return}
   qWrite('Look at the TV','<div class="c"><h1>Look at the big screen.</h1></div>',null,SCSS)}
-function snRuler(P,show){const X=y=>20+(y-SY0)/(SY1-SY0)*960;const bx=show&&P&&P.ans?Math.min(962,Math.max(38,X(P.year))):-999;let h=`<line x1="20" y1="40" x2="980" y2="40" stroke="#77777d" stroke-width="1.5"/>`;
+function snRuler(P,show,pk){const X=y=>20+(y-SY0)/(SY1-SY0)*960;const bx=show&&P&&P.ans?Math.min(962,Math.max(38,X(P.year))):pk?Math.min(956,Math.max(44,X(pk.v))):-999;let h=`<line x1="20" y1="40" x2="980" y2="40" stroke="#77777d" stroke-width="1.5"/>`;
   for(let y=SY0;y<=SY1;y++){const big=y%10===0||y===SY1;h+=`<line x1="${f(X(y))}" y1="40" x2="${f(X(y))}" y2="${big?54:46}" stroke="${big?'#8a8a90':'#4a4a50'}" stroke-width="${big?1.6:1}"/>`;if(big&&Math.abs(X(y)-bx)>58)h+=`<text x="${f(X(y))}" y="70" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="${y===SY0||y===SY1?'#8a8a90':'#55555c'}">${y}</text>`}
   if(show&&P&&P.ans){st.mg.order.forEach((k,j)=>{const v=P.ans[k];if(v==null)return;const x=X(v);h+=`<g class="snt" style="animation-delay:${f(.2+j*.25)}s"><rect x="${f(x-2.5)}" y="16" width="5" height="24" fill="${C(k)}"/><text x="${f(x)}" y="${10-((j%2)*0)}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="13" fill="${C(k)}">${v}</text></g>`});
     const x=X(P.year),dl=f(.4+st.mg.order.length*.25);h+=`<g class="snt" style="animation-delay:${dl}s"><line x1="${f(x)}" y1="2" x2="${f(x)}" y2="56" stroke="#fff" stroke-width="3"/><rect x="${f(bx-34)}" y="58" width="68" height="22" rx="3" fill="#fff"/><text x="${f(bx)}" y="75" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="17" fill="#1c1c1e">${P.year}</text></g>`}
-  return`<svg viewBox="0 -8 1000 92" role="img" aria-label="Years ${SY0} to ${SY1}">${h}</svg>`}
+  if(pk){const x=X(pk.v);h+=`<line x1="${f(x)}" y1="4" x2="${f(x)}" y2="56" stroke="${pk.c}" stroke-width="4"/><circle cx="${f(x)}" cy="40" r="7" fill="${pk.c}"/><rect x="${f(bx-40)}" y="58" width="80" height="26" rx="4" fill="${pk.c}"/><text x="${f(bx)}" y="78" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="20" fill="${ON(pk.c)}">${pk.v}</text><rect class="hit" x="0" y="-8" width="1000" height="96" fill="transparent"/>`}
+  return`<svg viewBox="0 -8 1000 96" role="${pk?'slider':'img'}" ${pk?`tabindex="0" aria-label="Year" aria-valuemin="${SY0}" aria-valuemax="${SY1}" aria-valuenow="${pk.v}"`:`aria-label="Years ${SY0} to ${SY1}"`}>${h}</svg>`}
+/* The ruler is the year picker: press or drag anywhere on it, arrow keys move one year (shift: ten). Works in the TV page and in the laptop window. */
+function snPick(host,v,c,onSet){const draw=()=>{host.innerHTML=snRuler(null,false,{v,c})},set=n=>{n=Math.min(SY1,Math.max(SY0,Math.round(n)));if(n===v)return;v=n;draw();onSet(v)};draw();
+  const at=e=>{const sv=host.querySelector('svg'),m=sv.getScreenCTM();if(!m)return;const W=host.ownerDocument.defaultView,pt=new W.DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());set(SY0+(pt.x-20)/960*(SY1-SY0))};
+  let down=false;host.onpointerdown=e=>{down=true;try{host.setPointerCapture(e.pointerId)}catch(_){}at(e);e.preventDefault()};
+  host.onpointermove=e=>{if(down)at(e)};host.onpointerup=host.onpointercancel=()=>{down=false;const sv=host.querySelector('svg');if(sv)sv.focus({preventScroll:true})};
+  host.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key];if(d){set(v+d*(e.shiftKey?10:1));e.preventDefault()}}}
 function snipStage(S){const m=st.mg,P=m.photos[m.qi],ok=P&&P.src,skip='<button class="small-link" id="qSkip" type="button">skip mini-game</button>';let ph='',acts='';
   const dots=`<div class="sndots">${m.order.map((k,j)=>`<i style="--c:${C(k)}" class="${m.ans[k]!=null&&(m.step!=='guess'||j<m.turn)?'on':''}"></i>`).join('')}</div>`;
   if(m.step==='intro'){ph=`<div class="snmsg"><b>snip snip</b><span>When was the photo taken? ${m.n} photos · closest +1 · exact year +3</span></div>`;
@@ -755,12 +775,15 @@ function snipStage(S){const m=st.mg,P=m.photos[m.qi],ok=P&&P.src,skip='<button c
   else if(m.step==='load'){ph=P&&P.err?`<div class="snmsg"><span>Couldn't reach the photo archive.</span></div>`:`<div class="snmsg"><span>Finding a photo…</span></div>`;acts=P&&P.err?`<button class="btn" id="snRetry" type="button">Try again</button>${skip}`:skip}
   else if(m.step==='end'){ph=`<div class="snmsg"><b>snip snip</b><div class="sntot">${st.teams.map((t,i)=>`<div><span style="color:${C(i)}">${esc(t.n)}</span><span>+${m.right[i]}</span></div>`).join('')}</div></div>`;acts=`<button class="btn" id="qDone" type="button">Back to the board</button>`}
   else{ph=ok?`<img class="snimg" data-src="${esc(P.src)}" src="${esc(P.src)}" alt="Photo to date">`:'';
-    const off=m.here?!qFrame:!popOpen();
-    if(m.step==='guess')acts=dots+(off?`<button class="btn" id="${m.here?'snHere':'snOpen'}" type="button">${m.here?'Show the year picker':'Reopen laptop window'}</button>`:'')+(m.turn===0&&!m.pass?'<button class="small-link" id="snOther" type="button">another photo</button>':'')+skip;
+    const off=!m.here&&!popOpen(),ti=m.order[m.turn];
+    if(m.step==='guess'&&m.here){m.cur=m.cur||1978;acts=dots+`<span class="sntm" style="color:${C(ti)}">${esc(st.teams[ti].n)}</span><button class="btn" id="snLock" type="button">Lock in ${m.cur}</button>`+(m.turn===0?'<button class="small-link" id="snOther" type="button">another photo</button>':'')+skip}
+    else if(m.step==='guess')acts=dots+(off?`<button class="btn" id="snOpen" type="button">Reopen laptop window</button>`:'')+(m.turn===0&&!m.pass?'<button class="small-link" id="snOther" type="button">another photo</button>':'')+skip;
     else if(m.step==='locked')acts=dots+'<button class="btn" id="snReveal" type="button">Reveal the year</button>';
     else if(m.step==='show'){const pts=P.pts||{},ks=Object.keys(pts);acts=`<div class="cap">${esc(P.title||'')}</div>`+(ks.length?ks.map(k=>`<span class="tag" style="--o:${ON(C(+k))};--c:${C(+k)}">${esc(st.teams[k].n)} +${pts[k]}${pts[k]===3?' · exact':''}</span>`).join(''):'<span style="color:#8a8a90">Everyone equally close. No points.</span>')+`<button class="btn" id="snNext" type="button">${m.qi<m.n-1?'Next photo':'Finish'}</button>`}}
   const old=S.querySelector('img.snimg');
-  S.innerHTML=`<div class="snph">${ph}</div><div class="snr">${['guess','locked','show'].includes(m.step)?snRuler(P,m.step==='show'):''}</div><div class="sna">${acts}</div>`;
+  const picking=m.step==='guess'&&m.here;
+  S.innerHTML=`<div class="snph">${ph}</div><div class="snr${picking?' pick':''}">${['guess','locked','show'].includes(m.step)&&!picking?snRuler(P,m.step==='show'):''}</div><div class="sna">${acts}</div>`;
+  if(picking)snPick(S.querySelector('.snr'),m.cur,C(m.order[m.turn]),n=>{m.cur=n;const b=$('snLock');if(b)b.textContent='Lock in '+n});
   const nw=S.querySelector('img.snimg');if(old&&nw&&old.dataset.src===nw.dataset.src)nw.replaceWith(old)}
 function qSetupQ(){const m=st.mg;m.order=st.teams.map((_,i)=>i).filter(i=>i!==m.team||m.n>1);m.turn=0;m.ans={};m.pass=false}
 function writeQuiz(){const m=st.mg;if(!m)return;const T=m.team;
@@ -785,7 +808,10 @@ function qReveal(){const m=st.mg,Q=m.qs[m.qi],ok=m.order.filter(k=>m.ans[k]===Q.
   Q.ok=ok;Q.pts=pay?ok:[];Q.pts.forEach(k=>{st.teams[k].s+=1;m.right[k]++});m.step='show';render();writeQuiz();
   if(Q.pts.length){setTimeout(hop,HOP_DELAY);confetti(Q.pts.map(C))}}
 function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSetupQ();render();writeQuiz();return}m.step='end';render();writeQuiz()}
-function finishMg(skip){if(qFrame){qFrame.remove();qFrame=null}st.mq.shift();st.mg=null;if(skip)st.mq=[];st.phase='reveal';st.wq=st.mq.length>0;render();if(!hopT)afterHop()}
+/* Practice: a mini-game on its own from the setup screen (or party/?try=snip). Nothing is saved; it ends back on setup with scores at 0. */
+function tryMg(type){readSetupSafe();prev=prev||null;st.practice=true;st.teams.forEach(t=>t.s=0);st.mq=[{i:0,k:0}];st.used=[];st.wq=false;if(remoteOn())ensurePop();startMg(type)}
+function finishMg(skip){if(qFrame){qFrame.remove();qFrame=null}
+  if(st.practice){st.practice=false;st.mg=null;st.mq=[];st.wq=false;st.teams.forEach(t=>t.s=0);st.phase='setup';render();hop();return}st.mq.shift();st.mg=null;if(skip)st.mq=[];st.phase='reveal';st.wq=st.mq.length>0;render();if(!hopT)afterHop()}
 const line=(l,r='')=>`<div class="rl"><span>${l}</span><span>${r}</span></div>`;
 function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m,A=document.querySelector('.app');A.classList.toggle('mgon',!!on);A.classList.toggle('mg-quiz',!!on&&m.type!=='snip');A.classList.toggle('mg-snip',!!on&&m.type==='snip');if(!on){S.innerHTML='';return}
   if(m.type==='snip'){snipStage(S);return}
@@ -828,7 +854,7 @@ function closePop(){clearInterval(popT);if(pop&&!pop.closed)pop.close();pop=null
 function beginPeek(){if((st.opts||[]).length>1){if(!st.picked)return;st.deck.unshift(...st.opts.filter(o=>o!==st.card));st.opts=[st.card]}if(st.popup)openSecret();else{st.phase='peek';render()}}
 function moveTarget(){st.target=newTarget();st.guesses=st.teams.map(()=>null);st.turn=0;st.pos=.5;if(st.popup){if(pop&&!pop.closed){writePop();try{pop.focus()}catch(e){}st.phase='secret';render()}else openSecret()}else{st.phase='peek';render()}}
 function confetti(cols){if(!cols.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=document.createElement('canvas');cv.className='conf';document.body.appendChild(cv);const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;const x=cv.getContext('2d');x.scale(d,d);const N=220,P=[];for(let i=0;i<N;i++)P.push({x:rand()*W,y:-rand()*H*.5-10,vx:(rand()-.5)*3,vy:2+rand()*3,r:rand()*6.28,vr:(rand()-.5)*.3,w:6+rand()*6,h:8+rand()*8,c:cols[i%cols.length]});const t0=performance.now();(function fr(t){const e=t-t0;x.clearRect(0,0,W,H);x.globalAlpha=e>2600?Math.max(0,1-(e-2600)/800):1;P.forEach(p=>{p.vy+=.05;p.x+=p.vx+Math.sin((e/300)+p.r)*.6;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r)));x.restore()});if(e<3400)requestAnimationFrame(fr);else cv.remove()})(t0)}
-function save(){if(prev&&st.phase==='setup'&&!st.card)return;try{localStorage.setItem('wl.pgame',JSON.stringify(st))}catch(e){}}
+function save(){if(st.practice)return;if(prev&&st.phase==='setup'&&!st.card)return;try{localStorage.setItem('wl.pgame',JSON.stringify(st))}catch(e){}}
 function render(){draw();scores();panel();save();boardScreen();const dk=deckInfo();$('cardsBtn').innerHTML=`Deck:<b>${esc(dk.name)}</b><small>${dk.n}</small>`}
 function boardScreen(){let el=document.querySelector('.boardpop');if(st.phase!=='board'){if(el)el.remove();return}if(el)return;
   el=document.createElement('div');el.className='boardpop';const n=st.teams.length;
@@ -886,6 +912,7 @@ $('fig').addEventListener('pointerup',()=>{drag=false});
 document.addEventListener('keydown',e=>{const co=$('cards').classList.contains('on');if(co&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!/INPUT/.test(e.target.tagName)){e.preventDefault();undo();return}if(e.key==='Escape'&&co){openCards(false);return}if(st.phase!=='guess'||gRemote()||$('cards').classList.contains('on')||/INPUT/.test(e.target.tagName))return;const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!d)return;e.preventDefault();st.pos=Math.min(1,Math.max(0,st.pos+d*(e.shiftKey?.05:.01)));draw()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.id;
+  if(b.dataset.try){tryMg(b.dataset.try);return}
   if(b.dataset.adj){const t=st.teams[+b.dataset.adj];t.s=Math.max(0,t.s+ +b.dataset.d);hop();scores();if(st.phase==='reveal')panel();return}
   if(id==='cardsBtn'){openCards(true);return}
   if(id==='setupBtn'){if(st.phase!=='setup'){st.back=st.phase;st.phase='setup';render()}return}
@@ -926,6 +953,7 @@ document.addEventListener('click',e=>{
   if(id==='qStart'){qStart();return}
   if(id==='snOpen'){const m=st.mg;m.here=false;if(!ensurePop()){m.popFail=true;render();return}m.popFail=false;snipGo();try{pop.focus()}catch(e){}return}
   if(id==='snHere'){st.mg.here=true;snipGo();return}
+  if(id==='snLock'){const m=st.mg;m.ans[m.order[m.turn]]=m.cur||1978;m.cur=1978;m.turn++;if(m.turn>=m.order.length)m.step='locked';render();return}
   if(id==='snReveal'){snipReveal();return}
   if(id==='snNext'){snipNext();return}
   if(id==='snOther'){snipOther();return}
@@ -941,7 +969,7 @@ function start(d){setMode(LS.get('pmode','light'));
   if(d&&d.teams){norm(d);if(d.phase&&d.phase!=='setup'&&(d.round||d.teams.some(t=>t.s>0)))prev=JSON.parse(JSON.stringify(d));
     ['goal','every','choices','popup','guessPop'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});st.teams=d.teams.map(t=>({n:t.n,c:t.c,p:t.p||2,s:0}))}
   Object.assign(st,{round:0,phase:'setup',card:null,opts:[],picked:true,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[],bag:null,minis:[],mq:[],mg:null,back:null,used:[],won:false,wq:false});disp=null;
-  render()}
+  render();const t=new URLSearchParams(location.search).get('try');if(t&&MGS.some(g=>g.id===t))tryMg(t)}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??LS.get('pgame',{}));
 }
