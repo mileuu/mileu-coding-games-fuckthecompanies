@@ -70,7 +70,7 @@ function dial(big){const t=.64,W=.04;let h=`<path d="${wedge(0,1,190)}" fill="#0
   const n=(v,c,k)=>{const p=pt(v,184);return`<g class="${big?'ndl '+k:''}"><line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="${c}" stroke-width="${big?4:6}" stroke-linecap="round"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${big?7:10}" fill="${c}"/></g>`};
   h+=n(.33,'#2fd0e0','a')+n(.6,'#b6e33c','b')+`<circle cx="200" cy="200" r="${big?7:10}" fill="#fff"/>`;
   return`<svg viewBox="0 0 400 210" role="img" aria-label="Wavelength dial">${h}</svg>`}
-const GAMES=[{name:'Wavelength',url:'wavelength/',acc:'#ff3b6b',meta:'Party game · 2 to 4 teams · TV and laptop',desc:"One clue, one hidden target, every team takes a shot. How well do you really know your friends?",art:dial}];
+const GAMES=[{name:'Wavelength',url:'wavelength/',acc:'#ff3b6b',meta:'Party game · 2 to 4 teams · TV and laptop',desc:"Are you on the same wavelength as me, or are you stupid as fuck?",art:dial}];
 const SOON=2;let cur=0;
 const $=id=>document.getElementById(id);
 function show(i){cur=i;const g=GAMES[i];$('page').style.setProperty('--acc',g.acc);$('meta').textContent=g.meta;$('name').textContent=g.name;$('desc').textContent=g.desc;$('play').href=g.url;$('play').setAttribute('aria-label','Play '+g.name);$('art').innerHTML=g.art(true);
