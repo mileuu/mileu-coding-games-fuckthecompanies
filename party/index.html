@@ -237,6 +237,29 @@ input:focus{border-color:var(--ink)}
 @keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-6deg) scale(2.4);opacity:0}10%{transform:translate(-50%,-50%) rotate(-6deg) scale(.95);opacity:1}16%{transform:translate(-50%,-50%) rotate(-6deg) scale(1)}85%{opacity:1}100%{opacity:0}}
 @media(max-width:900px){.app{flex-direction:column;height:auto;overflow:visible}#track{width:auto;height:70vw;border-left:0;border-top:2px dashed var(--line)}}
 @media(prefers-reduced-motion:reduce){.stamp{animation:none;opacity:0}}
+
+.stage{display:none}
+.app.mgon .fig,.app.mgon .ends{display:none}
+.app.mgon .stage{display:grid;flex:1 1 0;min-height:0;align-content:center;gap:clamp(10px,2vh,22px);padding:clamp(8px,2vh,24px) 0;overflow:auto}
+.qt{font:800 clamp(64px,10vw,150px)/.9 'Space Grotesk',Inter,sans-serif;letter-spacing:-.06em;color:var(--pk);text-shadow:6px 5px 0 var(--ink)}
+.qs{margin:0;font:700 clamp(20px,2vw,28px)/1.35 Inter,sans-serif}
+.qrules{margin:0;padding-left:1.4em;display:grid;gap:10px;font-size:clamp(16px,1.4vw,20px);line-height:1.5;max-width:60ch}
+.qdots{display:flex;gap:10px}.qdots span{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink)}.qdots span.on{background:var(--pk)}
+.qhead{display:flex;justify-content:space-between;gap:12px;font-weight:700;color:var(--pk);font-size:clamp(14px,1.3vw,18px)}
+.qq{font:800 clamp(26px,3.4vw,54px)/1.12 'Space Grotesk',Inter,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.4vw,16px)}
+.qa div{display:flex;align-items:center;gap:14px;padding:clamp(10px,1.6vh,18px) 16px;border:3px solid var(--ink);border-radius:14px;background:var(--bg2);box-shadow:4px 4px 0 var(--ink);font:700 clamp(17px,1.7vw,26px)/1.2 Inter,sans-serif;color:#1b1f4a;transition:opacity .3s,transform .3s}
+.qa b{flex:none;width:clamp(32px,2.6vw,44px);height:clamp(32px,2.6vw,44px);border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.qa span{flex:1}.qa i{display:flex;flex-wrap:wrap;gap:4px;font-style:normal;font-size:14px}
+.qa .ok{background:var(--pk);color:#fff;transform:rotate(-1deg) scale(1.02)}.qa .ok b{background:#fff;color:var(--pk)}
+.qa .no{opacity:.45}
+.qwho{display:flex;align-items:center;gap:10px;font-weight:600}
+.qres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.qres div{background:var(--c);color:var(--o);border-radius:14px;padding:14px 18px;display:grid;gap:2px;box-shadow:4px 4px 0 var(--ink)}
+.qres div.w{outline:4px solid var(--pk);outline-offset:4px}
+.qres b{font:800 clamp(40px,5vw,72px)/1 'Space Grotesk',Inter,sans-serif}.qres em{font-style:normal;font-weight:600}
+.qhere{position:fixed;inset:0;z-index:40;background:rgba(27,31,74,.55);display:grid;place-items:center;padding:4vh 4vw}
+.qhere iframe{width:min(680px,100%);height:min(640px,92vh);border:3px solid var(--ink);border-radius:16px;background:var(--bg);box-shadow:8px 8px 0 var(--pk)}
 </style>
 </head>
 <body>
@@ -249,6 +272,7 @@ input:focus{border-color:var(--ink)}
   <div class="scores" id="scores"></div>
   <div class="fig" id="fig"><svg id="dial" viewBox="0 0 400 216" preserveAspectRatio="xMidYMax meet" aria-label="Dial"></svg></div>
   <div class="ends" id="ends"><div class="e" id="left"></div><div class="axis" aria-hidden="true"></div><div class="e" id="right"></div></div>
+  <div class="stage" id="stage" aria-live="polite"></div>
   <div class="panel" id="panel" aria-live="polite"></div>
 </div><aside id="track" aria-label="Board"><svg id="trk" role="img" aria-label="Board with team positions"></svg></aside></div>
 <div id="cards" role="dialog" aria-label="Cards"><div class="cw">
@@ -418,7 +442,7 @@ function panel(){
   const P=$('panel'),g=st.round%st.teams.length;let h='';
   P.className=st.phase==='setup'?'panel col':(st.choices||1)>1?'panel tall':'panel';document.querySelector('.app').classList.toggle('setup',st.phase==='setup');
   if(st.phase==='setup'){
-    h=`<h2>Teams</h2><div class="grid2">${st.teams.map((t,i)=>`<div class="tm" style="--o:${ON(C(i))};--c:${C(i)}"><label>Team ${i+1} name<input type="text" id="tn${i}" value="${esc(t.n)}" maxlength="24"></label><div class="sw" role="group" aria-label="Colour for team ${i+1}">${PAL.map(v=>`<button type="button" data-col="${i}" data-v="${v}" style="--v:${v}" aria-label="Colour ${v}" aria-pressed="${C(i)===v}"></button>`).join('')}</div></div>`).join('')}</div>
+    h=`<h2>Teams</h2><div class="grid2">${st.teams.map((t,i)=>`<div class="tm" style="--o:${ON(C(i))};--c:${C(i)}"><div class="row" style="flex-wrap:nowrap"><label style="flex:1">Team ${i+1} name<input type="text" id="tn${i}" value="${esc(t.n)}" maxlength="24"></label><label style="width:96px">Players<input type="number" id="tp${i}" min="1" max="12" value="${t.p||2}"></label></div><div class="sw" role="group" aria-label="Colour for team ${i+1}">${PAL.map(v=>`<button type="button" data-col="${i}" data-v="${v}" style="--v:${v}" aria-label="Colour ${v}" aria-pressed="${C(i)===v}"></button>`).join('')}</div></div>`).join('')}</div>
     <div class="row"><span class="lbl">Clue-giver pop-up window</span><div class="chips"><button type="button" class="chip" data-pop="0" aria-pressed="${!st.popup}">Disable</button><button type="button" class="chip" data-pop="1" aria-pressed="${!!st.popup}">Enable</button></div></div>
     <div class="row"><span class="lbl">Where teams guess</span><div class="chips"><button type="button" class="chip" data-gp="0" aria-pressed="${!st.guessPop}">On this screen</button><button type="button" class="chip" data-gp="1" aria-pressed="${!!st.guessPop}">Hidden, on the laptop</button></div></div>
     <div class="row"><span class="lbl">Cards for the clue-giver to pick from</span><div class="chips">${[1,2,3].map(n=>`<button type="button" class="chip" data-ch="${n}" aria-pressed="${(st.choices||1)===n}">${n}</button>`).join('')}</div></div>
@@ -440,12 +464,14 @@ function panel(){
     h=`<div class="step" style="--o:${ON(C(ti))};--c:${C(ti)}"><span class="kick">Round ${st.round+1} · guess ${st.turn+1} of ${st.order.length}</span><h2>${tag(ti)} your guess</h2><span class="hint">Drag the needle, then lock in</span></div><div class="lockbox"><div class="turns" aria-label="Turn order">${st.order.map((k,j)=>`<span class="td${j<st.turn?' done':j===st.turn?' now':''}" style="--o:${ON(C(k))};--c:${C(k)}" title="${esc(st.teams[k].n)}">${j<st.turn?'<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':''}</span>`).join('')}</div><button class="btn sec" id="undo" type="button" style="visibility:${st.turn?'visible':'hidden'}">Undo</button><button class="lockbtn" style="--o:${ON(C(ti))};--c:${C(ti)}" id="lock" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Lock in</span></button></div>`;
   }else if(st.phase==='reveal'){
     const L=st.last;
-    h=`${(st.minis||[]).length?`<div class="mini-note"><b>Mini-game tile</b><span>${st.minis.map(x=>`${tag(x.i)} landed on or passed ${x.k}`).join(' ')}</span><em>Mini-games arrive soon. For now, play on.</em></div>`:''}<div class="res">${st.teams.map((t,i)=>`<div style="--o:${ON(C(i))};--c:${C(i)}"><span>${esc(t.n)}</span><b>+${L.pts[i]}</b>${L.best===i?'<span>closest</span>':''}</div>`).join('')}</div>`;
+    h=`${(st.mq||[]).length?`<div class="mini-note"><b>Mini-game tile</b><span>${st.mq.map(x=>`${tag(x.i)} landed on or passed ${x.k}`).join(' ')}</span></div>`:''}<div class="res">${st.teams.map((t,i)=>`<div style="--o:${ON(C(i))};--c:${C(i)}"><span>${esc(t.n)}</span><b>+${L.pts[i]}</b>${L.best===i?'<span>closest</span>':''}</div>`).join('')}</div>`;
     const w=st.teams.map((t,i)=>i).filter(i=>st.teams[i].s>=st.goal).sort((a,b)=>st.teams[b].s-st.teams[a].s);
     if(w.length){const top=st.teams[w[0]].s,tie=w.filter(i=>st.teams[i].s===top);h+=tie.length>1?`<div class="win" style="--c:var(--b1)">Tie at ${top}!</div><div class="row"><button class="btn" id="next" type="button">Tiebreak round</button></div>`:`<div class="win" style="--o:${ON(C(w[0]))};--c:${C(w[0])}">${esc(st.teams[w[0]].n)} wins!</div><div class="row"><button class="btn" id="restart" type="button">Play again</button></div>`}
+    else if((st.mq||[]).length)h+=`<div class="row"><button class="btn" id="mgGo" type="button">Play the quiz</button></div>`;
     else h+=`<div class="row"><button class="btn" id="next" type="button">Next round</button></div>`;
   }
-  P.innerHTML=h;
+  if(st.phase==='mg')h=qPanel();
+  P.innerHTML=h;stage();
 }
 let pop=null,popT=null,moveAsk=0;
 const PW=560,PH=460;
@@ -468,8 +494,68 @@ function writeGuessPop(){if(!popOpen())return;const ti=st.order[st.turn],c=C(ti)
   d.getElementById('l').onclick=()=>doLock();const u=d.getElementById('u');if(u)u.onclick=()=>doUndo();try{pop.focus()}catch(e){}}
 function writeDonePop(){if(!popOpen())return;const d=pop.document;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Look at the TV</title><style>${POPCSS}body{place-content:center;text-align:center;min-height:100vh}</style></head><body><div class="h">All guesses are in.</div><div style="color:#9b9ba1">Look at the big screen.</div></body></html>`);d.close()}
 function startGuessing(){st.phase='guess';st.pos=.5;st.gHere=false;if(st.guessPop){if(ensurePop()){render();writeGuessPop();return}st.gHere=true;st.popFail=true}render()}
-function doLock(){st.guesses[st.order[st.turn]]=st.pos;st.turn++;st.pos=.5;if(st.turn>=st.order.length){const pts=st.guesses.map(g=>score(g,st.target));pts.forEach((p,i)=>st.teams[i].s+=p);st.minis=miniHits(pts);setTimeout(hop,700);if(st.minis.length)setTimeout(()=>stamp(st.minis),700+260*Math.max(...pts)+200);const ds=st.guesses.map(g=>Math.abs(g-st.target)),mn=Math.min(...ds);const best=ds.filter(d=>d===mn).length===1?ds.indexOf(mn):null;st.last={pts,best};st.phase='reveal';render();if(gRemote())writeDonePop();const mxp=Math.max(...pts);if(mxp===3)fireworks(st.teams.map((t,i)=>pts[i]===3?C(i):null).filter(Boolean));else if(mxp>0)confetti(st.teams.map((t,i)=>pts[i]===mxp?C(i):null).filter(Boolean));return}render();if(gRemote())writeGuessPop()}
+function doLock(){st.guesses[st.order[st.turn]]=st.pos;st.turn++;st.pos=.5;if(st.turn>=st.order.length){const pts=st.guesses.map(g=>score(g,st.target));pts.forEach((p,i)=>st.teams[i].s+=p);st.minis=miniHits(pts);st.mq=st.minis.slice();setTimeout(hop,700);if(st.minis.length)setTimeout(()=>stamp(st.minis),700+260*Math.max(...pts)+200);const ds=st.guesses.map(g=>Math.abs(g-st.target)),mn=Math.min(...ds);const best=ds.filter(d=>d===mn).length===1?ds.indexOf(mn):null;st.last={pts,best};st.phase='reveal';render();if(gRemote())writeDonePop();const mxp=Math.max(...pts);if(mxp===3)fireworks(st.teams.map((t,i)=>pts[i]===3?C(i):null).filter(Boolean));else if(mxp>0)confetti(st.teams.map((t,i)=>pts[i]===mxp?C(i):null).filter(Boolean));return}render();if(gRemote())writeGuessPop()}
 function stamp(m){const el=document.createElement('div');el.className='stamp';el.innerHTML=`<b>mini-game!</b><span>${m.map(x=>esc(st.teams[x.i].n)+' hit '+x.k).join(' · ')}</span>`;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
+/* ---------- Mini-game 1: quiz ----------
+   The team that hit the tile writes one multiple-choice question per player, one player at a time, on the laptop.
+   Then every question is shown on the TV and each team answers secretly on the laptop (the writer sits out for their own team).
+   Most correct answers wins: +1 step, then +1 more for themselves or -1 for a team they choose. */
+const QL=['A','B','C','D'];
+const QCSS=`*{box-sizing:border-box}body{margin:0;background:#f4ecdc;color:#2a52be;font:16px/1.45 system-ui,-apple-system,sans-serif;padding:18px 22px;display:grid;gap:12px;align-content:start;min-height:100vh}
+.k{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700}.t{display:inline-block;font-weight:800;border-radius:999px;padding:2px 12px}
+h1{font-size:24px;line-height:1.15;margin:0;font-weight:800;text-shadow:2px 2px 0 rgba(255,79,154,.45)}p{margin:0}.q{font-size:19px;font-weight:700;color:#1b1f4a}
+textarea,input[type=text]{width:100%;font:inherit;color:#1b1f4a;background:#fffaf0;border:2px solid rgba(42,82,190,.35);border-radius:10px;padding:10px 12px}textarea{min-height:64px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:#2a52be}
+.o{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}.o b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#2a52be;color:#f4ecdc}
+.o label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:800;color:#ff4f9a;cursor:pointer;white-space:nowrap}.o input[type=radio]{width:18px;height:18px;accent-color:#ff4f9a;margin:0}
+button{font:800 17px system-ui,-apple-system,sans-serif;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;background:#2a52be;color:#f4ecdc;box-shadow:3px 3px 0 #ff4f9a;justify-self:start}
+.err{color:#d2246e;font-weight:700;min-height:1.2em;font-size:14px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ans button{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;min-height:70px;background:#fffaf0;color:#1b1f4a;border:2px solid #2a52be;box-shadow:3px 3px 0 #2a52be;justify-self:stretch;font-size:16px}
+.ans button b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#2a52be;color:#f4ecdc}.ans button:hover{background:#ffd0e4}
+.c{min-height:calc(100vh - 36px);display:grid;place-content:center;justify-items:center;text-align:center;gap:14px}.c button{justify-self:center}`;
+let qFrame=null;
+function qDoc(){const m=st.mg;if(!m)return null;if(m.here){if(!qFrame){qFrame=document.createElement('div');qFrame.className='qhere';qFrame.innerHTML='<iframe title="Quiz input"></iframe>';document.body.appendChild(qFrame)}return qFrame.querySelector('iframe').contentDocument}
+  if(qFrame){qFrame.remove();qFrame=null}return popOpen()?pop.document:null}
+function qWrite(title,body,bind){const d=qDoc();if(!d)return;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${QCSS}</style></head><body>${body}</body></html>`);d.close();if(bind)bind(d);const f=d.querySelector('textarea,.ans button,button');if(f)try{f.focus()}catch(e){}}
+const chip=i=>`<span class="t" style="background:${C(i)};color:${ON(C(i))}">${esc(st.teams[i].n)}</span>`;
+function startMg(){const x=st.mq[0],t=st.teams[x.i];st.mg={type:'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),win:[],wi:0,pass:false,here:false};st.phase='mg';render()}
+function qSetupQ(){const m=st.mg;m.order=st.teams.map((_,i)=>i).filter(i=>i!==m.team||m.n>1);m.turn=0;m.ans={};m.pass=false}
+function writeQuiz(){const m=st.mg;if(!m)return;const T=m.team,c=C(T);
+  if(m.step==='write'){const j=m.qs.length;
+    if(m.pass){qWrite('Pass the laptop',`<div class="c"><h1>Question ${j} saved.</h1><p>Pass the laptop to the next player of ${chip(T)}</p><button id="go">I'm player ${j+1}, show me the form</button></div>`,d=>{d.getElementById('go').onclick=()=>{m.pass=false;save();writeQuiz()}});return}
+    qWrite(`Quiz: question ${j+1}`,`<div class="k"><span>Quiz · question ${j+1} of ${m.n}</span>${chip(T)}</div><h1>Player ${j+1}, write a multiple-choice question</h1><p>Keep it secret. Pick which answer is correct.</p>
+      <textarea id="q" maxlength="200" placeholder="Which of us has never seen the sea?"></textarea>
+      ${QL.map((l,i)=>`<div class="o"><b>${l}</b><input type="text" id="o${i}" maxlength="80" aria-label="Answer ${l}"><label><input type="radio" name="a" value="${i}">correct</label></div>`).join('')}
+      <p class="err" id="err"></p><button id="sub">Submit question</button>`,d=>{const g=id=>d.getElementById(id);g('sub').onclick=()=>{const q=g('q').value.trim(),o=QL.map((_,i)=>g('o'+i).value.trim()),r=d.querySelector('input[name=a]:checked');
+        if(!q){g('err').textContent='Write the question first.';return}if(o.some(x=>!x)){g('err').textContent='Fill in all four answers.';return}if(!r){g('err').textContent='Tick which answer is correct.';return}
+        m.qs.push({q,o,a:+r.value});if(m.qs.length<m.n)m.pass=true;else{m.step='answer';m.qi=0;qSetupQ()}render();writeQuiz()}})}
+  else if(m.step==='answer'){const ti=m.order[m.turn],Q=m.qs[m.qi];
+    if(m.pass){qWrite('Pass the laptop',`<div class="c"><h1>Answer locked.</h1><p>Pass the laptop to ${chip(ti)}</p><button id="go">We're ${esc(st.teams[ti].n)}, show the answers</button></div>`,d=>{d.getElementById('go').onclick=()=>{m.pass=false;save();writeQuiz()}});return}
+    qWrite(`Answer: ${st.teams[ti].n}`,`<div class="k"><span>Quiz · question ${m.qi+1} of ${m.qs.length}</span>${chip(ti)}</div><h1>${esc(st.teams[ti].n)}, pick your answer</h1>${ti===T?`<p style="color:#d2246e;font-weight:700">The player who wrote this question sits out.</p>`:''}<p class="q">${esc(Q.q)}</p>
+      <div class="ans">${Q.o.map((o,i)=>`<button data-i="${i}"><b>${QL[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`,d=>{d.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>{m.ans[ti]=+b.dataset.i;m.turn++;if(m.turn>=m.order.length){m.step='show';m.order.forEach(k=>{if(m.ans[k]===Q.a)m.right[k]++})}else m.pass=true;render();writeQuiz()})})}
+  else if(m.here){if(qFrame){qFrame.remove();qFrame=null}}
+  else qWrite('Look at the TV',`<div class="c"><h1>Look at the big screen.</h1></div>`)}
+function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSetupQ();render();writeQuiz();return}
+  const mx=Math.max(...m.right);m.win=mx>0?m.right.map((r,i)=>r===mx?i:-1).filter(i=>i>=0):[];m.win.forEach(i=>st.teams[i].s+=1);m.wi=0;m.step='reward';hop();render();writeQuiz();
+  if(m.win.length)confetti(m.win.map(C))}
+function qReward(v){const m=st.mg,w=m.win[m.wi];if(v==='self')st.teams[w].s+=1;else{const t=st.teams[+v];t.s=Math.max(0,t.s-1)}m.wi++;hop();if(m.wi>=m.win.length){finishMg();return}render()}
+function finishMg(skip){if(qFrame){qFrame.remove();qFrame=null}st.mq.shift();st.mg=null;if(st.mq.length&&!skip){startMg();return}if(skip)st.mq=[];st.phase='reveal';render();if(popOpen())writeDonePop()}
+function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m;document.querySelector('.app').classList.toggle('mgon',!!on);if(!on){S.innerHTML='';return}
+  const T=m.team,Q=m.qs[m.qi];let h='';
+  if(m.step==='intro')h=`<div class="qt">quiz</div><p class="qs">${tag(T)} hit the mini-game tile at ${m.tile}.</p><ol class="qrules"><li>${tag(T)} writes ${m.n} question${m.n>1?'s':''} on the laptop, one player at a time, without the others seeing.</li><li>Each question shows up here. Every team answers on the laptop in secret. The writer sits out for their own team.</li><li>Most right answers wins: +1 step, then +1 more or −1 for another team.</li></ol>`;
+  else if(m.step==='write')h=`<div class="qt">quiz</div><p class="qs">${tag(T)} is writing question ${m.qs.length+(m.pass?0:1)} of ${m.n}</p><div class="qdots">${Array.from({length:m.n},(_,i)=>`<span class="${i<m.qs.length?'on':''}"></span>`).join('')}</div><p class="qs" style="opacity:.75">Everyone else: look away from the laptop.</p>`;
+  else if(m.step==='answer'||m.step==='show'){const sh=m.step==='show';
+    h=`<div class="qhead"><span>question ${m.qi+1} of ${m.qs.length}</span><span>written by ${tag(T)}</span></div><div class="qq">${esc(Q.q)}</div><div class="qa">${Q.o.map((o,i)=>`<div class="${sh?(i===Q.a?'ok':'no'):''}"><b>${QL[i]}</b><span>${esc(o)}</span><i>${sh?m.order.filter(k=>m.ans[k]===i).map(tag).join(''):''}</i></div>`).join('')}</div>`;
+    if(!sh)h+=`<div class="qwho">${m.order.map((k,j)=>`<span class="td${j<m.turn?' done':j===m.turn?' now':''}" style="--o:${ON(C(k))};--c:${C(k)}" title="${esc(st.teams[k].n)}"></span>`).join('')}<span>${m.turn<m.order.length?`${tag(m.order[m.turn])} is answering on the laptop`:''}</span></div>`}
+  else if(m.step==='reward')h=`<div class="qt">${m.win.length?'results':'no winner'}</div><div class="qres">${st.teams.map((t,i)=>`<div style="--o:${ON(C(i))};--c:${C(i)}" class="${m.win.includes(i)?'w':''}"><span>${esc(t.n)}</span><b>${m.right[i]}</b><em>right</em></div>`).join('')}</div>`;
+  S.innerHTML=h}
+function qPanel(){const m=st.mg,T=m.team,off=m.here?!qFrame:!popOpen(),ro=m.here?'qHere':'qOpen';
+  if(m.step==='intro')return`<div class="step"><span class="kick">Mini-game</span><h2>${tag(T)}, grab the laptop</h2>${m.popFail?'<span class="hint" style="--c:#d2246e">The pop-up was blocked. Allow pop-ups for this site, or write on this screen while everyone looks away.</span>':''}</div><div class="row"><button class="btn" id="qOpen" type="button">Open laptop window</button><button class="btn sec" id="qHere" type="button">Write on this screen</button><button class="btn sec" id="qSkip" type="button">Skip mini-game</button></div>`;
+  if(m.step==='write'||m.step==='answer')return`<div class="step"><span class="kick">Mini-game · quiz</span><h2>${m.step==='write'?'Writing questions':'Answering on the laptop'}</h2>${off?`<span class="hint" style="--c:#d2246e">${m.here?'The input panel is closed.':'The laptop window is closed.'}</span>`:''}</div><div class="row">${off?`<button class="btn" id="${ro}" type="button">${m.here?'Show the input again':'Reopen laptop window'}</button>`:''}<button class="btn sec" id="qSkip" type="button">Skip mini-game</button></div>`;
+  if(m.step==='show')return`<div class="step"><span class="kick">Mini-game · quiz</span><h2>${m.order.filter(k=>m.ans[k]===m.qs[m.qi].a).map(tag).join(' ')||'Nobody'} got it right</h2></div><div class="row"><button class="btn" id="qNext" type="button">${m.qi<m.qs.length-1?'Next question':'See results'}</button></div>`;
+  if(m.step==='reward'){if(!m.win.length)return`<div class="step"><span class="kick">Mini-game · quiz</span><h2>Nobody got a question right</h2><span class="hint">No reward this time.</span></div><div class="row"><button class="btn" id="qDone" type="button">Continue</button></div>`;
+    const w=m.win[m.wi];return`<div class="step" style="--c:${C(w)}"><span class="kick">${m.win.length>1?`Tie · winner ${m.wi+1} of ${m.win.length}`:'Quiz winner'}</span><h2>${tag(w)} gets +1. Now choose:</h2></div><div class="row"><button class="btn team" style="--o:${ON(C(w))};--c:${C(w)}" data-qr="self" type="button">+1 more for us</button>${st.teams.map((t,i)=>i===w?'':`<button class="btn sec" data-qr="${i}" type="button">−1 for ${esc(t.n)}</button>`).join('')}</div>`}
+  return''}
 function doUndo(){if(!st.turn)return;st.turn--;st.pos=st.guesses[st.order[st.turn]];st.guesses[st.order[st.turn]]=null;render();if(gRemote())writeGuessPop()}
 function fireworks(cols){if(matchMedia('(prefers-reduced-motion: reduce)').matches){confetti(cols);return}
   const fl=document.createElement('div');fl.className='flash';document.body.appendChild(fl);setTimeout(()=>fl.remove(),900);
@@ -492,7 +578,7 @@ function confetti(cols){if(!cols.length||matchMedia('(prefers-reduced-motion: re
 function save(){try{localStorage.setItem('wl.pgame',JSON.stringify(st))}catch(e){}}
 function render(){draw();scores();panel();save();const mv=$('moveT');mv.style.visibility=['peek','secret','guess'].includes(st.phase)?'visible':'hidden';if(!moveAsk)mv.textContent='Change arrow position'}
 function newRound(){drawCard();st.target=newTarget();st.guesses=st.teams.map(()=>null);const n=st.teams.length,s=st.round%n;st.order=st.teams.map((_,i)=>(i+s+1)%n);st.turn=0;st.pos=.5;st.gHere=false;st.phase='giver';render()}
-function readSetup(){st.teams.forEach((t,i)=>{const v=$('tn'+i).value.trim();t.n=v||`Team ${i+1}`});const g=parseInt($('goal').value,10);st.goal=g>0?g:35;track()}
+function readSetup(){st.teams.forEach((t,i)=>{const v=$('tn'+i).value.trim();t.n=v||`Team ${i+1}`;const p=parseInt(($('tp'+i)||{}).value,10);t.p=p>0?Math.min(12,p):(t.p||2)});const g=parseInt($('goal').value,10);st.goal=g>0?g:35;track()}
 function setPos(e){const s=$('dial'),m=s.getScreenCTM();if(!m)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());let a=Math.atan2(200-p.y,p.x-200);if(a<0)a=p.x<200?Math.PI:0;st.pos=Math.min(1,Math.max(0,1-a/Math.PI));draw()}
 let drag=false;
 $('fig').addEventListener('pointerdown',e=>{if(st.phase!=='guess'||gRemote())return;drag=true;$('fig').setPointerCapture(e.pointerId);setPos(e)});
@@ -509,7 +595,7 @@ document.addEventListener('click',e=>{
   if(id==='addT'){readSetup();const used=st.teams.map((t,j)=>C(j));st.teams.push({n:`Team ${["A","B","C","D"][st.teams.length]}`,s:0,c:PAL.find(v=>!used.includes(v))});if(st.card)st.back=null;panel();scores();return}
   if(id==='remT'){readSetup();st.teams.pop();if(st.card)st.back=null;panel();scores();return}
   if(id==='start'){readSetup();if(st.card&&st.back&&st.guesses.length===st.teams.length){st.phase=st.back;st.back=null;render()}else{if(!st.round)st.bag=null;newRound()}return}
-  if(id==='restart'){if(st.phase==='setup')readSetup();st.teams.forEach(t=>t.s=0);st.round=0;st.minis=[];disp=null;st.bag=null;st.back=null;newRound();return}
+  if(id==='restart'){if(st.phase==='setup')readSetup();st.teams.forEach(t=>t.s=0);st.round=0;st.minis=[];st.mq=[];st.mg=null;disp=null;st.bag=null;st.back=null;newRound();return}
   if(id==='peek'){beginPeek();return}
   if(id==='reopen'){openSecret();return}
   if(id==='doneSecret'){if(!st.guessPop)closePop();startGuessing();return}
@@ -526,6 +612,13 @@ document.addEventListener('click',e=>{
   if(id==='hide'){if((st.opts||[]).length>1){st.deck.unshift(...st.opts.filter(o=>o!==st.card));st.opts=[st.card]}startGuessing();return}
   if(id==='lock'){doLock();return}
   if(id==='undo'){doUndo();return}
+  if(id==='mgGo'){startMg();return}
+  if(id==='qOpen'){st.mg.here=false;if(!ensurePop()){st.mg.popFail=true;render();return}st.mg.popFail=false;if(st.mg.step==='intro')st.mg.step='write';render();writeQuiz();try{pop.focus()}catch(e){}return}
+  if(id==='qHere'){st.mg.here=true;if(st.mg.step==='intro')st.mg.step='write';writeQuiz();render();return}
+  if(id==='qSkip'){finishMg(true);return}
+  if(id==='qNext'){qNext();return}
+  if(b.dataset.qr!=null){qReward(b.dataset.qr);return}
+  if(id==='qDone'){finishMg();return}
   if(id==='next'){st.round++;newRound();return}
 });
 function start(d){if(d&&d.teams)Object.assign(st,d);if(st.card&&st.opts){const m=st.opts.find(o=>o[0]===st.card[0]&&o[1]===st.card[1]);if(m)st.card=m}if(!st.opts)st.opts=st.card?[st.card]:[];if(!st.choices)st.choices=1;if(!st.every)st.every=7;if(st.picked==null)st.picked=true;if(st.deck.length&&typeof st.deck[0]==='number')st.deck=[];st.teams.forEach((t,i)=>{if(!t.c)t.c=PAL[i]});render()}
