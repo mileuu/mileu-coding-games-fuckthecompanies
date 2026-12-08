@@ -70,8 +70,18 @@ function dial(big){const t=.64,W=.04;let h=`<path d="${wedge(0,1,190)}" fill="#0
   const n=(v,c,k)=>{const p=pt(v,184);return`<g class="${big?'ndl '+k:''}"><line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="${c}" stroke-width="${big?4:6}" stroke-linecap="round"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${big?7:10}" fill="${c}"/></g>`};
   h+=n(.33,'#2fd0e0','a')+n(.6,'#b6e33c','b')+`<circle cx="200" cy="200" r="${big?7:10}" fill="#fff"/>`;
   return`<svg viewBox="0 0 400 210" role="img" aria-label="Wavelength dial">${h}</svg>`}
-const GAMES=[{name:'Wavelength',url:'wavelength/',acc:'#ff3b6b',meta:'Party game · 2 to 4 teams · TV and laptop',desc:"Are you on the same wavelength as me, or are you stupid as fuck?",art:dial}];
-const SOON=2;let cur=0;
+function riso(big){const B='#2a52be',K='#ff4f9a';let h=`<rect width="400" height="210" rx="${big?14:10}" fill="#f4ecdc"/><g style="mix-blend-mode:multiply">`;
+  const cell=i=>{const r=Math.floor(i/5),c=r%2?4-(i%5):i%5;return[238+c*31,186-r*31]};
+  for(let i=0;i<30;i++){const[x,y]=cell(i),m=(i+1)%7===0;h+=(m?`<rect x="${x-11}" y="${y-11}" width="25" height="25" rx="5" fill="${K}"/>`:'')+`<rect x="${x-13}" y="${y-13}" width="25" height="25" rx="5" fill="none" stroke="${B}" stroke-width="2"/>`}
+  [[4,K],[11,B]].forEach(([k,c])=>{const[x,y]=cell(k);h+=`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`});
+  const P=(v,r)=>[110-r*Math.cos(Math.PI*v),190-r*Math.sin(Math.PI*v)],F=n=>n.toFixed(1),W=(a,b,r)=>{const p=P(a,r),q=P(b,r);return`M110 190L${F(p[0])} ${F(p[1])}A${r} ${r} 0 0 1 ${F(q[0])} ${F(q[1])}Z`};
+  h+=`<path d="M12 190A98 98 0 0 1 208 190" fill="none" stroke="${K}" stroke-width="3" transform="translate(2 2)"/><path d="${W(0,1,98)}" fill="none" stroke="${B}" stroke-width="3"/>`;
+  [[-2.5,-1.5,'#ffd0e4'],[-1.5,-.5,'#ff94c6'],[-.5,.5,K],[.5,1.5,'#ff94c6'],[1.5,2.5,'#ffd0e4']].forEach(([a,b,c])=>h+=`<path d="${W(.6+a*.045,.6+b*.045,92)}" fill="${c}"/>`);
+  const p=P(.57,94);h+=`<line x1="110" y1="190" x2="${F(p[0])}" y2="${F(p[1])}" stroke="${B}" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="190" r="6" fill="${B}"/>`;
+  h+=`<text x="16" y="38" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="28" fill="${K}" letter-spacing="-1">party</text><text x="13" y="36" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="28" fill="${B}" letter-spacing="-1">party</text></g>`;
+  return`<svg viewBox="0 0 400 210" role="img" aria-label="Wavelength party board">${h}</svg>`}
+const GAMES=[{name:'Wavelength',url:'wavelength/',acc:'#ff3b6b',meta:'Party game · 2 to 4 teams · TV and laptop',desc:"Are you on the same wavelength as me, or are you stupid as fuck?",art:dial},{name:'Wavelength party',url:'party/',acc:'#ff4f9a',meta:'Party board game · 2 to 4 teams · TV and laptop',desc:"Wavelength rounds move your team along the board. Mini-game tiles every few steps.",art:riso}];
+const SOON=1;let cur=0;
 const $=id=>document.getElementById(id);
 function show(i){cur=i;const g=GAMES[i];$('page').style.setProperty('--acc',g.acc);$('meta').textContent=g.meta;$('name').textContent=g.name;$('desc').textContent=g.desc;$('play').href=g.url;$('play').setAttribute('aria-label','Play '+g.name);$('art').innerHTML=g.art(true);
   $('shelf').innerHTML=GAMES.map((x,j)=>`<button type="button" data-i="${j}" aria-pressed="${j===i}">${x.art(false)}<span class="lbl">${x.name}</span></button>`).join('')+Array.from({length:SOON},()=>'<button type="button" class="soon" tabindex="-1" aria-disabled="true">Coming soon</button>').join('')}
