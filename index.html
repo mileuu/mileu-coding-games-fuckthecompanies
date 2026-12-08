@@ -68,19 +68,54 @@ input:focus{border-color:#55555c}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .win{font:700 clamp(24px,4vw,40px)/1.05 Inter,sans-serif;letter-spacing:-.03em;color:var(--c)}
 @media(max-height:620px){.wrap{height:auto}.fig{min-height:240px}}
+#cards{position:fixed;inset:0;background:#000;z-index:10;overflow:auto;display:none}
+#cards.on{display:block}
+.cw{max-width:1000px;margin:0 auto;padding:0 max(16px,3vw) 40px;display:grid;gap:14px}
+.ctop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;background:#000;padding:14px 0 10px;z-index:1;border-bottom:1px solid var(--line)}
+.ctop h2{margin:0}
+.ctop small{color:var(--mute);font-size:14px;font-weight:400;margin-left:8px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}
+.box h3{margin:0;font-size:15px;font-weight:600}
+.box .row input,.box .row select{flex:1 1 150px;width:auto}
+select,input[type=search]{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;min-height:40px}
+.mini{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 12px;min-height:36px;cursor:pointer;font-size:14px;white-space:nowrap}
+.mini:hover{border-color:#55555c}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}
+.ci,.gi{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+.ci{cursor:pointer;color:var(--mute)}
+.ci.on{border-color:#55555c;color:var(--ink);background:#0f0f10}
+.ci input{width:18px;height:18px;accent-color:#fff;flex:none}
+.tx{flex:1;font-size:14px}
+.tx .arr{color:#55555c}
+.ci .k{font-size:12px;color:#55555c}
+.err,.empty{color:var(--b3);font-size:13px;margin:0;min-height:0}
+.empty{color:var(--mute)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Wavelength - but not the original, the one mileu tried to code</h1>
-    <div class="row"><button class="ghost" id="newCard" type="button">New card</button><button class="ghost" id="setupBtn" type="button">Teams &amp; settings</button></div>
+    <div class="row"><button class="ghost" id="cardsBtn" type="button">Cards</button><button class="ghost" id="newCard" type="button">New card</button><button class="ghost" id="setupBtn" type="button">Teams &amp; settings</button></div>
   </header>
   <div class="scores" id="scores"></div>
   <div class="fig" id="fig"><svg id="dial" viewBox="0 0 400 216" preserveAspectRatio="xMidYMax meet" aria-label="Dial"></svg></div>
   <div class="ends"><div class="e" id="left"></div><div class="arr">⟷</div><div class="e" id="right"></div></div>
   <div class="panel" id="panel" aria-live="polite"></div>
 </div>
+<div id="cards" role="dialog" aria-label="Cards"><div class="cw">
+  <div class="ctop"><h2>Cards<small id="selN"></small></h2><button class="btn" id="cDone" type="button">Play with these</button></div>
+  <div class="cgrid">
+    <div class="box"><h3>Sets</h3><div class="row"><select id="setSel" aria-label="Card set"></select><button class="mini" id="setLoad" type="button">Load</button><button class="mini" id="setDel" type="button">Delete</button></div><div class="row"><input type="text" id="setName" placeholder="Friday night" aria-label="New set name" maxlength="30"><button class="mini" id="setSave" type="button">Save selection</button></div><p class="err" id="setErr"></p></div>
+    <div class="box"><h3 id="edH">New card</h3><div class="row"><input type="text" id="edL" placeholder="Bad name for a boat" aria-label="Left end" maxlength="40"><input type="text" id="edR" placeholder="Good name for a boat" aria-label="Right end" maxlength="40"></div><div class="row"><button class="mini" id="edAdd" type="button">Add card</button><button class="mini" id="edCancel" type="button" hidden>Cancel</button><p class="err" id="edErr"></p></div></div>
+  </div>
+  <div class="box"><div class="row" style="justify-content:space-between"><h3>Generate weird cards</h3><button class="mini" id="genGo" type="button">Generate 8</button></div><div id="genOut" class="clist"></div></div>
+  <div class="box" id="shown"><div class="row" style="justify-content:space-between"><div class="chips" id="filt"></div><div class="row"><input type="search" id="q" placeholder="Search" aria-label="Search cards"><button class="mini" id="selShown" type="button">Select shown</button><button class="mini" id="clrShown" type="button">Clear shown</button></div></div><div class="clist" id="clist"></div></div>
+</div></div>
 <script>
 {
 const PAL=['#2fd0e0','#b6e33c','#c58bff','#ff7ac6','#4d8bff','#2ee59d','#d9b38c','#ffffff'];
@@ -95,7 +130,56 @@ const pt=(v,r)=>{const a=Math.PI*(1-v);return[200+r*Math.cos(a),200-r*Math.sin(a
 const f=n=>n.toFixed(2);
 function wedge(a,b,r){a=Math.max(0,a);b=Math.min(1,b);if(b<=a)return'';const p=pt(a,r),q=pt(b,r);return`M200 200L${f(p[0])} ${f(p[1])}A${r} ${r} 0 0 1 ${f(q[0])} ${f(q[1])}Z`}
 function score(g,t){const d=Math.abs(g-t);return d<=W/2?3:d<=W*1.5?2:d<=W*2.5?1:0}
-function drawCard(){if(!st.deck.length)st.deck=CARDS.map((_,i)=>i).sort(()=>Math.random()-.5);st.card=CARDS[st.deck.pop()]}
+function drawCard(){if(!st.deck.length){const all=lib(),p=all.filter(c=>sel.has(cid(c)));st.deck=(p.length?p:all).map(c=>[c.l,c.r]).sort(()=>Math.random()-.5)}st.card=st.deck.pop()}
+const WEIRD=[["Dog name","Human name"],["Fake word","Real word"],["Cursed","Blessed"],["Sounds made up","Sounds real"],["Background character","Main character"],["Grandma disapproves","Grandma approves"],["Smells like childhood","Smells like adulthood"],["Feels like a Monday","Feels like a Friday"],["Bad tattoo","Good tattoo"],["Bad band name","Great band name"],["Normal to collect","Weird to collect"],["Would never cry at it","Would cry at it"],["Ridiculous conspiracy","Plausible conspiracy"],["Cringe","Iconic"],["Bad thing to whisper","Good thing to whisper"],["Normal breakfast","Unhinged breakfast"],["Not haunted","Haunted"],["Peak 2000s","Peak 2020s"],["Sus","Trustworthy"],["Looks cheap","Looks expensive"],["Bad last words","Good last words"],["Worst text to wake up to","Best text to wake up to"],["Bad wifi name","Good wifi name"],["Cowboy","Pirate"],["Wizard","Scientist"],["Elf","Goblin"],["Vampire","Werewolf"],["Would lose in a fight","Would win in a fight"],["Sounds like a spell","Sounds like a swear word"],["Okay to lick","Not okay to lick"],["Fine to say at a funeral","Not fine to say at a funeral"],["Normal emoji to send your boss","Weird emoji to send your boss"],["Domesticated","Feral"],["Golden retriever energy","Black cat energy"],["Poor people hobby","Rich people hobby"],["Red flag","Green flag"],["Bad first line of a novel","Good first line of a novel"],["Underrated smell","Overrated smell"],["Bad name for a child","Good name for a child"],["Unnecessary invention","Essential invention"],["Chaotic good","Lawful evil"],["Would date","Would not date"],["The clue-giver would never do it","The clue-giver would do it"],["The clue-giver's nightmare","The clue-giver's guilty pleasure"],["Your mom would never say it","Your mom says it all the time"],["Normal to keep in your car","Weird to keep in your car"],["Sounds like a disease","Sounds like a dessert"],["Sounds like a dinosaur","Sounds like a medicine"],["Sounds like a cheese","Sounds like a planet"],["Bad karaoke song","Great karaoke song"],["Would survive a horror movie","Dies first in a horror movie"],["Fun to say","Not fun to say"],["Bad superhero name","Good superhero name"],["Bad place to propose","Good place to propose"],["Kid me would be proud","Kid me would be disappointed"],["Mid","Elite"],["Suspicious hobby","Wholesome hobby"],["Bad pet name for a partner","Good pet name for a partner"],["Weird flex","Good flex"],["Feels illegal","Feels legal"]];
+const GT=[["Bad name for a {nm}","Good name for a {nm}"],["Terrible {nm} name","Iconic {nm} name"],["Worst thing to bring to a {e}","Best thing to bring to a {e}"],["Weird thing to say at a {e}","Normal thing to say at a {e}"],["Something {p} would never say","Something {p} would say"],["Bad advice from {p}","Great advice from {p}"],["{p} would hate it","{p} would love it"],["Bad tattoo for {p}","Perfect tattoo for {p}"],["Dies first in a {s}","Survives a {s}"],["Useless in a {s}","Essential in a {s}"],["Red flag on a {d}","Green flag on a {d}"],["Bad {t} topping","Great {t} topping"],["Sounds like a {a}","Sounds like a {b}"],["{p}'s worst nightmare","{p}'s dream"],["Bad thing to find in a {pl}","Good thing to find in a {pl}"]];
+const POOL={nm:["boat","goldfish","band","racehorse","wifi network","cocktail","perfume","food truck","cult","startup","wrestler","rapper","yacht","hamster","hair salon","spaceship","pub","villain","bakery","law firm"],e:["first date","funeral","wedding","job interview","sleepover","baby shower","family dinner","camping trip","gym","beach party","museum","birthday party"],p:["a pirate","your grandma","a toddler","a cowboy","a wizard","the clue-giver","a robot","a medieval king","a cat","your dentist","a surfer","a vampire","a teenager","a fortune teller"],s:["zombie apocalypse","desert island","haunted house","reality show","Viking raid","space station","horror movie","prison break"],d:["first date","dating profile","roommate","group trip","job interview"],t:["pizza","ice cream","toast","hot dog","salad","pancake"],pl:["sandwich","hotel bed","pocket","birthday card","fridge","coffin"]};
+const PAIRS=[["disease","dessert"],["villain","hero"],["spell","swear word"],["cheese","planet"],["dinosaur","medicine"],["band name","furniture brand"],["cocktail","cleaning product"],["wrestler","philosopher"],["yoga pose","sandwich"]];
+const LS={get(k,d){try{const v=localStorage.getItem('wl.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('wl.'+k,JSON.stringify(v))}catch(e){}}};
+const cid=c=>(c.l+'|'+c.r).toLowerCase();
+let mine=LS.get('mine',[]),sets=LS.get('sets',[]);
+function lib(){const m=new Map();[...CARDS.map(([l,r])=>({l,r,k:'classic'})),...WEIRD.map(([l,r])=>({l,r,k:'weird'})),...mine.map(c=>({l:c.l,r:c.r,k:'mine'}))].forEach(c=>{if(!m.has(cid(c)))m.set(cid(c),c)});return[...m.values()]}
+let sel=new Set(LS.get('sel',null)||lib().map(cid));
+const PRE=[['Everything',()=>true],['Weird and mine',c=>c.k!=='classic'],['Classic only',c=>c.k==='classic']];
+let cf='all',cq='',edId=null,genList=[];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function saveSel(){LS.set('sel',[...sel]);st.deck=[]}
+function genOne(){const t=pick(GT);let l=t[0],r=t[1];if(l.includes('{a}')){const p=pick(PAIRS);return{l:l.replace('{a}',p[0]),r:r.replace('{b}',p[1])}}const k=(l.match(/\{(\w+)\}/)||[])[1],v=pick(POOL[k]);return{l:cap(l.replace('{'+k+'}',v)),r:cap(r.replace('{'+k+'}',v))}}
+function gen(n){const have=new Set([...lib(),...genList].map(cid));const out=[];for(let i=0;i<300&&out.length<n;i++){const c=genOne();if(!have.has(cid(c))){have.add(cid(c));out.push(c)}}genList=out.concat(genList).slice(0,24)}
+function keep(c){if(!mine.some(m=>cid(m)===cid(c)))mine.push({l:c.l,r:c.r});LS.set('mine',mine);sel.add(cid(c));saveSel()}
+function renderCards(){
+  const all=lib(),q=cq.toLowerCase();
+  $('selN').textContent=`${all.filter(c=>sel.has(cid(c))).length} of ${all.length} selected`;
+  const sv=$('setSel').value;$('setSel').innerHTML=PRE.map((p,i)=>`<option value="p${i}">${p[0]}</option>`).join('')+sets.map((s,i)=>`<option value="s${i}">${esc(s.n)} (${s.ids.length})</option>`).join('');if(sv&&[...$('setSel').options].some(o=>o.value===sv))$('setSel').value=sv;
+  $('filt').innerHTML=[['all','All'],['weird','Weird'],['classic','Classic'],['mine','Mine'],['on','Selected']].map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${cf===k}">${n}</button>`).join('');
+  const shown=all.filter(c=>(cf==='all'||(cf==='on'?sel.has(cid(c)):c.k===cf))&&(!q||(c.l+' '+c.r).toLowerCase().includes(q)));
+  $('clist').innerHTML=shown.length?shown.map(c=>{const id=esc(cid(c)),on=sel.has(cid(c));return`<label class="ci${on?' on':''}"><input type="checkbox" data-id="${id}"${on?' checked':''}><span class="tx">${esc(c.l)} <span class="arr">⟷</span> ${esc(c.r)}</span>${c.k==='mine'?`<button type="button" class="mini" data-edit="${id}">Edit</button><button type="button" class="mini" data-del="${id}" aria-label="Delete card">✕</button>`:`<span class="k">${c.k}</span>`}</label>`}).join(''):'<p class="empty">No cards match.</p>';
+  $('genOut').innerHTML=genList.length?genList.map((c,i)=>`<div class="gi"><span class="tx">${esc(c.l)} <span class="arr">⟷</span> ${esc(c.r)}</span><button type="button" class="mini" data-keep="${i}">Keep</button><button type="button" class="mini" data-skip="${i}" aria-label="Discard">✕</button></div>`).join('')+'<div class="row"><button type="button" class="mini" id="keepAll">Keep all</button></div>':'';
+  $('shown').dataset.ids=JSON.stringify(shown.map(cid));
+}
+function openCards(o){$('cards').classList.toggle('on',o);if(o)renderCards()}
+function resetEd(){edId=null;$('edL').value='';$('edR').value='';$('edH').textContent='New card';$('edAdd').textContent='Add card';$('edCancel').hidden=true;$('edErr').textContent=''}
+$('cards').addEventListener('change',e=>{const id=e.target.dataset.id;if(id==null)return;e.target.checked?sel.add(id):sel.delete(id);saveSel();renderCards()});
+$('q').addEventListener('input',e=>{cq=e.target.value;renderCards()});
+$('cards').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,id=b.id;
+  if(d.f){cf=d.f;renderCards();return}
+  if(d.keep){keep(genList[+d.keep]);genList.splice(+d.keep,1);renderCards();return}
+  if(d.skip){genList.splice(+d.skip,1);renderCards();return}
+  if(d.edit){e.preventDefault();const c=mine.find(m=>cid(m)===d.edit);if(!c)return;edId=d.edit;$('edL').value=c.l;$('edR').value=c.r;$('edH').textContent='Edit card';$('edAdd').textContent='Save card';$('edCancel').hidden=false;$('edL').focus();return}
+  if(d.del){e.preventDefault();mine=mine.filter(m=>cid(m)!==d.del);LS.set('mine',mine);sel.delete(d.del);saveSel();if(edId===d.del)resetEd();renderCards();return}
+  if(id==='keepAll'){genList.forEach(keep);genList=[];renderCards();return}
+  if(id==='genGo'){gen(8);renderCards();return}
+  if(id==='edCancel'){resetEd();return}
+  if(id==='edAdd'){const l=$('edL').value.trim(),r=$('edR').value.trim();if(!l||!r){$('edErr').textContent='Fill in both ends.';return}if(edId){const i=mine.findIndex(m=>cid(m)===edId);if(i>=0){const was=sel.has(edId);sel.delete(edId);mine[i]={l,r};if(was)sel.add(cid({l,r}))}}else{mine.push({l,r});sel.add(cid({l,r}))}LS.set('mine',mine);saveSel();resetEd();renderCards();return}
+  if(id==='selShown'||id==='clrShown'){JSON.parse($('shown').dataset.ids||'[]').forEach(x=>id==='selShown'?sel.add(x):sel.delete(x));saveSel();renderCards();return}
+  if(id==='setLoad'){const v=$('setSel').value,all=lib();sel=new Set(v[0]==='p'?all.filter(PRE[+v.slice(1)][1]).map(cid):sets[+v.slice(1)].ids);saveSel();renderCards();return}
+  if(id==='setDel'){const v=$('setSel').value;if(v[0]==='s'){sets.splice(+v.slice(1),1);LS.set('sets',sets);renderCards()}return}
+  if(id==='setSave'){const n=$('setName').value.trim();if(!n){$('setErr').textContent='Name the set first.';return}$('setErr').textContent='';const s={n,ids:[...sel]},i=sets.findIndex(x=>x.n===n);i>=0?sets[i]=s:sets.push(s);LS.set('sets',sets);$('setName').value='';renderCards();$('setSel').value='s'+(i>=0?i:sets.length-1);return}
+  if(id==='cDone'){openCards(false);if(st.phase==='giver'){drawCard();render()}return}
+});
+
 function draw(){
   const show=st.phase==='reveal';
   const t=st.target;let h='';
@@ -156,10 +240,11 @@ let drag=false;
 $('fig').addEventListener('pointerdown',e=>{if(st.phase!=='guess')return;drag=true;$('fig').setPointerCapture(e.pointerId);setPos(e)});
 $('fig').addEventListener('pointermove',e=>{if(drag)setPos(e)});
 $('fig').addEventListener('pointerup',()=>{drag=false});
-document.addEventListener('keydown',e=>{if(st.phase!=='guess'||/INPUT/.test(e.target.tagName))return;const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!d)return;e.preventDefault();st.pos=Math.min(1,Math.max(0,st.pos+d*(e.shiftKey?.05:.01)));draw()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cards').classList.contains('on')){openCards(false);return}if(st.phase!=='guess'||$('cards').classList.contains('on')||/INPUT/.test(e.target.tagName))return;const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!d)return;e.preventDefault();st.pos=Math.min(1,Math.max(0,st.pos+d*(e.shiftKey?.05:.01)));draw()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.id;
   if(b.dataset.adj){const t=st.teams[+b.dataset.adj];t.s=Math.max(0,t.s+ +b.dataset.d);scores();if(st.phase==='reveal')panel();return}
+  if(id==='cardsBtn'){openCards(true);return}
   if(id==='setupBtn'){if(st.phase!=='setup'){st.back=st.phase;st.phase='setup';render()}return}
   if(id==='newCard'){if(st.phase==='giver'||st.phase==='peek'){drawCard();render()}return}
   if(b.dataset.col){readSetup();const i=+b.dataset.col,v=b.dataset.v,o=st.teams.findIndex((t,j)=>j!==i&&C(j)===v);if(o>=0)st.teams[o].c=C(i);st.teams[i].c=v;panel();scores();return}
@@ -175,7 +260,7 @@ document.addEventListener('click',e=>{
   if(id==='undo'){st.turn--;st.pos=st.guesses[st.order[st.turn]];st.guesses[st.order[st.turn]]=null;render();return}
   if(id==='next'){st.round++;newRound();return}
 });
-function start(d){if(d&&d.teams)Object.assign(st,d);st.teams.forEach((t,i)=>{if(!t.c)t.c=PAL[i]});render()}
+function start(d){if(d&&d.teams)Object.assign(st,d);if(st.deck.length&&typeof st.deck[0]==='number')st.deck=[];st.teams.forEach((t,i)=>{if(!t.c)t.c=PAL[i]});render()}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
