@@ -188,7 +188,21 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 .sc.moving{animation:pulse .5s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:translateY(-3px)}}
 .app.mgon .panel{display:none}
-.app.setup #track{display:block;position:sticky;top:14px;height:calc(100vh - 28px);align-self:flex-start}
+.app.setup #track{display:none}
+.boardpop{position:fixed;inset:0;z-index:40;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .4 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;justify-items:center;align-items:center;gap:clamp(10px,2vh,20px);padding:clamp(16px,3vh,32px) 3vw}
+:root[data-mode=dark] .boardpop{background-image:none}
+.boardpop .bk{font:800 14px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--pk)}
+.boardpop h2{font-size:clamp(34px,4.4vw,64px);text-shadow:4px 3px 0 var(--pk);letter-spacing:-.04em}
+.bteams{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.bteams .tag{font:800 clamp(18px,1.8vw,26px)/1.3 'Space Grotesk',Inter,sans-serif;padding:6px 20px;box-shadow:3px 3px 0 var(--ink);animation:popin .5s cubic-bezier(.2,1.5,.4,1) backwards}
+.boardpop svg{width:min(1100px,94vw);height:100%;min-height:0;display:block}
+.boardpop .btn{min-height:64px;font-size:22px;padding:0 48px;animation:popin .4s backwards}
+.pawn{animation:drop .7s cubic-bezier(.3,1.6,.5,1) backwards;transform-box:fill-box;transform-origin:center}
+@keyframes drop{0%{transform:translateY(-60vh);opacity:0}60%{opacity:1}}
+.btn.big{min-height:64px;font-size:22px;padding:0 44px}
+.rdone{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1 1 auto}
+.rdone .tag{font-weight:700}
+@media(prefers-reduced-motion:reduce){.pawn,.bteams .tag,.boardpop .btn{animation:none}}
 .racts{display:grid;gap:10px;margin-top:clamp(8px,1.6vh,18px)}
 .racts .btn{width:100%;min-height:clamp(58px,7vh,76px);border-radius:4px;background:#1c1c1c;color:#fbfaf4;box-shadow:none;font:800 clamp(20px,2vw,28px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
 .racts .btn:hover{background:#d8262f;color:#fff;box-shadow:none}
@@ -496,7 +510,7 @@ function showWin(w){if(st.won)return;st.won=true;save();const c=C(w),el=document
   el.innerHTML=`<div class="wn" role="dialog" aria-label="Winner"><div class="wk">we have a winner</div><div class="ww" style="color:${c}">${esc(st.teams[w].n)} wins!</div><div class="wsc">${[...st.teams.keys()].sort((a,b)=>st.teams[b].s-st.teams[a].s).map(i=>`<span class="tag" style="--o:${ON(C(i))};--c:${C(i)}">${esc(st.teams[i].n)} · ${st.teams[i].s}</span>`).join('')}</div><svg id="trkW" role="img" aria-label="Final board"></svg><div class="row"><button class="btn" id="restart" type="button">Play again</button><button class="btn sec" id="winClose" type="button">Close</button></div></div>`;
   document.body.appendChild(el);track($('trkW'));const cols=[c,c,'#ff5ca8','#ffd23f'];confetti(cols);setTimeout(()=>confetti(cols),1800);setTimeout(()=>confetti(cols),3600)}
 function cellXY(k,cols,sz,H){const r=Math.floor(k/cols),c=r%2?cols-1-(k%cols):k%cols;return[c*sz+sz/2,H-(r*sz+sz/2)]}
-function track(sv){
+function track(sv,drop){
   sv=sv||$('trk');const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
   const G=Math.max(1,st.goal),N=G+1,ev=st.every||7;if(!disp||disp.length!==st.teams.length)disp=st.teams.map(t=>t.s);
   let best=null;for(let c=3;c<=12;c++){const rows=Math.ceil(N/c),sz=Math.min((W-8)/c,(H-8)/rows);if(!best||sz>best.sz)best={c,rows,sz}}
@@ -513,7 +527,7 @@ function track(sv){
   const at={},mov=new Set();const R=Math.max(7,Math.min(15,sz*.17));
   st.teams.forEach((t,i)=>{const k=Math.min(Math.max(disp[i]||0,0),G);if(disp[i]!==t.s&&disp[i]!=null)mov.add(i);(at[k]=at[k]||[]).push(i)});
   Object.entries(at).forEach(([k,list])=>{const[x,y]=XY(+k);list.forEach((i,j)=>{const n=list.length,ang=n>1?(j/n)*Math.PI*2-Math.PI/4:0,rad=n>1?sz*.2:0,px=x+Math.cos(ang)*rad,py=y+sz*.06+Math.sin(ang)*rad,c=C(i);
-    if(mov.has(i))h+=`<circle cx="${f(px)}" cy="${f(py)}" r="${f(R+5)}" fill="none" stroke="${c}" stroke-width="3" opacity=".7"/>`;h+=`<circle cx="${f(px+2)}" cy="${f(py+2)}" r="${f(R)}" fill="var(--ink)" opacity=".85"/><circle cx="${f(px)}" cy="${f(py)}" r="${f(R)}" fill="${c}"/><text x="${f(px)}" y="${f(py+R*.38)}" text-anchor="middle" font-size="${f(Math.max(11,R*1.05))}" font-weight="800" fill="${ON(c)}">${esc((st.teams[i].n.replace(/^team\s+/i,'')||'?')[0].toUpperCase())}</text>`})});
+    h+=`<g${drop?` class="pawn" style="animation-delay:${f(drop+i*.45)}s"`:''}>`;if(mov.has(i))h+=`<circle cx="${f(px)}" cy="${f(py)}" r="${f(R+5)}" fill="none" stroke="${c}" stroke-width="3" opacity=".7"/>`;h+=`<circle cx="${f(px+2)}" cy="${f(py+2)}" r="${f(R)}" fill="var(--ink)" opacity=".85"/><circle cx="${f(px)}" cy="${f(py)}" r="${f(R)}" fill="${c}"/><text x="${f(px)}" y="${f(py+R*.38)}" text-anchor="middle" font-size="${f(Math.max(11,R*1.05))}" font-weight="800" fill="${ON(c)}">${esc((st.teams[i].n.replace(/^team\s+/i,'')||'?')[0].toUpperCase())}</text></g>`})});
   sv.innerHTML=h+'</g>';
 }
 // A mini-game tile fires once per game: the first team to reach it plays it, then it turns grey for everyone.
@@ -558,12 +572,11 @@ function panel(){
     const ti=st.order[st.turn],done=st.order.slice(0,st.turn);
     h=`<div class="step" style="--o:${ON(C(ti))};--c:${C(ti)}"><span class="kick">Round ${st.round+1} · guess ${st.turn+1} of ${st.order.length}</span><h2>${tag(ti)} your guess</h2><span class="hint">Drag the needle, then lock in</span></div><div class="lockbox"><div class="turns" aria-label="Turn order">${st.order.map((k,j)=>`<span class="td${j<st.turn?' done':j===st.turn?' now':''}" style="--o:${ON(C(k))};--c:${C(k)}" title="${esc(st.teams[k].n)}">${j<st.turn?'<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':''}</span>`).join('')}</div><button class="btn sec" id="undo" type="button" style="visibility:${st.turn?'visible':'hidden'}">Undo</button><button class="lockbtn" style="--o:${ON(C(ti))};--c:${C(ti)}" id="lock" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Lock in</span></button></div>`;
   }else if(st.phase==='reveal'){
-    const L=st.last;
-    h=`${(st.mq||[]).length?`<div class="mini-note"><b>Mini-game tile</b><span>${st.mq.map(x=>`${tag(x.i)} landed on or passed ${x.k}`).join(' ')}</span></div>`:''}<div class="res">${st.teams.map((t,i)=>`<div style="--o:${ON(C(i))};--c:${C(i)}"><span>${esc(t.n)}</span><b>+${L.pts[i]}</b>${L.best===i?'<span>closest</span>':''}</div>`).join('')}</div>`;
-    const w=st.teams.map((t,i)=>i).filter(i=>st.teams[i].s>=st.goal).sort((a,b)=>st.teams[b].s-st.teams[a].s);
-    if(w.length){const top=st.teams[w[0]].s,tie=w.filter(i=>st.teams[i].s===top);h+=tie.length>1?`<div class="win" style="--c:var(--b1)">Tie at ${top}!</div><div class="row"><button class="btn" id="next" type="button">Tiebreak round</button></div>`:`<div class="win" style="--o:${ON(C(w[0]))};--c:${C(w[0])}">${esc(st.teams[w[0]].n)} wins!</div><div class="row"><button class="btn" id="restart" type="button">Play again</button></div>`}
-    else if((st.mq||[]).length)h+=`<div class="row"><button class="btn" id="mgGo" type="button">Spin for a mini-game</button></div>`;
-    else h+=`<div class="row"><button class="btn" id="next" type="button">Next round</button></div>`;
+    const L=st.last,w=winner(),tie=st.teams.some(t=>t.s>=st.goal)&&w==null;
+    h=`<div class="rdone"><span class="kick" style="flex-basis:100%">Round ${st.round+1} done</span>${st.teams.map((t,i)=>`<span class="tag" style="--o:${ON(C(i))};--c:${C(i)}">${esc(t.n)} +${L.pts[i]}</span>`).join('')}</div>`;
+    if(w!=null)h+=`<div class="row"><button class="btn big" id="restart" type="button">Play again</button></div>`;
+    else if((st.mq||[]).length)h+=`<div class="row"><button class="btn big" id="mgGo" type="button">Mini-game</button></div>`;
+    else h+=`<div class="row"><button class="btn big" id="next" type="button">${tie?'Tiebreak round':'Next round'}</button></div>`;
   }
   if(st.phase==='mg')h=qPanel();
   P.innerHTML=h;stage();
@@ -709,7 +722,11 @@ function beginPeek(){if((st.opts||[]).length>1){if(!st.picked)return;st.deck.uns
 function moveTarget(){st.target=newTarget();st.guesses=st.teams.map(()=>null);st.turn=0;st.pos=.5;if(st.popup){if(pop&&!pop.closed){writePop();try{pop.focus()}catch(e){}st.phase='secret';render()}else openSecret()}else{st.phase='peek';render()}}
 function confetti(cols){if(!cols.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=document.createElement('canvas');cv.className='conf';document.body.appendChild(cv);const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;const x=cv.getContext('2d');x.scale(d,d);const N=220,P=[];for(let i=0;i<N;i++)P.push({x:rand()*W,y:-rand()*H*.5-10,vx:(rand()-.5)*3,vy:2+rand()*3,r:rand()*6.28,vr:(rand()-.5)*.3,w:6+rand()*6,h:8+rand()*8,c:cols[i%cols.length]});const t0=performance.now();(function fr(t){const e=t-t0;x.clearRect(0,0,W,H);x.globalAlpha=e>2600?Math.max(0,1-(e-2600)/800):1;P.forEach(p=>{p.vy+=.05;p.x+=p.vx+Math.sin((e/300)+p.r)*.6;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r)));x.restore()});if(e<3400)requestAnimationFrame(fr);else cv.remove()})(t0)}
 function save(){if(prev&&st.phase==='setup'&&!st.card)return;try{localStorage.setItem('wl.pgame',JSON.stringify(st))}catch(e){}}
-function render(){draw();scores();panel();save();const dk=deckInfo();$('cardsBtn').innerHTML=`Deck:<b>${esc(dk.name)}</b><small>${dk.n}</small>`}
+function render(){draw();scores();panel();save();boardScreen();const dk=deckInfo();$('cardsBtn').innerHTML=`Deck:<b>${esc(dk.name)}</b><small>${dk.n}</small>`}
+function boardScreen(){let el=document.querySelector('.boardpop');if(st.phase!=='board'){if(el)el.remove();return}if(el)return;
+  el=document.createElement('div');el.className='boardpop';const n=st.teams.length;
+  el.innerHTML=`<div class="bk">PARTY · ${st.goal} steps to the finish</div><h2>Meet the teams</h2><div class="bteams">${st.teams.map((t,i)=>`<span class="tag" style="--o:${ON(C(i))};--c:${C(i)};animation-delay:${f(.3+i*.3)}s">${esc(t.n)}</span>`).join('')}</div><svg id="trkB" role="img" aria-label="Board"></svg><button class="btn" id="boardGo" type="button" style="animation-delay:${f(.8+n*.3+n*.45)}s">Start game</button>`;
+  document.body.appendChild(el);disp=st.teams.map(()=>0);requestAnimationFrame(()=>track($('trkB'),.6+n*.3))}
 function readSetupSafe(){if($('tn0'))readSetup()}
 function newRound(){drawCard();st.target=newTarget();st.guesses=st.teams.map(()=>null);const n=st.teams.length,s=st.round%n;st.order=st.teams.map((_,i)=>(i+s+1)%n);st.turn=0;st.pos=.5;st.gHere=false;st.phase='giver';render()}
 function readSetup(){st.teams.forEach((t,i)=>{const v=$('tn'+i).value.trim();t.n=v||`Team ${i+1}`;const p=parseInt(($('tp'+i)||{}).value,10);t.p=p>0?Math.min(12,p):(t.p||2)});const g=parseInt($('goal').value,10);st.goal=g>0?g:35;track()}
@@ -729,7 +746,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.col){readSetup();const i=+b.dataset.col,v=b.dataset.v,o=st.teams.findIndex((t,j)=>j!==i&&C(j)===v);if(o>=0)st.teams[o].c=C(i);st.teams[i].c=v;panel();scores();return}
   if(id==='addT'){readSetup();const used=st.teams.map((t,j)=>C(j));st.teams.push({n:`Team ${["A","B","C","D"][st.teams.length]}`,s:0,c:PAL.find(v=>!used.includes(v))});if(st.card)st.back=null;panel();scores();return}
   if(id==='remT'){readSetup();st.teams.pop();if(st.card)st.back=null;panel();scores();return}
-  if(id==='start'){readSetup();prev=null;if(st.card&&st.back&&st.guesses.length===st.teams.length){st.phase=st.back;st.back=null;if(st.phase==='giver'&&(!st.picked||st.opts.length!==(st.choices||1)))drawCard();render()}else{if(!st.round)st.bag=null;newRound()}return}
+  if(id==='start'){readSetup();prev=null;if(st.card&&st.back&&st.guesses.length===st.teams.length){st.phase=st.back;st.back=null;if(st.phase==='giver'&&(!st.picked||st.opts.length!==(st.choices||1)))drawCard();render()}else if(!st.round&&!st.card){st.bag=null;st.phase='board';render()}else{if(!st.round)st.bag=null;newRound()}return}
+  if(id==='boardGo'){newRound();return}
   if(id==='restart'){const wp=document.querySelector('.winpop');if(wp)wp.remove();st.used=[];st.won=false;st.wq=false;if(st.phase==='setup')readSetup();st.teams.forEach(t=>t.s=0);st.round=0;st.minis=[];st.mq=[];st.mg=null;disp=null;st.bag=null;st.back=null;newRound();return}
   if(id==='peek'){beginPeek();return}
   if(id==='reopen'){openSecret();return}
