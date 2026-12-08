@@ -77,16 +77,16 @@ function dial(big){const t=.64,W=.04;let h=`<path d="${wedge(0,1,190)}" fill="#0
 // On the big spotlight the pawns hop along the squares; on the shelf thumbnail it stays still.
 const BC=10,BR=5,BP=38,BX=10,BY=10,BN=BC*BR;
 const cellXY=k=>{const r=Math.floor(k/BC),c=r%2?BC-1-(k%BC):k%BC;return[BX+c*BP+BP/2,BY+(BR-1-r)*BP+BP/2]};
-const PAWNS=[['#ff6c2f',0],['#ffb511',3],['#2a52be',7]];
-function riso(big){const B='#2a52be',K='#ff4f9a';let h=`<rect width="400" height="210" rx="${big?14:10}" fill="#f4ecdc"/><g style="mix-blend-mode:multiply">`;
+const PAWNS=[['#ff6c2f',0],['#ffb511',3],['#4d8bff',7]];
+function riso(big){const B='#f2e9d6',K='#ff4f9a';let h=`<g>`;
   let d='';for(let k=0;k<BN;k++){const[x,y]=cellXY(k);d+=(k?'L':'M')+x+' '+y}
   h+=`<path d="${d}" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>`;
   for(let k=0;k<BN;k++){const[x,y]=cellXY(k),m=k>0&&k<BN-1&&k%7===0,fin=k===BN-1;
-    if(m)h+=`<rect x="${x-14}" y="${y-14}" width="30" height="30" rx="6" fill="${K}"/>`;
-    h+=`<rect x="${x-16}" y="${y-16}" width="30" height="30" rx="6" fill="${fin?B:'none'}" stroke="${B}" stroke-width="2"/>`;
-    if(big&&!fin)h+=`<text x="${x-12}" y="${y-5}" font-family="Inter,sans-serif" font-weight="700" font-size="8" fill="${B}">${k||'start'}</text>`}
+    if(m)h+=`<rect x="${x-14}" y="${y-14}" width="30" height="30" rx="6" fill="${K}" opacity=".35"/>`;
+    h+=`<rect x="${x-16}" y="${y-16}" width="30" height="30" rx="6" fill="${fin?B:m?K:'#0a0a0c'}" stroke="${m?K:B}" stroke-opacity="${fin||m?1:.55}" stroke-width="2"/>`;
+    if(big&&!fin)h+=`<text x="${x-12}" y="${y-5}" font-family="Inter,sans-serif" font-weight="700" font-size="8" fill="#8a8a90">${k||'start'}</text>`}
   h+='</g>';
-  PAWNS.forEach(([c,k],i)=>{const[x,y]=cellXY(k);h+=`<g class="pw" data-k="${k}" style="transform:translate(${x}px,${y}px)"><g class="pb"><circle cx="1.5" cy="1.5" r="8" fill="#1b1f4a" opacity=".8"/><circle r="8" fill="${c}"/></g></g>`});
+  PAWNS.forEach(([c,k],i)=>{const[x,y]=cellXY(k);h+=`<g class="pw" data-k="${k}" style="transform:translate(${x}px,${y}px)"><g class="pb"><circle r="12" fill="${c}" opacity=".18"/><circle r="8" fill="${c}"/></g></g>`});
   return`<svg viewBox="0 0 400 210" role="img" aria-label="PARTY board with pawns">${h}</svg>`}
 function hopPawns(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ps=[...document.querySelectorAll('#art .pw')];if(!ps.length)return;
   const p=ps[Math.floor(Math.random()*ps.length)];let k=+p.dataset.k;
