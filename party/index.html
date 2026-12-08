@@ -262,6 +262,35 @@ input:focus{border-color:var(--ink)}
 .qres b{font:800 clamp(40px,5vw,72px)/1 'Space Grotesk',Inter,sans-serif}.qres em{font-style:normal;font-weight:600}
 .qhere{position:fixed;inset:0;z-index:40;background:rgba(27,31,74,.55);display:grid;place-items:center;padding:4vh 4vw}
 .qhere iframe{width:min(680px,100%);height:min(640px,92vh);border:3px solid var(--ink);border-radius:16px;background:var(--bg);box-shadow:8px 8px 0 var(--pk)}
+
+.wheelpop{position:fixed;inset:0;z-index:45;background:rgba(5,5,10,.72);display:grid;place-items:center;padding:3vh 3vw}
+.wp{background:#111119;color:#e8e8f2;border-radius:24px;padding:clamp(18px,3vh,32px) clamp(20px,3vw,40px);display:grid;justify-items:center;gap:clamp(8px,1.6vh,16px);box-shadow:0 0 0 2px #2a2a35,0 30px 80px rgba(0,0,0,.6);max-height:94vh}
+.wpk{font:600 14px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9a9ab8}
+.wpt{font:700 clamp(26px,3vw,42px)/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.03em}
+.rec{width:min(62vh,520px);height:auto;display:block}
+.wpn{font:600 clamp(16px,1.6vw,22px)/1.3 Inter,sans-serif;min-height:1.4em}
+.wpg{font:700 clamp(40px,5vw,72px)/1 'Space Grotesk',Inter,sans-serif;color:#ff5fa8;letter-spacing:-.04em}
+.wp .btn{background:#ff5fa8;color:#111119;box-shadow:none;min-height:56px;padding:0 34px;font-size:19px}
+.wp .btn:hover{background:#fff;color:#111119}
+.app.mgon .stage{background:#3a3c42 repeating-linear-gradient(90deg,#3a3c42 0 24px,#43464d 24px 44px);border-radius:16px;margin-top:12px;align-content:start;justify-items:center;padding:clamp(12px,2.4vh,28px) 16px 28px}
+.rc{position:relative;width:min(760px,100%);background:#fbfaf4;color:#1c1c1c;font:500 clamp(16px,1.5vw,22px)/1.45 ui-monospace,Menlo,Consolas,monospace;padding:clamp(16px,2.4vh,28px) clamp(18px,2.4vw,36px) clamp(18px,2.6vh,30px);display:grid;gap:clamp(4px,.8vh,10px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:printin .5s ease-out}
+.rc::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,#fbfaf4 0),linear-gradient(45deg,transparent 8px,#fbfaf4 0);background-size:16px 16px;background-position:left bottom}
+@keyframes printin{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 -20px 0)}}
+.rc hr{border:0;border-top:2px dashed #1c1c1c;width:100%;margin:clamp(4px,.8vh,10px) 0}
+.rh{text-align:center;font-weight:800;font-size:1.15em;letter-spacing:.06em}
+.rs{text-align:center;font-size:.8em;text-transform:uppercase;opacity:.85}
+.rs .tag{text-transform:none}
+.rq{font-weight:800;font-size:clamp(22px,2.6vw,40px);line-height:1.2;text-wrap:balance}
+.ro{display:grid;gap:clamp(4px,.9vh,10px)}
+.rl{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.ro .rl{font-size:clamp(18px,1.9vw,28px);font-weight:700;padding:2px 0}
+.rl b{display:inline-block;width:1.6em}
+.rl .tag{font:700 13px/1.4 Inter,sans-serif;margin-left:4px}
+.rl.no{opacity:.35}
+.stampc{position:absolute;right:28%;top:50%;transform:translateY(-50%) rotate(-10deg);font:800 clamp(18px,1.8vw,28px)/1 Inter,sans-serif;font-style:normal;letter-spacing:.12em;color:#d8262f;border:4px solid #d8262f;border-radius:6px;padding:6px 12px;animation:stampin .35s cubic-bezier(.2,1.6,.4,1)}
+.stampc.big{animation:none;position:static;justify-self:center;transform:rotate(-8deg);font-size:clamp(28px,3vw,46px);margin:6px 0}
+@keyframes stampin{from{opacity:0;transform:translateY(-50%) rotate(-10deg) scale(2.2)}}
+@media(prefers-reduced-motion:reduce){.rc,.stampc{animation:none}}
 </style>
 </head>
 <body>
@@ -469,7 +498,7 @@ function panel(){
     h=`${(st.mq||[]).length?`<div class="mini-note"><b>Mini-game tile</b><span>${st.mq.map(x=>`${tag(x.i)} landed on or passed ${x.k}`).join(' ')}</span></div>`:''}<div class="res">${st.teams.map((t,i)=>`<div style="--o:${ON(C(i))};--c:${C(i)}"><span>${esc(t.n)}</span><b>+${L.pts[i]}</b>${L.best===i?'<span>closest</span>':''}</div>`).join('')}</div>`;
     const w=st.teams.map((t,i)=>i).filter(i=>st.teams[i].s>=st.goal).sort((a,b)=>st.teams[b].s-st.teams[a].s);
     if(w.length){const top=st.teams[w[0]].s,tie=w.filter(i=>st.teams[i].s===top);h+=tie.length>1?`<div class="win" style="--c:var(--b1)">Tie at ${top}!</div><div class="row"><button class="btn" id="next" type="button">Tiebreak round</button></div>`:`<div class="win" style="--o:${ON(C(w[0]))};--c:${C(w[0])}">${esc(st.teams[w[0]].n)} wins!</div><div class="row"><button class="btn" id="restart" type="button">Play again</button></div>`}
-    else if((st.mq||[]).length)h+=`<div class="row"><button class="btn" id="mgGo" type="button">Play the quiz</button></div>`;
+    else if((st.mq||[]).length)h+=`<div class="row"><button class="btn" id="mgGo" type="button">Spin for a mini-game</button></div>`;
     else h+=`<div class="row"><button class="btn" id="next" type="button">Next round</button></div>`;
   }
   if(st.phase==='mg')h=qPanel();
@@ -504,23 +533,47 @@ function stamp(m){const el=document.createElement('div');el.className='stamp';el
    Then every question is shown on the TV and each team answers secretly on the laptop (the writer sits out for their own team).
    Most correct answers wins: +1 step, then +1 more for themselves or -1 for a team they choose. */
 const QL=['A','B','C','D'];
-const QCSS=`*{box-sizing:border-box}body{margin:0;background:#f4ecdc;color:#2a52be;font:16px/1.45 system-ui,-apple-system,sans-serif;padding:18px 22px;display:grid;gap:12px;align-content:start;min-height:100vh}
-.k{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700}.t{display:inline-block;font-weight:800;border-radius:999px;padding:2px 12px}
-h1{font-size:24px;line-height:1.15;margin:0;font-weight:800;text-shadow:2px 2px 0 rgba(255,79,154,.45)}p{margin:0}.q{font-size:19px;font-weight:700;color:#1b1f4a}
-textarea,input[type=text]{width:100%;font:inherit;color:#1b1f4a;background:#fffaf0;border:2px solid rgba(42,82,190,.35);border-radius:10px;padding:10px 12px}textarea{min-height:64px;resize:vertical}
-textarea:focus,input:focus{outline:none;border-color:#2a52be}
-.o{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}.o b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#2a52be;color:#f4ecdc}
-.o label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:800;color:#ff4f9a;cursor:pointer;white-space:nowrap}.o input[type=radio]{width:18px;height:18px;accent-color:#ff4f9a;margin:0}
-button{font:800 17px system-ui,-apple-system,sans-serif;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;background:#2a52be;color:#f4ecdc;box-shadow:3px 3px 0 #ff4f9a;justify-self:start}
-.err{color:#d2246e;font-weight:700;min-height:1.2em;font-size:14px}
-.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ans button{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;min-height:70px;background:#fffaf0;color:#1b1f4a;border:2px solid #2a52be;box-shadow:3px 3px 0 #2a52be;justify-self:stretch;font-size:16px}
-.ans button b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#2a52be;color:#f4ecdc}.ans button:hover{background:#ffd0e4}
-.c{min-height:calc(100vh - 36px);display:grid;place-content:center;justify-items:center;text-align:center;gap:14px}.c button{justify-self:center}`;
+const QCSS=`*{box-sizing:border-box}body{margin:0;background:#3a3c42 repeating-linear-gradient(90deg,#3a3c42 0 20px,#43464d 20px 36px);color:#1c1c1c;font:16px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:18px 16px 30px;min-height:100vh}
+main{max-width:560px;margin:0 auto;background:#fbfaf4;padding:20px 22px 26px;display:grid;gap:12px;align-content:start;position:relative}
+main::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,#fbfaf4 0),linear-gradient(45deg,transparent 7px,#fbfaf4 0);background-size:14px 14px;background-position:left bottom}
+.k{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;text-transform:uppercase;border-bottom:2px dashed #1c1c1c;padding-bottom:8px}.t{display:inline-block;font-weight:800;border-radius:4px;padding:1px 8px;font-family:system-ui,sans-serif}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:800;text-transform:uppercase}p{margin:0}.q{font-size:18px;font-weight:800;text-transform:uppercase}
+textarea,input[type=text]{width:100%;font:inherit;color:#1c1c1c;background:#fff;border:2px solid #1c1c1c;border-radius:4px;padding:10px 12px}textarea{min-height:64px;resize:vertical}
+textarea:focus,input:focus{outline:3px solid #d8262f;outline-offset:1px}
+.o{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}.o b{width:28px;text-align:center;font-size:18px}
+.o label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:800;color:#d8262f;cursor:pointer;white-space:nowrap;text-transform:uppercase}.o input[type=radio]{width:18px;height:18px;accent-color:#d8262f;margin:0}
+button{font:800 16px ui-monospace,Menlo,monospace;text-transform:uppercase;border:2px solid #1c1c1c;border-radius:4px;padding:14px 20px;cursor:pointer;background:#1c1c1c;color:#fbfaf4;justify-self:start}
+button:hover{background:#d8262f;border-color:#d8262f}
+.err{color:#d8262f;font-weight:800;min-height:1.2em;font-size:14px}
+.ans{display:grid;gap:8px}.ans button{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;min-height:58px;background:#fff;color:#1c1c1c;justify-self:stretch;font-size:17px}
+.ans button b{flex:none;width:30px;height:30px;display:grid;place-items:center;border:2px solid currentColor;border-radius:50%}.ans button:hover{background:#1c1c1c;color:#fbfaf4}
+.c{min-height:60vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px}.c button{justify-self:center}`;
 let qFrame=null;
 function qDoc(){const m=st.mg;if(!m)return null;if(m.here){if(!qFrame){qFrame=document.createElement('div');qFrame.className='qhere';qFrame.innerHTML='<iframe title="Quiz input"></iframe>';document.body.appendChild(qFrame)}return qFrame.querySelector('iframe').contentDocument}
   if(qFrame){qFrame.remove();qFrame=null}return popOpen()?pop.document:null}
-function qWrite(title,body,bind){const d=qDoc();if(!d)return;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${QCSS}</style></head><body>${body}</body></html>`);d.close();if(bind)bind(d);const f=d.querySelector('textarea,.ans button,button');if(f)try{f.focus()}catch(e){}}
+function qWrite(title,body,bind){const d=qDoc();if(!d)return;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${QCSS}</style></head><body><main>${body}</main></body></html>`);d.close();if(bind)bind(d);const f=d.querySelector('textarea,.ans button,button');if(f)try{f.focus()}catch(e){}}
 const chip=i=>`<span class="t" style="background:${C(i)};color:${ON(C(i))}">${esc(st.teams[i].n)}</span>`;
+/* ---------- Mini-game picker: the lounge record ----------
+   A record spins and the tonearm lands on one slice. Only playable games can be picked; the "?" slices are games still to come. */
+const MGS=[{id:'quiz',name:'quiz',col:'#ff5fa8'}];
+const SLICES=['quiz','?','?','?','?','?'];
+function spinWheel(){if(document.querySelector('.wheelpop'))return;const n=SLICES.length,seg=360/n,P=35,R0=200;
+  const pt=(a,r)=>[R0+r*Math.sin(a*Math.PI/180),R0-r*Math.cos(a*Math.PI/180)],wd=(a0,a1,r)=>{const p=pt(a0,r),q=pt(a1,r);return`M${R0} ${R0}L${f(p[0])} ${f(p[1])}A${r} ${r} 0 0 1 ${f(q[0])} ${f(q[1])}Z`};
+  let g='';for(let k=0;k<26;k++)g+=`<circle cx="200" cy="200" r="${186-k*3.1}" fill="none" stroke="${k%5?'#24242e':'#30303c'}" stroke-width="1"/>`;
+  g+=`<path d="M200 200L${f(pt(-14,186)[0])} ${f(pt(-14,186)[1])}A186 186 0 0 1 ${f(pt(14,186)[0])} ${f(pt(14,186)[1])}Z" fill="#fff" opacity=".04"/>`;
+  SLICES.forEach((nm,i)=>{const live=MGS.find(x=>x.id===nm);g+=`<path d="${wd(i*seg,(i+1)*seg,104)}" fill="${live?live.col:i%2?'#3a3a52':'#4a4a66'}" stroke="#111119" stroke-width="2.5"/>`;
+    const a=(i+.5)*seg,[x,y]=pt(a,66);g+=`<text x="${f(x)}" y="${f(y)}" transform="rotate(${f(a)} ${f(x)} ${f(y)})" text-anchor="middle" dominant-baseline="central" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="${live?24:22}" fill="${live?'#111119':'#9a9ab8'}">${nm}</text>`});
+  g+=`<circle cx="200" cy="200" r="9" fill="#111119"/><circle cx="200" cy="200" r="3" fill="#9a9ab8"/>`;
+  const [tx,ty]=pt(P,92);
+  const el=document.createElement('div');el.className='wheelpop';el.innerHTML=`<div class="wp" role="dialog" aria-label="Mini-game wheel"><div class="wpk">side B · track ${st.mq[0].k}</div><div class="wpt">spinning for a mini-game</div>
+    <svg viewBox="0 0 400 400" class="rec" aria-hidden="true"><circle cx="200" cy="200" r="194" fill="#050507"/><g id="recG" style="transform-origin:200px 200px">${g}</g>
+    <circle cx="360" cy="44" r="20" fill="#2a2a35" stroke="#c9c9d6" stroke-width="3"/><circle cx="360" cy="44" r="7" fill="#c9c9d6"/><path d="M360 44L338 168L${f(tx+8)} ${f(ty-10)}" fill="none" stroke="#c9c9d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="${f(tx-6)}" y="${f(ty-16)}" width="24" height="16" rx="3" fill="#ff5fa8" transform="rotate(-35 ${f(tx+6)} ${f(ty-8)})"/></svg>
+    <div class="wpn" id="wpn">${tag(st.mq[0].i)} hit tile ${st.mq[0].k}</div><button class="btn" id="wpGo" type="button" hidden>Play</button></div>`;
+  document.body.appendChild(el);
+  const live=SLICES.map((x,i)=>MGS.some(m=>m.id===x)?i:-1).filter(i=>i>=0),pick=live[Math.floor(rand()*live.length)],jit=(rand()-.5)*seg*.6,
+    rot=360*6+P-((pick+.5)*seg)+jit,G=el.querySelector('#recG'),slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  G.style.transition=slow?'none':'transform 5.2s cubic-bezier(.12,.62,.08,1)';requestAnimationFrame(()=>requestAnimationFrame(()=>{G.style.transform=`rotate(${rot}deg)`}));
+  setTimeout(()=>{const nm=SLICES[pick];el.querySelector('.wpt').textContent='now playing';el.querySelector('#wpn').innerHTML=`<b class="wpg">${nm}</b>`;const b=el.querySelector('#wpGo');b.hidden=false;b.textContent=`Play ${nm}`;b.focus()},slow?300:5400)}
 function startMg(){const x=st.mq[0],t=st.teams[x.i];st.mg={type:'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),win:[],wi:0,pass:false,here:false};st.phase='mg';render()}
 function qSetupQ(){const m=st.mg;m.order=st.teams.map((_,i)=>i).filter(i=>i!==m.team||m.n>1);m.turn=0;m.ans={};m.pass=false}
 function writeQuiz(){const m=st.mg;if(!m)return;const T=m.team,c=C(T);
@@ -542,16 +595,17 @@ function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSe
   const mx=Math.max(...m.right);m.win=mx>0?m.right.map((r,i)=>r===mx?i:-1).filter(i=>i>=0):[];m.win.forEach(i=>st.teams[i].s+=1);m.wi=0;m.step='reward';hop();render();writeQuiz();
   if(m.win.length)confetti(m.win.map(C))}
 function qReward(v){const m=st.mg,w=m.win[m.wi];if(v==='self')st.teams[w].s+=1;else{const t=st.teams[+v];t.s=Math.max(0,t.s-1)}m.wi++;hop();if(m.wi>=m.win.length){finishMg();return}render()}
-function finishMg(skip){if(qFrame){qFrame.remove();qFrame=null}st.mq.shift();st.mg=null;if(st.mq.length&&!skip){startMg();return}if(skip)st.mq=[];st.phase='reveal';render();if(popOpen())writeDonePop()}
+function finishMg(skip){if(qFrame){qFrame.remove();qFrame=null}st.mq.shift();st.mg=null;if(skip)st.mq=[];st.phase='reveal';render();if(popOpen())writeDonePop()}
+const line=(l,r='')=>`<div class="rl"><span>${l}</span><span>${r}</span></div>`;
 function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m;document.querySelector('.app').classList.toggle('mgon',!!on);if(!on){S.innerHTML='';return}
-  const T=m.team,Q=m.qs[m.qi];let h='';
-  if(m.step==='intro')h=`<div class="qt">quiz</div><p class="qs">${tag(T)} hit the mini-game tile at ${m.tile}.</p><ol class="qrules"><li>${tag(T)} writes ${m.n} question${m.n>1?'s':''} on the laptop, one player at a time, without the others seeing.</li><li>Each question shows up here. Every team answers on the laptop in secret. The writer sits out for their own team.</li><li>Most right answers wins: +1 step, then +1 more or −1 for another team.</li></ol>`;
-  else if(m.step==='write')h=`<div class="qt">quiz</div><p class="qs">${tag(T)} is writing question ${m.qs.length+(m.pass?0:1)} of ${m.n}</p><div class="qdots">${Array.from({length:m.n},(_,i)=>`<span class="${i<m.qs.length?'on':''}"></span>`).join('')}</div><p class="qs" style="opacity:.75">Everyone else: look away from the laptop.</p>`;
+  const T=m.team,Q=m.qs[m.qi],tn=i=>esc(st.teams[i].n).toUpperCase(),top=`<div class="rh">*** PARTY QUIZ ***</div><div class="rs">aisle ${m.tile} · ${tn(T)}</div><hr>`;let h='';
+  if(m.step==='intro')h=top+line(`1 x ${m.n} QUESTION${m.n>1?'S':''} BY ${tn(T)}`,'')+line('1 x ANSWER IN SECRET','')+line('1 x WRITER SITS OUT','')+`<hr>`+line('WINNER','+1 STEP')+line('THEN CHOOSE','+1 OR −1')+`<hr><div class="rs">${tag(T)} takes the laptop</div>`;
+  else if(m.step==='write'){const k=m.qs.length;h=top+`<div class="rq">NOW PRINTING…</div>`+line(`QUESTION ${Math.min(k+(m.pass?0:1),m.n)} OF ${m.n}`,`[${'#'.repeat(k)}${'-'.repeat(m.n-k)}]`)+`<hr><div class="rs">everyone else: look away from the laptop</div>`}
   else if(m.step==='answer'||m.step==='show'){const sh=m.step==='show';
-    h=`<div class="qhead"><span>question ${m.qi+1} of ${m.qs.length}</span><span>written by ${tag(T)}</span></div><div class="qq">${esc(Q.q)}</div><div class="qa">${Q.o.map((o,i)=>`<div class="${sh?(i===Q.a?'ok':'no'):''}"><b>${QL[i]}</b><span>${esc(o)}</span><i>${sh?m.order.filter(k=>m.ans[k]===i).map(tag).join(''):''}</i></div>`).join('')}</div>`;
-    if(!sh)h+=`<div class="qwho">${m.order.map((k,j)=>`<span class="td${j<m.turn?' done':j===m.turn?' now':''}" style="--o:${ON(C(k))};--c:${C(k)}" title="${esc(st.teams[k].n)}"></span>`).join('')}<span>${m.turn<m.order.length?`${tag(m.order[m.turn])} is answering on the laptop`:''}</span></div>`}
-  else if(m.step==='reward')h=`<div class="qt">${m.win.length?'results':'no winner'}</div><div class="qres">${st.teams.map((t,i)=>`<div style="--o:${ON(C(i))};--c:${C(i)}" class="${m.win.includes(i)?'w':''}"><span>${esc(t.n)}</span><b>${m.right[i]}</b><em>right</em></div>`).join('')}</div>`;
-  S.innerHTML=h}
+    h=`<div class="rs" style="text-align:left">question ${m.qi+1}/${m.qs.length} · by ${tn(T)}</div><hr><div class="rq">${esc(Q.q).toUpperCase()}</div><div class="ro">${Q.o.map((o,i)=>`<div class="rl${sh?(i===Q.a?' ok':' no'):''}"><span><b>${QL[i]}</b> ${esc(o).toUpperCase()}</span><span>${sh?m.order.filter(k=>m.ans[k]===i).map(tag).join(''):''}</span>${sh&&i===Q.a?'<em class="stampc">CORRECT</em>':''}</div>`).join('')}</div><hr>`;
+    h+=sh?line('GOT IT RIGHT',`${m.order.filter(k=>m.ans[k]===Q.a).length}/${m.order.length}`):line('TEAMS ANSWERED',`${m.turn}/${m.order.length}`)+`<div class="rs">${m.turn<m.order.length?`${tag(m.order[m.turn])} at the laptop`:''}</div>`}
+  else if(m.step==='reward'){h=top+st.teams.map((t,i)=>line(`${tn(i)}`,`${m.right[i]} RIGHT`)).join('')+`<hr>`+(m.win.length?line('TOTAL WINNER'+(m.win.length>1?'S':''),m.win.map(tn).join(' + '))+'<em class="stampc big">PAID +1</em>':line('NO WINNER','0.00'))+`<div class="rs">thank you for playing</div>`}
+  S.innerHTML=`<div class="rc">${h}</div>`}
 function qPanel(){const m=st.mg,T=m.team,off=m.here?!qFrame:!popOpen(),ro=m.here?'qHere':'qOpen';
   if(m.step==='intro')return`<div class="step"><span class="kick">Mini-game</span><h2>${tag(T)}, grab the laptop</h2>${m.popFail?'<span class="hint" style="--c:#d2246e">The pop-up was blocked. Allow pop-ups for this site, or write on this screen while everyone looks away.</span>':''}</div><div class="row"><button class="btn" id="qOpen" type="button">Open laptop window</button><button class="btn sec" id="qHere" type="button">Write on this screen</button><button class="btn sec" id="qSkip" type="button">Skip mini-game</button></div>`;
   if(m.step==='write'||m.step==='answer')return`<div class="step"><span class="kick">Mini-game · quiz</span><h2>${m.step==='write'?'Writing questions':'Answering on the laptop'}</h2>${off?`<span class="hint" style="--c:#d2246e">${m.here?'The input panel is closed.':'The laptop window is closed.'}</span>`:''}</div><div class="row">${off?`<button class="btn" id="${ro}" type="button">${m.here?'Show the input again':'Reopen laptop window'}</button>`:''}<button class="btn sec" id="qSkip" type="button">Skip mini-game</button></div>`;
@@ -616,7 +670,8 @@ document.addEventListener('click',e=>{
   if(id==='lock'){doLock();return}
   if(id==='undo'){doUndo();return}
   if(id==='modeBtn'){setMode(document.documentElement.dataset.mode==='dark'?'light':'dark');return}
-  if(id==='mgGo'){startMg();return}
+  if(id==='mgGo'){spinWheel();return}
+  if(id==='wpGo'){const w=document.querySelector('.wheelpop');if(w)w.remove();startMg();return}
   if(id==='qOpen'){st.mg.here=false;if(!ensurePop()){st.mg.popFail=true;render();return}st.mg.popFail=false;if(st.mg.step==='intro')st.mg.step='write';render();writeQuiz();try{pop.focus()}catch(e){}return}
   if(id==='qHere'){st.mg.here=true;if(st.mg.step==='intro')st.mg.step='write';writeQuiz();render();return}
   if(id==='qSkip'){finishMg(true);return}
