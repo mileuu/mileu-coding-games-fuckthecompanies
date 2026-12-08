@@ -185,7 +185,7 @@ select,input[type=search]{background:var(--bg2);color:var(--ink);border:1px soli
 </div></div>
 <script>
 {
-const PAL=['#2fd0e0','#b6e33c','#c58bff','#ff7ac6','#4d8bff','#2ee59d','#d9b38c','#ffffff'];
+const PAL=['#2fd0e0','#b6e33c','#c58bff','#ff7ac6','#4d8bff','#2ee59d','#fff35c','#ff7a1f','#ff2e2e','#ffffff'];
 const C=i=>st.teams[i].c||PAL[i];
 const CARDS=[["Hot","Cold"],["Overrated","Underrated"],["Useless","Useful"],["Boring","Exciting"],["Cheap","Expensive"],["Healthy","Unhealthy"],["Easy to spell","Hard to spell"],["Smells bad","Smells good"],["Sad song","Happy song"],["Normal pet","Weird pet"],["Soft","Hard"],["Villain","Hero"],["Rough","Smooth"],["Fantasy","Reality"],["Old-fashioned","Futuristic"],["Small talk topic","Deep talk topic"],["Bad habit","Good habit"],["Forgettable","Unforgettable"],["Easy job","Hard job"],["Quiet place","Loud place"],["Mild","Spicy"],["Casual","Formal"],["Bad movie","Great movie"],["Ugly animal","Cute animal"],["Fragile","Indestructible"],["Morning thing","Night thing"],["Underpaid","Overpaid"],["Unknown","Famous"],["Dangerous","Safe"],["Snack","Meal"],["Lazy sport","Exhausting sport"],["Mainstream","Niche"],["Basic","Fancy"],["Tastes bad","Tastes good"],["Short-lived","Lasts forever"],["Wet","Dry"],["Unpopular opinion","Popular opinion"],["Bad gift","Great gift"],["Kid's food","Adult food"],["Peaceful","Chaotic"],["Low skill","High skill"],["Thing to do alone","Thing to do with friends"],["Ethical","Unethical"],["Disgusting","Delicious"],["Tiny","Huge"],["Annoying","Charming"],["Worst superpower","Best superpower"],["Unreliable","Reliable"],["Romantic","Unromantic"],["Cheesy pickup line","Smooth pickup line"],["Normal thing to own","Weird thing to own"],["Underrated city","Overrated city"],["Smart","Dumb"],["Light","Heavy"],["Comedy","Drama"],["Relaxing","Stressful"],["Rare","Common"],["Good for a first date","Bad for a first date"],["Introvert activity","Extrovert activity"],["Sweet","Savory"],["Analog","Digital"],["Guilty pleasure","Proud pleasure"],["Ordinary","Magical"],["Classy","Trashy"],["Waste of money","Worth every cent"],["Feels like 5 minutes","Feels like 5 hours"],["Bad name for a boat","Great name for a boat"],["Simple","Complicated"],["Calm animal","Wild animal"],["Inside","Outside"]];
 const W=0.04; // width of one scoring band as a share of the dial
@@ -297,7 +297,7 @@ function draw(){
   const needles=[];
   if(st.phase==='reveal')st.guesses.forEach((g,i)=>{if(g!=null)needles.push([g,C(i)])});
   if(st.phase==='guess'&&!gRemote())needles.push([st.pos,C(st.order[st.turn])]);
-  needles.forEach(([v,c])=>{const p=pt(v,186);h+=`<line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="${c}"/>`});
+  needles.forEach(([v,c])=>{const p=pt(v,186);h+=`<line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="#000" stroke-width="7" stroke-linecap="round"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="7" fill="#000"/><line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="${c}"/>`});
   h+=`<circle cx="200" cy="200" r="5" fill="#fff"/>`;
   $('dial').innerHTML=h;
   const multi=st.phase==='giver'&&(st.opts||[]).length>1&&!st.picked;$('ends').classList.toggle('ph',multi);$('left').textContent=multi?`The clue-giver picks 1 of ${st.opts.length} cards below`:st.card?st.card[0]:'Left';$('right').textContent=multi?'':st.card?st.card[1]:'Right';
