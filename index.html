@@ -92,6 +92,18 @@ select,input[type=search]{background:var(--bg2);color:var(--ink);border:1px soli
 .tx{flex:1;font-size:14px}
 .tx .arr{color:#55555c}
 .ci .k{font-size:12px;color:#55555c}
+.slist{display:grid;gap:4px}
+.si{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border:1px solid var(--line);border-radius:10px}
+.si.cur{border-color:#fff}
+.si .nm{flex:1;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.si .ct{font-size:13px;color:var(--mute);margin-right:4px}
+.esbar{display:none;flex:1;flex-wrap:wrap;align-items:center;gap:10px}
+.esbar h2{flex:1 1 100%;margin:0}
+.esbar small{color:var(--mute);font-size:14px;font-weight:400;margin-left:8px}
+.esbar input{flex:1 1 180px;width:auto}
+#cards.editing .cmain,#cards.editing .newset{display:none}
+#cards.editing .esbar{display:flex}
+#cards.editing .ctop{border-bottom-color:#fff}
 .err,.empty{color:var(--b3);font-size:13px;margin:0;min-height:0}
 .empty{color:var(--mute)}
 </style>
@@ -108,9 +120,9 @@ select,input[type=search]{background:var(--bg2);color:var(--ink);border:1px soli
   <div class="panel" id="panel" aria-live="polite"></div>
 </div>
 <div id="cards" role="dialog" aria-label="Cards"><div class="cw">
-  <div class="ctop"><h2>Cards<small id="selN"></small></h2><button class="btn" id="cDone" type="button">Play with these</button></div>
+  <div class="ctop"><h2 class="cmain">Cards<small id="selN"></small></h2><button class="btn cmain" id="cDone" type="button">Play with these</button><div class="esbar"><h2 id="esH"></h2><input type="text" id="esName" aria-label="Set name" maxlength="30"><button class="btn" id="esSave" type="button">Save set</button><button class="btn sec" id="esCancel" type="button">Cancel</button></div></div>
   <div class="cgrid">
-    <div class="box"><h3>Sets</h3><div class="row"><select id="setSel" aria-label="Card set"></select><button class="mini" id="setLoad" type="button">Load</button><button class="mini" id="setDel" type="button">Delete</button></div><div class="row"><input type="text" id="setName" placeholder="Friday night" aria-label="New set name" maxlength="30"><button class="mini" id="setSave" type="button">Save selection</button></div><p class="err" id="setErr"></p></div>
+    <div class="box"><h3>Sets</h3><div id="setList" class="slist"></div><div class="row newset"><input type="text" id="setName" placeholder="New set name" aria-label="New set name" maxlength="30"><button class="mini" id="setSave" type="button">Save selection as set</button></div><p class="err" id="setErr"></p></div>
     <div class="box"><h3 id="edH">New card</h3><div class="row"><input type="text" id="edL" placeholder="Bad name for a boat" aria-label="Left end" maxlength="40"><input type="text" id="edR" placeholder="Good name for a boat" aria-label="Right end" maxlength="40"></div><div class="row"><button class="mini" id="edAdd" type="button">Add card</button><button class="mini" id="edCancel" type="button" hidden>Cancel</button><p class="err" id="edErr"></p></div></div>
   </div>
   <div class="box"><div class="row" style="justify-content:space-between"><h3>Generate weird cards</h3><button class="mini" id="genGo" type="button">Generate 8</button></div><div id="genOut" class="clist"></div></div>
@@ -141,43 +153,51 @@ let mine=LS.get('mine',[]),sets=LS.get('sets',[]);
 function lib(){const m=new Map();[...CARDS.map(([l,r])=>({l,r,k:'classic'})),...WEIRD.map(([l,r])=>({l,r,k:'weird'})),...mine.map(c=>({l:c.l,r:c.r,k:'mine'}))].forEach(c=>{if(!m.has(cid(c)))m.set(cid(c),c)});return[...m.values()]}
 let sel=new Set(LS.get('sel',null)||lib().map(cid));
 const PRE=[['Everything',()=>true],['Weird and mine',c=>c.k!=='classic'],['Classic only',c=>c.k==='classic']];
-let cf='all',cq='',edId=null,genList=[];
+let cf='all',cq='',edId=null,genList=[],es=null,draft=null,delAsk=null;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function saveSel(){LS.set('sel',[...sel]);st.deck=[]}
+const cur=()=>es!=null?draft:sel;
+function saveSel(){if(es!=null)return;LS.set('sel',[...sel]);st.deck=[]}
 function genOne(){const t=pick(GT);let l=t[0],r=t[1];if(l.includes('{a}')){const p=pick(PAIRS);return{l:l.replace('{a}',p[0]),r:r.replace('{b}',p[1])}}const k=(l.match(/\{(\w+)\}/)||[])[1],v=pick(POOL[k]);return{l:cap(l.replace('{'+k+'}',v)),r:cap(r.replace('{'+k+'}',v))}}
 function gen(n){const have=new Set([...lib(),...genList].map(cid));const out=[];for(let i=0;i<300&&out.length<n;i++){const c=genOne();if(!have.has(cid(c))){have.add(cid(c));out.push(c)}}genList=out.concat(genList).slice(0,24)}
-function keep(c){if(!mine.some(m=>cid(m)===cid(c)))mine.push({l:c.l,r:c.r});LS.set('mine',mine);sel.add(cid(c));saveSel()}
+function keep(c){if(!mine.some(m=>cid(m)===cid(c)))mine.push({l:c.l,r:c.r});LS.set('mine',mine);cur().add(cid(c));saveSel()}
 function renderCards(){
-  const all=lib(),q=cq.toLowerCase();
-  $('selN').textContent=`${all.filter(c=>sel.has(cid(c))).length} of ${all.length} selected`;
-  const sv=$('setSel').value;$('setSel').innerHTML=PRE.map((p,i)=>`<option value="p${i}">${p[0]}</option>`).join('')+sets.map((s,i)=>`<option value="s${i}">${esc(s.n)} (${s.ids.length})</option>`).join('');if(sv&&[...$('setSel').options].some(o=>o.value===sv))$('setSel').value=sv;
-  $('filt').innerHTML=[['all','All'],['weird','Weird'],['classic','Classic'],['mine','Mine'],['on','Selected']].map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${cf===k}">${n}</button>`).join('');
-  const shown=all.filter(c=>(cf==='all'||(cf==='on'?sel.has(cid(c)):c.k===cf))&&(!q||(c.l+' '+c.r).toLowerCase().includes(q)));
-  $('clist').innerHTML=shown.length?shown.map(c=>{const id=esc(cid(c)),on=sel.has(cid(c));return`<label class="ci${on?' on':''}"><input type="checkbox" data-id="${id}"${on?' checked':''}><span class="tx">${esc(c.l)} <span class="arr">⟷</span> ${esc(c.r)}</span>${c.k==='mine'?`<button type="button" class="mini" data-edit="${id}">Edit</button><button type="button" class="mini" data-del="${id}" aria-label="Delete card">✕</button>`:`<span class="k">${c.k}</span>`}</label>`}).join(''):'<p class="empty">No cards match.</p>';
+  const all=lib(),q=cq.toLowerCase(),S=cur(),n=all.filter(c=>S.has(cid(c))).length;
+  $('cards').classList.toggle('editing',es!=null);
+  $('selN').textContent=es!=null?`${n} cards in this set`:`${n} of ${all.length} selected for the game`;
+  if(es!=null){$('esH').innerHTML=`Editing “${esc(sets[es].n)}”<small>${n} cards</small>`}
+  $('setList').innerHTML=PRE.map((p,i)=>`<div class="si"><span class="nm">${p[0]}</span><span class="ct">${all.filter(p[1]).length}</span><button type="button" class="mini" data-use="p${i}">Use</button></div>`).join('')+sets.map((s,i)=>`<div class="si${es===i?' cur':''}"><span class="nm">${esc(s.n)}</span><span class="ct">${s.ids.length}</span><button type="button" class="mini" data-use="s${i}">Use</button><button type="button" class="mini" data-sedit="${i}">Edit</button><button type="button" class="mini" data-sdel="${i}">${delAsk===i?'Sure?':'✕'}</button></div>`).join('');
+  $('filt').innerHTML=[['all','All'],['weird','Weird'],['classic','Classic'],['mine','Mine'],['on',es!=null?'In this set':'Selected']].map(([k,t])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${cf===k}">${t}</button>`).join('');
+  const shown=all.filter(c=>(cf==='all'||(cf==='on'?S.has(cid(c)):c.k===cf))&&(!q||(c.l+' '+c.r).toLowerCase().includes(q)));
+  $('clist').innerHTML=shown.length?shown.map(c=>{const id=esc(cid(c)),on=S.has(cid(c));return`<label class="ci${on?' on':''}"><input type="checkbox" data-id="${id}"${on?' checked':''}><span class="tx">${esc(c.l)} <span class="arr">⟷</span> ${esc(c.r)}</span>${c.k==='mine'?`<button type="button" class="mini" data-edit="${id}">Edit</button><button type="button" class="mini" data-del="${id}" aria-label="Delete card">✕</button>`:`<span class="k">${c.k}</span>`}</label>`}).join(''):`<p class="empty">${cf==='on'?'No cards yet. Switch to All and tick some.':'No cards match.'}</p>`;
   $('genOut').innerHTML=genList.length?genList.map((c,i)=>`<div class="gi"><span class="tx">${esc(c.l)} <span class="arr">⟷</span> ${esc(c.r)}</span><button type="button" class="mini" data-keep="${i}">Keep</button><button type="button" class="mini" data-skip="${i}" aria-label="Discard">✕</button></div>`).join('')+'<div class="row"><button type="button" class="mini" id="keepAll">Keep all</button></div>':'';
   $('shown').dataset.ids=JSON.stringify(shown.map(cid));
 }
 function openCards(o){$('cards').classList.toggle('on',o);if(o)renderCards()}
 function resetEd(){edId=null;$('edL').value='';$('edR').value='';$('edH').textContent='New card';$('edAdd').textContent='Add card';$('edCancel').hidden=true;$('edErr').textContent=''}
-$('cards').addEventListener('change',e=>{const id=e.target.dataset.id;if(id==null)return;e.target.checked?sel.add(id):sel.delete(id);saveSel();renderCards()});
+function endEdit(){es=null;draft=null;cf='all';renderCards()}
+$('cards').addEventListener('change',e=>{const id=e.target.dataset.id;if(id==null)return;e.target.checked?cur().add(id):cur().delete(id);saveSel();renderCards()});
 $('q').addEventListener('input',e=>{cq=e.target.value;renderCards()});
 $('cards').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset,id=b.id;
+  if(d.sdel==null&&delAsk!=null){delAsk=null;if(!d.f)renderCards()}
   if(d.f){cf=d.f;renderCards();return}
   if(d.keep){keep(genList[+d.keep]);genList.splice(+d.keep,1);renderCards();return}
   if(d.skip){genList.splice(+d.skip,1);renderCards();return}
   if(d.edit){e.preventDefault();const c=mine.find(m=>cid(m)===d.edit);if(!c)return;edId=d.edit;$('edL').value=c.l;$('edR').value=c.r;$('edH').textContent='Edit card';$('edAdd').textContent='Save card';$('edCancel').hidden=false;$('edL').focus();return}
-  if(d.del){e.preventDefault();mine=mine.filter(m=>cid(m)!==d.del);LS.set('mine',mine);sel.delete(d.del);saveSel();if(edId===d.del)resetEd();renderCards();return}
+  if(d.del){e.preventDefault();mine=mine.filter(m=>cid(m)!==d.del);LS.set('mine',mine);sel.delete(d.del);if(draft)draft.delete(d.del);saveSel();if(edId===d.del)resetEd();renderCards();return}
+  if(d.use){const v=d.use;sel=new Set(v[0]==='p'?lib().filter(PRE[+v.slice(1)][1]).map(cid):sets[+v.slice(1)].ids);es=null;draft=null;saveSel();cf='on';renderCards();return}
+  if(d.sedit!=null){es=+d.sedit;draft=new Set(sets[es].ids);$('esName').value=sets[es].n;cf='on';renderCards();$('cards').scrollTo({top:0});return}
+  if(d.sdel!=null){const i=+d.sdel;if(delAsk!==i){delAsk=i;renderCards();return}delAsk=null;sets.splice(i,1);LS.set('sets',sets);if(es===i)endEdit();else{if(es>i)es--;renderCards()}return}
+  if(id==='esSave'){const n=$('esName').value.trim()||sets[es].n;sets[es]={n,ids:[...draft]};LS.set('sets',sets);endEdit();return}
+  if(id==='esCancel'){endEdit();return}
   if(id==='keepAll'){genList.forEach(keep);genList=[];renderCards();return}
   if(id==='genGo'){gen(8);renderCards();return}
   if(id==='edCancel'){resetEd();return}
-  if(id==='edAdd'){const l=$('edL').value.trim(),r=$('edR').value.trim();if(!l||!r){$('edErr').textContent='Fill in both ends.';return}if(edId){const i=mine.findIndex(m=>cid(m)===edId);if(i>=0){const was=sel.has(edId);sel.delete(edId);mine[i]={l,r};if(was)sel.add(cid({l,r}))}}else{mine.push({l,r});sel.add(cid({l,r}))}LS.set('mine',mine);saveSel();resetEd();renderCards();return}
-  if(id==='selShown'||id==='clrShown'){JSON.parse($('shown').dataset.ids||'[]').forEach(x=>id==='selShown'?sel.add(x):sel.delete(x));saveSel();renderCards();return}
-  if(id==='setLoad'){const v=$('setSel').value,all=lib();sel=new Set(v[0]==='p'?all.filter(PRE[+v.slice(1)][1]).map(cid):sets[+v.slice(1)].ids);saveSel();renderCards();return}
-  if(id==='setDel'){const v=$('setSel').value;if(v[0]==='s'){sets.splice(+v.slice(1),1);LS.set('sets',sets);renderCards()}return}
-  if(id==='setSave'){const n=$('setName').value.trim();if(!n){$('setErr').textContent='Name the set first.';return}$('setErr').textContent='';const s={n,ids:[...sel]},i=sets.findIndex(x=>x.n===n);i>=0?sets[i]=s:sets.push(s);LS.set('sets',sets);$('setName').value='';renderCards();$('setSel').value='s'+(i>=0?i:sets.length-1);return}
-  if(id==='cDone'){openCards(false);if(st.phase==='giver'){drawCard();render()}return}
+  if(id==='edAdd'){const l=$('edL').value.trim(),r=$('edR').value.trim();if(!l||!r){$('edErr').textContent='Fill in both ends.';return}if(edId){const i=mine.findIndex(m=>cid(m)===edId);if(i>=0){mine[i]={l,r};[sel,draft].forEach(S=>{if(S&&S.has(edId)){S.delete(edId);S.add(cid({l,r}))}});sets.forEach(s=>{const j=s.ids.indexOf(edId);if(j>=0)s.ids[j]=cid({l,r})});LS.set('sets',sets)}}else{mine.push({l,r});cur().add(cid({l,r}))}LS.set('mine',mine);saveSel();if(es==null)LS.set('sel',[...sel]);resetEd();renderCards();return}
+  if(id==='selShown'||id==='clrShown'){JSON.parse($('shown').dataset.ids||'[]').forEach(x=>id==='selShown'?cur().add(x):cur().delete(x));saveSel();renderCards();return}
+  if(id==='setSave'){const n=$('setName').value.trim();if(!n){$('setErr').textContent='Name the set first.';return}$('setErr').textContent='';const s={n,ids:[...sel]},i=sets.findIndex(x=>x.n===n);i>=0?sets[i]=s:sets.push(s);LS.set('sets',sets);$('setName').value='';renderCards();return}
+  if(id==='cDone'){if(es!=null)return;openCards(false);if(st.phase==='giver'){drawCard();render()}return}
 });
 
 function draw(){
