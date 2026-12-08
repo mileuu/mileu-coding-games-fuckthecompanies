@@ -155,7 +155,7 @@ select,input[type=search]{background:var(--bg2);color:var(--ink);border:1px soli
 .bull{position:fixed;left:50%;top:42%;z-index:32;pointer-events:none;font:700 clamp(56px,13vw,180px)/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.04em;transform:translate(-50%,-50%);text-shadow:0 0 40px currentColor;animation:bull 3.2s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
 .bull.multi{-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none}
 @keyframes bull{0%{transform:translate(-50%,-50%) scale(.2) rotate(-8deg);opacity:0}12%{transform:translate(-50%,-50%) scale(1.15) rotate(3deg);opacity:1}22%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1}100%{transform:translate(-50%,-60%) scale(1.05);opacity:0}}
-.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 @media(prefers-reduced-motion:reduce){.lockbtn{transition:none}}
 .err,.empty{color:var(--b3);font-size:13px;margin:0;min-height:0}
 .empty{color:var(--mute)}
@@ -187,11 +187,32 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 .small-link:hover{color:var(--ink)}
 .sc.moving{animation:pulse .5s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:translateY(-3px)}}
-.app.mgon .panel{height:auto;min-height:96px;padding-top:12px;margin-top:12px}
+.app.mgon .panel{display:none}
+.app.setup #track{display:block;position:sticky;top:14px;height:calc(100vh - 28px);align-self:flex-start}
+.racts{display:grid;gap:10px;margin-top:clamp(8px,1.6vh,18px)}
+.racts .btn{width:100%;min-height:clamp(58px,7vh,76px);border-radius:4px;background:#1c1c1c;color:#fbfaf4;box-shadow:none;font:800 clamp(20px,2vw,28px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+.racts .btn:hover{background:#d8262f;color:#fff;box-shadow:none}
+.racts .btn.sec{background:#fff;color:#1c1c1c;border:2px solid #1c1c1c;min-height:52px;font-size:clamp(16px,1.5vw,20px)}
+.racts .btn.sec:hover{background:#1c1c1c;color:#fbfaf4}
+.racts .small-link{color:#6b6b6b;justify-self:center;font-family:ui-monospace,Menlo,monospace}
+.racts .warn{color:#d8262f;font-weight:800;text-align:center;font-size:.85em}
+.wp.spinning .rec{animation:vib .09s linear infinite}
+.wp.spinning{box-shadow:0 0 0 2px #ff5fa8,0 0 60px rgba(255,95,168,.55),0 30px 80px rgba(0,0,0,.6);animation:glow .5s ease-in-out infinite alternate}
+@keyframes vib{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1.5px)}75%{transform:translate(-1.5px,-1px)}}
+@keyframes glow{to{box-shadow:0 0 0 3px #ff5fa8,0 0 110px rgba(255,95,168,.8),0 30px 80px rgba(0,0,0,.6)}}
+.wp .btn.big{min-height:68px;font-size:24px;padding:0 48px}
+.winpop{position:fixed;inset:0;z-index:46;background:rgba(5,5,10,.6);display:grid;place-items:center;padding:3vh 3vw}
+.wn{background:var(--bg);border:3px solid var(--ink);border-radius:22px;box-shadow:10px 10px 0 var(--pk);padding:clamp(16px,3vh,30px) clamp(20px,3vw,40px);display:grid;justify-items:center;gap:clamp(8px,1.5vh,14px);max-height:94vh;animation:popin .6s cubic-bezier(.2,1.5,.4,1)}
+.wn .wk{font:800 14px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--pk)}
+.wn .ww{font:800 clamp(44px,6vw,92px)/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.05em;text-shadow:5px 4px 0 var(--ink);text-align:center}
+.wn .wsc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.wn svg{width:min(560px,80vw);height:min(50vh,480px);display:block}
+@keyframes popin{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wp.spinning,.wp.spinning .rec,.wn{animation:none}}
 #track{border-right:0;border-left:2px dashed var(--line);width:clamp(280px,31vw,560px);margin:14px 0;padding:0 12px}
 header{flex-wrap:nowrap}header h1{flex:none}h1{flex-direction:column;align-items:flex-start;gap:4px;font-size:clamp(28px,3vw,40px)}h1 small{max-width:34ch;line-height:1.3}header .row{flex-wrap:nowrap;gap:8px}header .ghost{white-space:nowrap}
 #track svg{position:relative;width:100%;height:100%}
-.app.setup #track{display:none}
+
 h1{font:800 clamp(22px,2.4vw,32px)/1 'Space Grotesk',Inter,sans-serif;color:var(--ink);text-shadow:3px 2px 0 var(--pk);letter-spacing:-.04em;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 h1 small{font:600 13px/1 Inter,sans-serif;color:var(--pk);text-shadow:none;letter-spacing:0}
 h2{font-weight:800;color:var(--ink)}
@@ -463,34 +484,40 @@ function draw(){
   const multi=st.phase==='giver'&&(st.opts||[]).length>1&&!st.picked;$('ends').classList.toggle('ph',multi);$('left').textContent=multi?`The clue-giver picks 1 of ${st.opts.length} cards below`:st.card?st.card[0]:'Left';$('right').textContent=multi?'':st.card?st.card[1]:'Right';
 }
 let disp=null,hopT=null,prev=null;
-// Pawns walk one step every half second, all teams at the same time; the score on the scoreboard counts along.
-const HOP=500;
+// Pawns walk one step every second, all teams at the same time; the score on the scoreboard counts along.
+const HOP=1000,HOP_DELAY=1000;
 function hop(){clearTimeout(hopT);if(!disp||disp.length!==st.teams.length)disp=st.teams.map(t=>t.s);let more=false;
   disp=disp.map((d,i)=>{const t=st.teams[i].s;if(d<t){more=true;return d+1}if(d>t){more=true;return d-1}return d});track();
   document.querySelectorAll('#scores .sc').forEach((el,i)=>{const p=el.querySelector('.pt');if(p&&disp[i]!=null)p.textContent=disp[i];el.classList.toggle('moving',disp[i]!==st.teams[i].s)});
-  if(more)hopT=setTimeout(hop,HOP)}
+  if(more)hopT=setTimeout(hop,HOP);else{hopT=null;afterHop()}}
+function winner(){const w=st.teams.map((t,i)=>i).filter(i=>st.teams[i].s>=st.goal).sort((a,b)=>st.teams[b].s-st.teams[a].s);if(!w.length)return null;const top=st.teams[w[0]].s;return w.filter(i=>st.teams[i].s===top).length>1?null:w[0]}
+function afterHop(){if(st.phase!=='reveal'||document.querySelector('.wheelpop,.winpop'))return;const w=winner();if(w!=null){showWin(w);return}if(st.wq&&(st.mq||[]).length){st.wq=false;save();setTimeout(openWheel,300)}}
+function showWin(w){if(st.won)return;st.won=true;save();const c=C(w),el=document.createElement('div');el.className='winpop';
+  el.innerHTML=`<div class="wn" role="dialog" aria-label="Winner"><div class="wk">we have a winner</div><div class="ww" style="color:${c}">${esc(st.teams[w].n)} wins!</div><div class="wsc">${[...st.teams.keys()].sort((a,b)=>st.teams[b].s-st.teams[a].s).map(i=>`<span class="tag" style="--o:${ON(C(i))};--c:${C(i)}">${esc(st.teams[i].n)} · ${st.teams[i].s}</span>`).join('')}</div><svg id="trkW" role="img" aria-label="Final board"></svg><div class="row"><button class="btn" id="restart" type="button">Play again</button><button class="btn sec" id="winClose" type="button">Close</button></div></div>`;
+  document.body.appendChild(el);track($('trkW'));const cols=[c,c,'#ff5ca8','#ffd23f'];confetti(cols);setTimeout(()=>confetti(cols),1800);setTimeout(()=>confetti(cols),3600)}
 function cellXY(k,cols,sz,H){const r=Math.floor(k/cols),c=r%2?cols-1-(k%cols):k%cols;return[c*sz+sz/2,H-(r*sz+sz/2)]}
-function track(){
-  const sv=$('trk'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+function track(sv){
+  sv=sv||$('trk');const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
   const G=Math.max(1,st.goal),N=G+1,ev=st.every||7;if(!disp||disp.length!==st.teams.length)disp=st.teams.map(t=>t.s);
   let best=null;for(let c=3;c<=12;c++){const rows=Math.ceil(N/c),sz=Math.min((W-8)/c,(H-8)/rows);if(!best||sz>best.sz)best={c,rows,sz}}
   const {c:cols,rows,sz}=best,ox=(W-cols*sz)/2,oy=(H-rows*sz)/2,XY=k=>{const[x,y]=cellXY(k,cols,sz,rows*sz);return[ox+x,oy+y]};
-  const B='var(--ink)',K='var(--pk)',cs=sz*.82,rr=Math.max(4,sz*.16),fs=Math.max(11,Math.min(15,sz*.22));
+  const used=new Set((st.used||[]).filter(k=>!(st.mq||[]).some(x=>x.k===k))),B='var(--ink)',K='var(--pk)',cs=sz*.82,rr=Math.max(4,sz*.16),fs=Math.max(11,Math.min(15,sz*.22));
   let d='';for(let k=0;k<N;k++){const[x,y]=XY(k);d+=(k?'L':'M')+f(x)+' '+f(y)}
   let h=`<g class="ink"><path d="${d}" fill="none" stroke="${K}" stroke-width="${Math.max(3,sz*.08)}" stroke-dasharray="1 ${f(sz*.16)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  for(let k=0;k<N;k++){const[x,y]=XY(k),m=k>0&&k<G&&k%ev===0,fin=k===G,st0=k===0,o=Math.max(2,sz*.05);
-    if(m)h+=`<rect x="${f(x-cs/2+o)}" y="${f(y-cs/2+o)}" width="${f(cs)}" height="${f(cs)}" rx="${f(rr)}" fill="${K}"/>`;
+  for(let k=0;k<N;k++){const[x,y]=XY(k),m=k>0&&k<G&&k%ev===0,dn=m&&used.has(k),fin=k===G,st0=k===0,o=Math.max(2,sz*.05);
+    if(m)h+=`<rect x="${f(x-cs/2+o)}" y="${f(y-cs/2+o)}" width="${f(cs)}" height="${f(cs)}" rx="${f(rr)}" fill="${dn?'#a6a2ad':K}"/>`;
     h+=`<rect x="${f(x-cs/2)}" y="${f(y-cs/2)}" width="${f(cs)}" height="${f(cs)}" rx="${f(rr)}" fill="${fin?B:m?'none':'var(--bg)'}" stroke="${B}" stroke-width="2.2"/>`;
     if(fin)h+=`<text x="${f(x)}" y="${f(y+fs*.35)}" text-anchor="middle" font-size="${f(fs)}" font-weight="800" fill="var(--bg)">finish</text>`;
     else if(st0)h+=`<text x="${f(x-cs/2+5)}" y="${f(y-cs/2+fs+1)}" font-size="${f(fs)}" font-weight="800" fill="${B}">start</text>`;
-    else{h+=`<text x="${f(x-cs/2+5)}" y="${f(y-cs/2+fs+1)}" font-size="${f(fs)}" font-weight="800" fill="${B}">${k}</text>`;if(m&&sz>48)h+=`<text x="${f(x+cs/2-5)}" y="${f(y+cs/2-6)}" text-anchor="end" font-size="11" font-weight="800" fill="${B}">mini</text>`}}
+    else{h+=`<text x="${f(x-cs/2+5)}" y="${f(y-cs/2+fs+1)}" font-size="${f(fs)}" font-weight="800" fill="${B}">${k}</text>`;if(m&&sz>48)h+=`<text x="${f(x+cs/2-5)}" y="${f(y+cs/2-6)}" text-anchor="end" font-size="11" font-weight="800" fill="${B}">${dn?'done':'mini'}</text>`}}
   const at={},mov=new Set();const R=Math.max(7,Math.min(15,sz*.17));
   st.teams.forEach((t,i)=>{const k=Math.min(Math.max(disp[i]||0,0),G);if(disp[i]!==t.s&&disp[i]!=null)mov.add(i);(at[k]=at[k]||[]).push(i)});
   Object.entries(at).forEach(([k,list])=>{const[x,y]=XY(+k);list.forEach((i,j)=>{const n=list.length,ang=n>1?(j/n)*Math.PI*2-Math.PI/4:0,rad=n>1?sz*.2:0,px=x+Math.cos(ang)*rad,py=y+sz*.06+Math.sin(ang)*rad,c=C(i);
     if(mov.has(i))h+=`<circle cx="${f(px)}" cy="${f(py)}" r="${f(R+5)}" fill="none" stroke="${c}" stroke-width="3" opacity=".7"/>`;h+=`<circle cx="${f(px+2)}" cy="${f(py+2)}" r="${f(R)}" fill="var(--ink)" opacity=".85"/><circle cx="${f(px)}" cy="${f(py)}" r="${f(R)}" fill="${c}"/><text x="${f(px)}" y="${f(py+R*.38)}" text-anchor="middle" font-size="${f(Math.max(11,R*1.05))}" font-weight="800" fill="${ON(c)}">${esc((st.teams[i].n.replace(/^team\s+/i,'')||'?')[0].toUpperCase())}</text>`})});
   sv.innerHTML=h+'</g>';
 }
-function miniHits(pts){const ev=st.every||7,out=[];st.teams.forEach((t,i)=>{const nw=Math.min(t.s,st.goal),old=Math.min(t.s-pts[i],st.goal);for(let k=old+1;k<=nw;k++)if(k<st.goal&&k%ev===0)out.push({i,k})});return out}
+// A mini-game tile fires once per game: the first team to reach it plays it, then it turns grey for everyone.
+function miniHits(pts){const ev=st.every||7,out=[],used=new Set(st.used||[]);st.teams.forEach((t,i)=>{const nw=Math.min(t.s,st.goal),old=Math.min(t.s-pts[i],st.goal);for(let k=old+1;k<=nw;k++)if(k<st.goal&&k%ev===0&&!used.has(k)){used.add(k);out.push({i,k})}});st.used=[...used];return out}
 const trkRO=new ResizeObserver(()=>track());trkRO.observe($('trk'));
 document.addEventListener('input',e=>{if(e.target.id==='goal'){const g=parseInt(e.target.value,10);if(g>0){st.goal=g;track()}}});
 function scores(){
@@ -562,7 +589,7 @@ function writeGuessPop(){if(!popOpen())return;const ti=st.order[st.turn],c=C(ti)
   d.getElementById('l').onclick=()=>doLock();const u=d.getElementById('u');if(u)u.onclick=()=>doUndo();try{pop.focus()}catch(e){}}
 function writeDonePop(){if(!popOpen())return;const d=pop.document;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Look at the TV</title><style>${POPCSS}body{place-content:center;text-align:center;min-height:100vh}</style></head><body><div class="h">All guesses are in.</div><div style="color:#9b9ba1">Look at the big screen.</div></body></html>`);d.close()}
 function startGuessing(){st.phase='guess';st.pos=.5;st.gHere=false;if(st.guessPop){if(ensurePop()){render();writeGuessPop();return}st.gHere=true;st.popFail=true}render()}
-function doLock(){st.guesses[st.order[st.turn]]=st.pos;st.turn++;st.pos=.5;if(st.turn>=st.order.length){const pts=st.guesses.map(g=>score(g,st.target));pts.forEach((p,i)=>st.teams[i].s+=p);st.minis=miniHits(pts);st.mq=st.minis.slice();setTimeout(hop,700);if(st.minis.length)setTimeout(()=>stamp(st.minis),700+HOP*Math.max(...pts)+200);const ds=st.guesses.map(g=>Math.abs(g-st.target)),mn=Math.min(...ds);const best=ds.filter(d=>d===mn).length===1?ds.indexOf(mn):null;st.last={pts,best};st.phase='reveal';render();if(gRemote())writeDonePop();const mxp=Math.max(...pts);if(mxp===3)fireworks(st.teams.map((t,i)=>pts[i]===3?C(i):null).filter(Boolean));else if(mxp>0)confetti(st.teams.map((t,i)=>pts[i]===mxp?C(i):null).filter(Boolean));return}render();if(gRemote())writeGuessPop()}
+function doLock(){st.guesses[st.order[st.turn]]=st.pos;st.turn++;st.pos=.5;if(st.turn>=st.order.length){const pts=st.guesses.map(g=>score(g,st.target));pts.forEach((p,i)=>st.teams[i].s+=p);st.minis=miniHits(pts);st.mq=st.minis.slice();st.wq=st.minis.length>0;setTimeout(hop,HOP_DELAY);const ds=st.guesses.map(g=>Math.abs(g-st.target)),mn=Math.min(...ds);const best=ds.filter(d=>d===mn).length===1?ds.indexOf(mn):null;st.last={pts,best};st.phase='reveal';render();if(gRemote())writeDonePop();const mxp=Math.max(...pts);if(mxp===3)fireworks(st.teams.map((t,i)=>pts[i]===3?C(i):null).filter(Boolean));else if(mxp>0)confetti(st.teams.map((t,i)=>pts[i]===mxp?C(i):null).filter(Boolean));return}render();if(gRemote())writeGuessPop()}
 function setMode(m){document.documentElement.dataset.mode=m;LS.set('pmode',m);const b=$('modeBtn');if(b){b.textContent=m==='dark'?'☀':'☾';b.setAttribute('aria-label',m==='dark'?'Light mode':'Dark mode');b.title=b.getAttribute('aria-label')}track();draw()}
 function stamp(m){const el=document.createElement('div');el.className='stamp';el.innerHTML=`<b>mini-game!</b><span>${m.map(x=>esc(st.teams[x.i].n)+' hit '+x.k).join(' · ')}</span>`;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
 /* ---------- Mini-game 1: quiz ----------
@@ -595,7 +622,9 @@ const chip=i=>`<span class="t" style="background:${C(i)};color:${ON(C(i))}">${es
    2 games = 50/50, 3 = thirds...). The game is picked with crypto randomness and the needle lands on a random spot inside its slice. */
 const MGS=[{id:'quiz',name:'quiz',col:'#ff5fa8'}];
 const SLICES=MGS.map(m=>m.id);
-function spinWheel(){if(document.querySelector('.wheelpop'))return;const n=SLICES.length,seg=360/n,P=35,R0=200;
+// The record window opens on its own when a team lands on a mini-game tile; the team presses Spin.
+const WSPIN={n:SLICES.length,seg:360/SLICES.length,P:35};
+function openWheel(){if(document.querySelector('.wheelpop')||!(st.mq||[]).length||st.phase!=='reveal')return;const n=SLICES.length,seg=360/n,P=35,R0=200;
   const pt=(a,r)=>[R0+r*Math.sin(a*Math.PI/180),R0-r*Math.cos(a*Math.PI/180)],wd=(a0,a1,r)=>{const p=pt(a0,r),q=pt(a1,r);return`M${R0} ${R0}L${f(p[0])} ${f(p[1])}A${r} ${r} 0 0 1 ${f(q[0])} ${f(q[1])}Z`};
   let g='';for(let k=0;k<26;k++)g+=`<circle cx="200" cy="200" r="${186-k*3.1}" fill="none" stroke="${k%5?'#24242e':'#30303c'}" stroke-width="1"/>`;
   g+=`<path d="M200 200L${f(pt(-14,186)[0])} ${f(pt(-14,186)[1])}A186 186 0 0 1 ${f(pt(14,186)[0])} ${f(pt(14,186)[1])}Z" fill="#fff" opacity=".04"/>`;
@@ -603,15 +632,17 @@ function spinWheel(){if(document.querySelector('.wheelpop'))return;const n=SLICE
     const a=(i+.5)*seg,[x,y]=n===1?[200,150]:pt(a,66);g+=`<text x="${f(x)}" y="${f(y)}" transform="rotate(${f(n===1?0:a)} ${f(x)} ${f(y)})" text-anchor="middle" dominant-baseline="central" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="24" fill="#111119">${live.name}</text>`});
   g+=`<circle cx="200" cy="200" r="9" fill="#111119"/><circle cx="200" cy="200" r="3" fill="#9a9ab8"/>`;
   const [tx,ty]=pt(P,92);
-  const el=document.createElement('div');el.className='wheelpop';el.innerHTML=`<div class="wp" role="dialog" aria-label="Mini-game wheel"><div class="wpk">side B · track ${st.mq[0].k}</div><div class="wpt">spinning for a mini-game</div>
+  const el=document.createElement('div');el.className='wheelpop';el.innerHTML=`<div class="wp" role="dialog" aria-label="Mini-game wheel"><div class="wpk">side B · track ${st.mq[0].k}</div><div class="wpt">mini-game!</div>
     <svg viewBox="0 0 400 400" class="rec" aria-hidden="true"><circle cx="200" cy="200" r="194" fill="#050507"/><g id="recG" style="transform-origin:200px 200px">${g}</g>
     <circle cx="360" cy="44" r="20" fill="#2a2a35" stroke="#c9c9d6" stroke-width="3"/><circle cx="360" cy="44" r="7" fill="#c9c9d6"/><path d="M360 44L338 168L${f(tx+8)} ${f(ty-10)}" fill="none" stroke="#c9c9d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="${f(tx-6)}" y="${f(ty-16)}" width="24" height="16" rx="3" fill="#ff5fa8" transform="rotate(-35 ${f(tx+6)} ${f(ty-8)})"/></svg>
-    <div class="wpn" id="wpn">${tag(st.mq[0].i)} hit tile ${st.mq[0].k}</div><button class="btn" id="wpGo" type="button" hidden>Play</button></div>`;
-  document.body.appendChild(el);
+    <div class="wpn" id="wpn">${tag(st.mq[0].i)} hit tile ${st.mq[0].k}</div><button class="btn big" id="wpSpin" type="button">Spin the record</button><button class="btn" id="wpGo" type="button" hidden>Play</button></div>`;
+  document.body.appendChild(el);el.querySelector('#wpSpin').focus()}
+function spinWheel(){const el=document.querySelector('.wheelpop');if(!el||el.dataset.spun)return;el.dataset.spun=1;const {n,seg,P}=WSPIN,wp=el.querySelector('.wp');
+  el.querySelector('#wpSpin').hidden=true;el.querySelector('.wpt').textContent='spinning…';
   const pick=Math.floor(rand()*n),jit=(rand()-.5)*seg*(n===1?1:.8),
-    rot=360*(5+Math.floor(rand()*3))+P-((pick+.5)*seg)+jit,G=el.querySelector('#recG'),slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  G.style.transition=slow?'none':'transform 5.2s cubic-bezier(.12,.62,.08,1)';requestAnimationFrame(()=>requestAnimationFrame(()=>{G.style.transform=`rotate(${rot}deg)`}));
-  setTimeout(()=>{const nm=MGS[pick].name;el.dataset.mg=MGS[pick].id;el.querySelector('.wpt').textContent='now playing';el.querySelector('#wpn').innerHTML=`<b class="wpg">${nm}</b>`;const b=el.querySelector('#wpGo');b.hidden=false;b.textContent=`Play ${nm}`;b.focus()},slow?300:5400)}
+    rot=360*(14+Math.floor(rand()*6))+P-((pick+.5)*seg)+jit,G=el.querySelector('#recG'),slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  G.style.transition=slow?'none':'transform 9s cubic-bezier(.06,.8,.12,1)';if(!slow){wp.classList.add('spinning');setTimeout(()=>wp.classList.remove('spinning'),6200)}requestAnimationFrame(()=>requestAnimationFrame(()=>{G.style.transform=`rotate(${rot}deg)`}));
+  setTimeout(()=>{const nm=MGS[pick].name;el.dataset.mg=MGS[pick].id;el.querySelector('.wpt').textContent='now playing';el.querySelector('#wpn').innerHTML=`<b class="wpg">${nm}</b>`;const b=el.querySelector('#wpGo');b.hidden=false;b.textContent=`Play ${nm}`;b.focus()},slow?300:9300)}
 function startMg(type){const x=st.mq[0],t=st.teams[x.i];st.mg={type:type||'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';render()}
 function qSetupQ(){const m=st.mg;m.order=st.teams.map((_,i)=>i).filter(i=>i!==m.team||m.n>1);m.turn=0;m.ans={};m.pass=false}
 function writeQuiz(){const m=st.mg;if(!m)return;const T=m.team;
@@ -633,9 +664,9 @@ function qStart(){const m=st.mg;m.step='answer';m.qi=0;qSetupQ();render();writeQ
 // Scoring per question: every team with the right answer gets +1 step. If every team got it right (a draw), nobody scores.
 function qReveal(){const m=st.mg,Q=m.qs[m.qi],ok=m.order.filter(k=>m.ans[k]===Q.a),pay=ok.length>0&&ok.length<m.order.length;
   Q.ok=ok;Q.pts=pay?ok:[];Q.pts.forEach(k=>{st.teams[k].s+=1;m.right[k]++});m.step='show';render();writeQuiz();
-  if(Q.pts.length){setTimeout(hop,600);confetti(Q.pts.map(C))}}
+  if(Q.pts.length){setTimeout(hop,HOP_DELAY);confetti(Q.pts.map(C))}}
 function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSetupQ();render();writeQuiz();return}m.step='end';render();writeQuiz()}
-function finishMg(skip){if(qFrame){qFrame.remove();qFrame=null}st.mq.shift();st.mg=null;if(skip)st.mq=[];st.phase='reveal';render();if(popOpen())writeDonePop()}
+function finishMg(skip){if(qFrame){qFrame.remove();qFrame=null}st.mq.shift();st.mg=null;if(skip)st.mq=[];st.phase='reveal';st.wq=st.mq.length>0;render();if(popOpen())writeDonePop();if(!hopT)afterHop()}
 const line=(l,r='')=>`<div class="rl"><span>${l}</span><span>${r}</span></div>`;
 function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m;document.querySelector('.app').classList.toggle('mgon',!!on);if(!on){S.innerHTML='';return}
   const T=m.team,Q=m.qs[m.qi],tn=i=>esc(st.teams[i].n).toUpperCase(),top=`<div class="rh">*** PARTY QUIZ ***</div><div class="rs">${tn(T)}</div><hr>`;let h='';
@@ -647,15 +678,17 @@ function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m;document.query
     if(sh)h+=Q.pts.length?Q.pts.map(k=>line(tn(k),'+1 STEP')).join(''):line(Q.ok.length?'EVERYONE GOT IT':'NOBODY GOT IT','NO POINTS');
     else h+=line('TEAMS ANSWERED',`${m.turn}/${m.order.length}`)+`<div class="rs">${m.step==='locked'?'all answers in':`${tag(m.order[m.turn])} at the laptop`}</div>`}
   else if(m.step==='end'){const tot=m.right.reduce((a,b)=>a+b,0);h=top+st.teams.map((t,i)=>line(tn(i),`+${m.right[i]} STEP${m.right[i]===1?'':'S'}`)).join('')+`<hr>`+line('TOTAL',`${tot} STEP${tot===1?'':'S'}`)+(tot?'<em class="stampc big">PAID</em>':'')+`<div class="rs">thank you for playing</div>`}
-  S.innerHTML=`<div class="rc">${h}</div>`}
-function qPanel(){const m=st.mg,T=m.team,off=m.here?!qFrame:!popOpen(),ro=m.here?'qHere':'qOpen',K='<span class="kick">Mini-game · quiz</span>';
-  if(m.step==='intro')return`<div class="step"><span class="kick">Mini-game</span><h2>${tag(T)}, grab the laptop</h2>${m.popFail?'<span class="hint" style="--c:#d2246e">The pop-up was blocked. Allow pop-ups for this site, or write on this screen while everyone looks away.</span>':''}</div><div class="row"><button class="btn" id="qOpen" type="button">Open laptop window</button><button class="btn sec" id="qHere" type="button">Write on this screen</button><button class="small-link" id="qSkip" type="button">Skip mini-game</button></div>`;
-  if(m.step==='write'||m.step==='answer')return`<div class="step">${K}<h2>${m.step==='write'?`${tag(T)} is writing`:'Answering on the laptop'}</h2>${off?`<span class="hint" style="--c:#d2246e">${m.here?'The input panel is closed.':'The laptop window is closed.'}</span>`:''}</div><div class="row">${off?`<button class="btn" id="${ro}" type="button">${m.here?'Show the input again':'Reopen laptop window'}</button>`:''}<button class="small-link" id="qSkip" type="button">Skip mini-game</button></div>`;
-  if(m.step==='ready')return`<div class="step">${K}<h2>All questions are in</h2></div><div class="row"><button class="btn" id="qStart" type="button">Start quiz</button></div>`;
-  if(m.step==='locked')return`<div class="step">${K}<h2>Every team has answered</h2></div><div class="row"><button class="btn" id="qReveal" type="button">Reveal results</button></div>`;
-  if(m.step==='show'){const Q=m.qs[m.qi];return`<div class="step">${K}<h2>${Q.pts.length?Q.pts.map(tag).join(' ')+' +1':Q.ok.length?'Everyone got it. No points':'Nobody got it. No points'}</h2></div><div class="row"><button class="btn" id="qNext" type="button">${m.qi<m.qs.length-1?'Next question':'Finish quiz'}</button></div>`}
-  if(m.step==='end')return`<div class="step">${K}<h2>Quiz over</h2></div><div class="row"><button class="btn" id="qDone" type="button">Back to the board</button></div>`;
+  S.innerHTML=`<div class="rc">${h}<div class="racts">${qActs()}</div></div>`}
+// The quiz's buttons live on the receipt itself, big, under the text.
+function qActs(){const m=st.mg,off=m.here?!qFrame:!popOpen(),ro=m.here?'qHere':'qOpen',skip='<button class="small-link" id="qSkip" type="button">skip mini-game</button>';
+  if(m.step==='intro')return`${m.popFail?'<div class="warn">POP-UP BLOCKED. ALLOW POP-UPS, OR WRITE ON THIS SCREEN WHILE EVERYONE LOOKS AWAY.</div>':''}<button class="btn" id="qOpen" type="button">Open laptop window</button><button class="btn sec" id="qHere" type="button">Write on this screen</button>${skip}`;
+  if(m.step==='write'||m.step==='answer')return off?`<div class="warn">${m.here?'THE INPUT PANEL IS CLOSED':'THE LAPTOP WINDOW IS CLOSED'}</div><button class="btn" id="${ro}" type="button">${m.here?'Show the input again':'Reopen laptop window'}</button>${skip}`:skip;
+  if(m.step==='ready')return`<button class="btn" id="qStart" type="button">Start quiz</button>`;
+  if(m.step==='locked')return`<button class="btn" id="qReveal" type="button">Reveal results</button>`;
+  if(m.step==='show')return`<button class="btn" id="qNext" type="button">${m.qi<m.qs.length-1?'Next question':'Finish quiz'}</button>`;
+  if(m.step==='end')return`<button class="btn" id="qDone" type="button">Back to the board</button>`;
   return''}
+const qPanel=()=>'';
 function doUndo(){if(!st.turn)return;st.turn--;st.pos=st.guesses[st.order[st.turn]];st.guesses[st.order[st.turn]]=null;render();if(gRemote())writeGuessPop()}
 function fireworks(cols){if(matchMedia('(prefers-reduced-motion: reduce)').matches){confetti(cols);return}
   const fl=document.createElement('div');fl.className='flash';document.body.appendChild(fl);setTimeout(()=>fl.remove(),900);
@@ -697,7 +730,7 @@ document.addEventListener('click',e=>{
   if(id==='addT'){readSetup();const used=st.teams.map((t,j)=>C(j));st.teams.push({n:`Team ${["A","B","C","D"][st.teams.length]}`,s:0,c:PAL.find(v=>!used.includes(v))});if(st.card)st.back=null;panel();scores();return}
   if(id==='remT'){readSetup();st.teams.pop();if(st.card)st.back=null;panel();scores();return}
   if(id==='start'){readSetup();prev=null;if(st.card&&st.back&&st.guesses.length===st.teams.length){st.phase=st.back;st.back=null;if(st.phase==='giver'&&(!st.picked||st.opts.length!==(st.choices||1)))drawCard();render()}else{if(!st.round)st.bag=null;newRound()}return}
-  if(id==='restart'){if(st.phase==='setup')readSetup();st.teams.forEach(t=>t.s=0);st.round=0;st.minis=[];st.mq=[];st.mg=null;disp=null;st.bag=null;st.back=null;newRound();return}
+  if(id==='restart'){const wp=document.querySelector('.winpop');if(wp)wp.remove();st.used=[];st.won=false;st.wq=false;if(st.phase==='setup')readSetup();st.teams.forEach(t=>t.s=0);st.round=0;st.minis=[];st.mq=[];st.mg=null;disp=null;st.bag=null;st.back=null;newRound();return}
   if(id==='peek'){beginPeek();return}
   if(id==='reopen'){openSecret();return}
   if(id==='doneSecret'){if(!st.guessPop)closePop();startGuessing();return}
@@ -715,7 +748,9 @@ document.addEventListener('click',e=>{
   if(id==='lock'){doLock();return}
   if(id==='undo'){doUndo();return}
   if(id==='modeBtn'){setMode(document.documentElement.dataset.mode==='dark'?'light':'dark');return}
-  if(id==='mgGo'){spinWheel();return}
+  if(id==='mgGo'){openWheel();return}
+  if(id==='wpSpin'){spinWheel();return}
+  if(id==='winClose'){const w=document.querySelector('.winpop');if(w)w.remove();return}
   if(id==='wpGo'){const w=document.querySelector('.wheelpop'),t=w&&w.dataset.mg;if(w)w.remove();startMg(t);return}
   if(id==='qOpen'){st.mg.here=false;if(!ensurePop()){st.mg.popFail=true;render();return}st.mg.popFail=false;if(st.mg.step==='intro')st.mg.step='write';render();writeQuiz();try{pop.focus()}catch(e){}return}
   if(id==='qHere'){st.mg.here=true;if(st.mg.step==='intro')st.mg.step='write';writeQuiz();render();return}
@@ -732,7 +767,7 @@ function norm(x){if(x.card&&x.opts){const m=x.opts.find(o=>o[0]===x.card[0]&&o[1
 function start(d){setMode(LS.get('pmode','light'));
   if(d&&d.teams){norm(d);if(d.phase&&d.phase!=='setup'&&(d.round||d.teams.some(t=>t.s>0)))prev=JSON.parse(JSON.stringify(d));
     ['goal','every','choices','popup','guessPop'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});st.teams=d.teams.map(t=>({n:t.n,c:t.c,p:t.p||2,s:0}))}
-  Object.assign(st,{round:0,phase:'setup',card:null,opts:[],picked:true,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[],bag:null,minis:[],mq:[],mg:null,back:null});disp=null;
+  Object.assign(st,{round:0,phase:'setup',card:null,opts:[],picked:true,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[],bag:null,minis:[],mq:[],mg:null,back:null,used:[],won:false,wq:false});disp=null;
   render()}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??LS.get('pgame',{}));
