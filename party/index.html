@@ -188,6 +188,18 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 .sc.moving{animation:pulse .5s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:translateY(-3px)}}
 .app.mgon .panel{display:none}
+/* card-pick and clue steps: the dial is hidden, only this step sits in the middle; scoreboard and board stay */
+.app.focus .fig,.app.focus .ends{display:none}
+.app.focus .panel{flex:1 1 0;height:auto;border-top:0;margin-top:0;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:center;text-align:center;gap:clamp(18px,3.5vh,36px);overflow:auto}
+.app.focus .step{justify-items:center}
+.app.focus .step h2{font-size:clamp(34px,4vw,60px)}
+.app.focus .opts{flex:none;width:min(1000px,100%);grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.app.focus .opts .card{min-height:clamp(120px,18vh,180px);padding:18px 22px}
+.app.focus .opts .card .cl,.app.focus .opts .card .cr{font-size:clamp(20px,2vw,30px)}
+.app.focus div.card{cursor:default}.app.focus div.card:hover{transform:none}
+.app.focus .opts:has(> :only-child){width:min(620px,100%)}
+.app.focus .row{justify-content:center}
+.app.focus .btn{min-height:60px;font-size:20px;padding:0 40px}
 .app.setup #track{display:none}
 .boardpop{position:fixed;inset:0;z-index:40;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .4 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;justify-items:center;align-items:center;gap:clamp(10px,2vh,20px);padding:clamp(16px,3vh,32px) 3vw}
 :root[data-mode=dark] .boardpop{background-image:none}
@@ -559,10 +571,12 @@ function panel(){
     </div>
     <div class="row"><button class="btn" id="start" type="button">${st.card?'Save &amp; continue':'Start game'}</button>${st.card?'<button class="btn sec" id="restart" type="button">Restart from 0</button>':''}${!st.card&&prev?'<button class="small-link" id="resume" type="button">Continue the last game instead</button>':''}</div>`;
   }else if(st.phase==='giver'){
+    const one=c=>`<div class="opts" style="--o:${ON(C(g))};--c:${C(g)}"><div class="card" aria-pressed="true"><span class="cl">${esc(c[0])}</span><span class="mid"></span><span class="cr">${esc(c[1])}</span></div></div>`;
     const op=(st.opts||[]).length>1?`<div class="opts" style="--o:${ON(C(g))};--c:${C(g)}">${st.opts.map((c,i)=>`<button type="button" class="card" data-opt="${i}" aria-pressed="${st.picked&&c===st.card}"><span class="no">${i+1}</span><span class="cl">${esc(c[0])}</span><span class="mid"></span><span class="cr">${esc(c[1])}</span></button>`).join('')}</div>`:'',wait=op&&!st.picked;
-    h=`<div class="step" style="--o:${ON(C(g))};--c:${C(g)}"><span class="kick">Round ${st.round+1}</span><h2>${tag(g)} gives the clue</h2>${op?`<span class="hint">${wait?(st.popup?'Clue-giver: pick a card. The secret window opens right away.':'Clue-giver: pick a card'):'Card picked. Now peek at the target.'}</span>`:''}</div><div class="row"><button class="btn ${wait?'wait':'team'}" style="--o:${ON(C(g))};--c:${C(g)}" id="peek" type="button">${wait?'Pick a card first':st.popup?'Open secret window':'Peek at target'}</button></div>${op}`;
+    h=`<div class="step" style="--o:${ON(C(g))};--c:${C(g)}"><span class="kick">Round ${st.round+1}</span><h2>${tag(g)} gives the clue</h2>${op?`<span class="hint">${wait?(st.popup?'Clue-giver: pick a card. The secret window opens right away.':'Clue-giver: pick a card'):'Card picked. Now peek at the target.'}</span>`:''}</div><div class="row"><button class="btn ${wait?'wait':'team'}" style="--o:${ON(C(g))};--c:${C(g)}" id="peek" type="button">${wait?'Pick a card first':st.popup?'Open secret window':'Peek at target'}</button></div>`;
+    h=h.replace('<div class="row">',(op||(st.card?one(st.card):''))+'<div class="row">');
   }else if(st.phase==='secret'){
-    h=`<div class="step" style="--c:var(--b3)"><span class="kick">Round ${st.round+1}</span><h2>${tag(g)} is thinking of a clue</h2><span class="hint">The arrow is in the secret window. Close it to start guessing.</span></div><div class="row"><button class="btn" id="doneSecret" type="button">Start guessing</button><button class="btn sec" id="reopen" type="button">Reopen secret window</button><button class="small-link" id="moveT" type="button">${moveAsk?'Sure? Click again':'Change arrow position'}</button></div>`;
+    h=`<div class="step" style="--c:var(--b3)"><span class="kick">Round ${st.round+1}</span><h2>${tag(g)} is thinking of a clue</h2><span class="hint">The arrow is in the secret window. Close it to start guessing.</span></div>${st.card?`<div class="opts" style="--o:${ON(C(g))};--c:${C(g)}"><div class="card" aria-pressed="true"><span class="cl">${esc(st.card[0])}</span><span class="mid"></span><span class="cr">${esc(st.card[1])}</span></div></div>`:''}<div class="row"><button class="btn" id="doneSecret" type="button">Start guessing</button><button class="btn sec" id="reopen" type="button">Reopen secret window</button><button class="small-link" id="moveT" type="button">${moveAsk?'Sure? Click again':'Change arrow position'}</button></div>`;
   }else if(st.phase==='peek'){
     h=`<div class="step" style="--c:var(--b3)"><span class="kick">Round ${st.round+1}</span><h2>Clue-giver only</h2><span class="hint">${st.popFail?'The pop-up was blocked. Allow pop-ups for this site, or peek here.':'Remember where the arrow points'}</span></div><div class="row"><button class="btn" id="hide" type="button">Hide target</button><button class="small-link" id="moveT" type="button">${moveAsk?'Sure? Click again':'Change arrow position'}</button></div>`;
   }else if(st.phase==='guess'&&gRemote()){
@@ -579,7 +593,7 @@ function panel(){
     else h+=`<div class="row"><button class="btn big" id="next" type="button">${tie?'Tiebreak round':'Next round'}</button></div>`;
   }
   if(st.phase==='mg')h=qPanel();
-  P.innerHTML=h;stage();
+  P.innerHTML=h;document.querySelector('.app').classList.toggle('focus',['giver','secret'].includes(st.phase));stage();
 }
 let pop=null,popT=null,moveAsk=0;
 const PW=560,PH=460;
