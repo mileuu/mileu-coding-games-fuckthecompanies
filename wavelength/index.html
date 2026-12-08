@@ -417,7 +417,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.col){readSetup();const i=+b.dataset.col,v=b.dataset.v,o=st.teams.findIndex((t,j)=>j!==i&&C(j)===v);if(o>=0)st.teams[o].c=C(i);st.teams[i].c=v;panel();scores();return}
   if(id==='addT'){readSetup();const used=st.teams.map((t,j)=>C(j));st.teams.push({n:`Team ${["A","B","C","D"][st.teams.length]}`,s:0,c:PAL.find(v=>!used.includes(v))});if(st.card)st.back=null;panel();scores();return}
   if(id==='remT'){readSetup();st.teams.pop();if(st.card)st.back=null;panel();scores();return}
-  if(id==='start'){readSetup();if(st.card&&st.back&&st.guesses.length===st.teams.length){st.phase=st.back;st.back=null;render()}else{if(!st.round)st.bag=null;newRound()}return}
+  if(id==='start'){readSetup();if(st.card&&st.back&&st.guesses.length===st.teams.length){st.phase=st.back;st.back=null;if(st.phase==='giver'&&(!st.picked||(st.opts||[]).length!==(st.choices||1)))drawCard();render()}else{if(!st.round)st.bag=null;newRound()}return}
   if(id==='restart'){if(st.phase==='setup')readSetup();st.teams.forEach(t=>t.s=0);st.round=0;st.bag=null;st.back=null;newRound();return}
   if(id==='peek'){beginPeek();return}
   if(id==='reopen'){openSecret();return}
