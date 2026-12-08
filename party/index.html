@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wavelength party</title>
+<title>PARTY</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -165,9 +165,11 @@ select,input[type=search]{background:var(--bg2);color:var(--ink);border:1px soli
    LAYOUT dial and steps on the left, the board on the right; setup stacks. */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#f4ecdc;--bg2:#fbf6ea;--ink:#2a52be;--pk:#ff4f9a;--mute:#5a66a8;--line:rgba(42,82,190,.35);--b1:#ffd0e4;--b2:#ff94c6;--b3:#ff4f9a}
 body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .4 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink)}
-.ink{mix-blend-mode:multiply}
+.ink{mix-blend-mode:var(--blend,multiply)}
+:root[data-mode=dark]{color-scheme:dark;--bg:#14162b;--bg2:#1d2042;--ink:#9db4ff;--pk:#ff5fa8;--mute:#8f97c8;--line:rgba(157,180,255,.32);--b1:#5e2550;--b2:#a8357a;--b3:#ff4f9a;--txt:#eef1ff;--blend:screen}
+:root[data-mode=dark] body{background-image:none}
 #track{border-right:0;border-left:2px dashed var(--line);width:clamp(280px,31vw,560px);margin:14px 0;padding:0 12px}
-header{flex-wrap:nowrap}header h1{flex:none}header h1 small{display:none}@media(min-width:1900px){header h1 small{display:inline}}header .row{flex-wrap:nowrap;gap:8px}header .ghost{white-space:nowrap}
+header{flex-wrap:nowrap}header h1{flex:none}h1{flex-direction:column;align-items:flex-start;gap:4px;font-size:clamp(28px,3vw,40px)}h1 small{max-width:34ch;line-height:1.3}header .row{flex-wrap:nowrap;gap:8px}header .ghost{white-space:nowrap}
 #track svg{position:relative;width:100%;height:100%}
 .app.setup #track{display:none}
 h1{font:800 clamp(22px,2.4vw,32px)/1 'Space Grotesk',Inter,sans-serif;color:var(--ink);text-shadow:3px 2px 0 var(--pk);letter-spacing:-.04em;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -248,7 +250,7 @@ input:focus{border-color:var(--ink)}
 .qhead{display:flex;justify-content:space-between;gap:12px;font-weight:700;color:var(--pk);font-size:clamp(14px,1.3vw,18px)}
 .qq{font:800 clamp(26px,3.4vw,54px)/1.12 'Space Grotesk',Inter,sans-serif;letter-spacing:-.03em;text-wrap:balance}
 .qa{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.4vw,16px)}
-.qa div{display:flex;align-items:center;gap:14px;padding:clamp(10px,1.6vh,18px) 16px;border:3px solid var(--ink);border-radius:14px;background:var(--bg2);box-shadow:4px 4px 0 var(--ink);font:700 clamp(17px,1.7vw,26px)/1.2 Inter,sans-serif;color:#1b1f4a;transition:opacity .3s,transform .3s}
+.qa div{display:flex;align-items:center;gap:14px;padding:clamp(10px,1.6vh,18px) 16px;border:3px solid var(--ink);border-radius:14px;background:var(--bg2);box-shadow:4px 4px 0 var(--ink);font:700 clamp(17px,1.7vw,26px)/1.2 Inter,sans-serif;color:var(--txt,#1b1f4a);transition:opacity .3s,transform .3s}
 .qa b{flex:none;width:clamp(32px,2.6vw,44px);height:clamp(32px,2.6vw,44px);border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
 .qa span{flex:1}.qa i{display:flex;flex-wrap:wrap;gap:4px;font-style:normal;font-size:14px}
 .qa .ok{background:var(--pk);color:#fff;transform:rotate(-1deg) scale(1.02)}.qa .ok b{background:#fff;color:var(--pk)}
@@ -266,8 +268,8 @@ input:focus{border-color:var(--ink)}
 <div class="app">
 <div class="wrap">
   <header>
-    <h1>wavelength party<small>the board game version, mileu edition</small></h1>
-    <div class="row"><a class="ghost" href="../" style="text-decoration:none;display:inline-flex;align-items:center">← Games</a><button class="ghost" id="cardsBtn" type="button">Cards</button><button class="ghost" id="newCard" type="button">New card</button><button class="ghost" id="moveT" type="button" style="visibility:hidden">Change arrow position</button><button class="ghost" id="setupBtn" type="button">Teams &amp; settings</button></div>
+    <h1>PARTY<small>chaotic energy meets common lounge area meets costco rotisserie chicken</small></h1>
+    <div class="row"><a class="ghost" href="../" style="text-decoration:none;display:inline-flex;align-items:center">← Games</a><button class="ghost" id="cardsBtn" type="button">Cards</button><button class="ghost" id="newCard" type="button">New card</button><button class="ghost" id="moveT" type="button" style="visibility:hidden">Change arrow position</button><button class="ghost" id="modeBtn" type="button">Dark mode</button><button class="ghost" id="setupBtn" type="button">Teams &amp; settings</button></div>
   </header>
   <div class="scores" id="scores"></div>
   <div class="fig" id="fig"><svg id="dial" viewBox="0 0 400 216" preserveAspectRatio="xMidYMax meet" aria-label="Dial"></svg></div>
@@ -451,11 +453,11 @@ function panel(){
     <div class="row"><button class="btn" id="start" type="button">${st.card?'Save &amp; continue':'Start game'}</button>${st.card?'<button class="btn sec" id="restart" type="button">Restart from 0</button>':''}</div>`;
   }else if(st.phase==='giver'){
     const op=(st.opts||[]).length>1?`<div class="opts" style="--o:${ON(C(g))};--c:${C(g)}">${st.opts.map((c,i)=>`<button type="button" class="card" data-opt="${i}" aria-pressed="${st.picked&&c===st.card}"><span class="no">${i+1}</span><span class="cl">${esc(c[0])}</span><span class="mid"></span><span class="cr">${esc(c[1])}</span></button>`).join('')}</div>`:'',wait=op&&!st.picked;
-    h=`<div class="step" style="--o:${ON(C(g))};--c:${C(g)}"><span class="kick">Round ${st.round+1}</span><h2>${tag(g)} gives the clue</h2>${op?`<span class="hint">${wait?(st.popup?'Clue-giver: pick a card. The secret window opens right away.':'Clue-giver: pick a card'):'Card picked. Now peek at the target.'}</span>`:''}</div><div class="row"><button class="btn ${wait?'wait':'team'}" style="--o:${ON(C(g))};--c:${C(g)}" id="peek" type="button">${wait?'Pick a card first':st.popup?'Open secret window':'Peek at target'}</button><button class="btn sec" id="swap" type="button">Different card</button></div>${op}`;
+    h=`<div class="step" style="--o:${ON(C(g))};--c:${C(g)}"><span class="kick">Round ${st.round+1}</span><h2>${tag(g)} gives the clue</h2>${op?`<span class="hint">${wait?(st.popup?'Clue-giver: pick a card. The secret window opens right away.':'Clue-giver: pick a card'):'Card picked. Now peek at the target.'}</span>`:''}</div><div class="row"><button class="btn ${wait?'wait':'team'}" style="--o:${ON(C(g))};--c:${C(g)}" id="peek" type="button">${wait?'Pick a card first':st.popup?'Open secret window':'Peek at target'}</button></div>${op}`;
   }else if(st.phase==='secret'){
     h=`<div class="step" style="--c:var(--b3)"><span class="kick">Round ${st.round+1}</span><h2>${tag(g)} is thinking of a clue</h2><span class="hint">The arrow is in the secret window. Close it to start guessing.</span></div><div class="row"><button class="btn" id="doneSecret" type="button">Start guessing</button><button class="btn sec" id="reopen" type="button">Reopen secret window</button></div>`;
   }else if(st.phase==='peek'){
-    h=`<div class="step" style="--c:var(--b3)"><span class="kick">Round ${st.round+1}</span><h2>Clue-giver only</h2><span class="hint">${st.popFail?'The pop-up was blocked. Allow pop-ups for this site, or peek here.':'Remember where the arrow points'}</span></div><div class="row"><button class="btn" id="hide" type="button">Hide target</button><button class="btn sec" id="reroll" type="button">New target</button></div>`;
+    h=`<div class="step" style="--c:var(--b3)"><span class="kick">Round ${st.round+1}</span><h2>Clue-giver only</h2><span class="hint">${st.popFail?'The pop-up was blocked. Allow pop-ups for this site, or peek here.':'Remember where the arrow points'}</span></div><div class="row"><button class="btn" id="hide" type="button">Hide target</button></div>`;
   }else if(st.phase==='guess'&&gRemote()){
     const ti=st.order[st.turn];
     h=`<div class="step" style="--o:${ON(C(ti))};--c:${C(ti)}"><span class="kick">Round ${st.round+1} · guess ${st.turn+1} of ${st.order.length}</span><h2>${tag(ti)} is guessing</h2><span class="hint">On the laptop. Guesses stay hidden until the reveal.</span></div><div class="lockbox"><div class="turns">${st.order.map((k,j)=>`<span class="td${j<st.turn?' done':j===st.turn?' now':''}" style="--o:${ON(C(k))};--c:${C(k)}"></span>`).join('')}</div>${popOpen()?'':'<button class="lockbtn" id="openGuess" type="button" style="--c:'+C(ti)+'">Open guessing window</button>'}<button class="btn sec" id="gHere" type="button">Guess here instead</button></div>`;
@@ -495,6 +497,7 @@ function writeGuessPop(){if(!popOpen())return;const ti=st.order[st.turn],c=C(ti)
 function writeDonePop(){if(!popOpen())return;const d=pop.document;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Look at the TV</title><style>${POPCSS}body{place-content:center;text-align:center;min-height:100vh}</style></head><body><div class="h">All guesses are in.</div><div style="color:#9b9ba1">Look at the big screen.</div></body></html>`);d.close()}
 function startGuessing(){st.phase='guess';st.pos=.5;st.gHere=false;if(st.guessPop){if(ensurePop()){render();writeGuessPop();return}st.gHere=true;st.popFail=true}render()}
 function doLock(){st.guesses[st.order[st.turn]]=st.pos;st.turn++;st.pos=.5;if(st.turn>=st.order.length){const pts=st.guesses.map(g=>score(g,st.target));pts.forEach((p,i)=>st.teams[i].s+=p);st.minis=miniHits(pts);st.mq=st.minis.slice();setTimeout(hop,700);if(st.minis.length)setTimeout(()=>stamp(st.minis),700+260*Math.max(...pts)+200);const ds=st.guesses.map(g=>Math.abs(g-st.target)),mn=Math.min(...ds);const best=ds.filter(d=>d===mn).length===1?ds.indexOf(mn):null;st.last={pts,best};st.phase='reveal';render();if(gRemote())writeDonePop();const mxp=Math.max(...pts);if(mxp===3)fireworks(st.teams.map((t,i)=>pts[i]===3?C(i):null).filter(Boolean));else if(mxp>0)confetti(st.teams.map((t,i)=>pts[i]===mxp?C(i):null).filter(Boolean));return}render();if(gRemote())writeGuessPop()}
+function setMode(m){document.documentElement.dataset.mode=m;LS.set('pmode',m);const b=$('modeBtn');if(b)b.textContent=m==='dark'?'Light mode':'Dark mode';track();draw()}
 function stamp(m){const el=document.createElement('div');el.className='stamp';el.innerHTML=`<b>mini-game!</b><span>${m.map(x=>esc(st.teams[x.i].n)+' hit '+x.k).join(' · ')}</span>`;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
 /* ---------- Mini-game 1: quiz ----------
    The team that hit the tile writes one multiple-choice question per player, one player at a time, on the laptop.
@@ -524,7 +527,7 @@ function writeQuiz(){const m=st.mg;if(!m)return;const T=m.team,c=C(T);
   if(m.step==='write'){const j=m.qs.length;
     if(m.pass){qWrite('Pass the laptop',`<div class="c"><h1>Question ${j} saved.</h1><p>Pass the laptop to the next player of ${chip(T)}</p><button id="go">I'm player ${j+1}, show me the form</button></div>`,d=>{d.getElementById('go').onclick=()=>{m.pass=false;save();writeQuiz()}});return}
     qWrite(`Quiz: question ${j+1}`,`<div class="k"><span>Quiz · question ${j+1} of ${m.n}</span>${chip(T)}</div><h1>Player ${j+1}, write a multiple-choice question</h1><p>Keep it secret. Pick which answer is correct.</p>
-      <textarea id="q" maxlength="200" placeholder="Which of us has never seen the sea?"></textarea>
+      <textarea id="q" maxlength="200"></textarea>
       ${QL.map((l,i)=>`<div class="o"><b>${l}</b><input type="text" id="o${i}" maxlength="80" aria-label="Answer ${l}"><label><input type="radio" name="a" value="${i}">correct</label></div>`).join('')}
       <p class="err" id="err"></p><button id="sub">Submit question</button>`,d=>{const g=id=>d.getElementById(id);g('sub').onclick=()=>{const q=g('q').value.trim(),o=QL.map((_,i)=>g('o'+i).value.trim()),r=d.querySelector('input[name=a]:checked');
         if(!q){g('err').textContent='Write the question first.';return}if(o.some(x=>!x)){g('err').textContent='Fill in all four answers.';return}if(!r){g('err').textContent='Tick which answer is correct.';return}
@@ -612,6 +615,7 @@ document.addEventListener('click',e=>{
   if(id==='hide'){if((st.opts||[]).length>1){st.deck.unshift(...st.opts.filter(o=>o!==st.card));st.opts=[st.card]}startGuessing();return}
   if(id==='lock'){doLock();return}
   if(id==='undo'){doUndo();return}
+  if(id==='modeBtn'){setMode(document.documentElement.dataset.mode==='dark'?'light':'dark');return}
   if(id==='mgGo'){startMg();return}
   if(id==='qOpen'){st.mg.here=false;if(!ensurePop()){st.mg.popFail=true;render();return}st.mg.popFail=false;if(st.mg.step==='intro')st.mg.step='write';render();writeQuiz();try{pop.focus()}catch(e){}return}
   if(id==='qHere'){st.mg.here=true;if(st.mg.step==='intro')st.mg.step='write';writeQuiz();render();return}
@@ -621,7 +625,7 @@ document.addEventListener('click',e=>{
   if(id==='qDone'){finishMg();return}
   if(id==='next'){st.round++;newRound();return}
 });
-function start(d){if(d&&d.teams)Object.assign(st,d);if(st.card&&st.opts){const m=st.opts.find(o=>o[0]===st.card[0]&&o[1]===st.card[1]);if(m)st.card=m}if(!st.opts)st.opts=st.card?[st.card]:[];if(!st.choices)st.choices=1;if(!st.every)st.every=7;if(st.picked==null)st.picked=true;if(st.deck.length&&typeof st.deck[0]==='number')st.deck=[];st.teams.forEach((t,i)=>{if(!t.c)t.c=PAL[i]});render()}
+function start(d){setMode(LS.get('pmode','light'));if(d&&d.teams)Object.assign(st,d);if(st.card&&st.opts){const m=st.opts.find(o=>o[0]===st.card[0]&&o[1]===st.card[1]);if(m)st.card=m}if(!st.opts)st.opts=st.card?[st.card]:[];if(!st.choices)st.choices=1;if(!st.every)st.every=7;if(st.picked==null)st.picked=true;if(st.deck.length&&typeof st.deck[0]==='number')st.deck=[];st.teams.forEach((t,i)=>{if(!t.c)t.c=PAL[i]});render()}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??LS.get('pgame',{}));
 }
