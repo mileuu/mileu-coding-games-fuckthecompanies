@@ -46,6 +46,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 .shelf .soon{border-style:dashed;background:none;color:#55555c;place-items:center;grid-template-rows:1fr;cursor:default;font-size:14px;text-align:center}
 .shelf .soon:hover{transform:none;border-color:var(--line)}
 @media(max-width:760px){.page{height:auto}.spot{grid-template-columns:1fr}.art{order:-1;min-height:0}.name{font-size:clamp(44px,14vw,72px)}}
+.pw{transition:transform .38s cubic-bezier(.3,1.5,.5,1)}
+.pb.jump{animation:jump .38s ease-out}
+@keyframes jump{40%{transform:translateY(-12px) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.ndl{animation:none}.play,.shelf button{transition:none}}
 </style>
 </head>
@@ -70,16 +73,26 @@ function dial(big){const t=.64,W=.04;let h=`<path d="${wedge(0,1,190)}" fill="#0
   const n=(v,c,k)=>{const p=pt(v,184);return`<g class="${big?'ndl '+k:''}"><line x1="200" y1="200" x2="${f(p[0])}" y2="${f(p[1])}" stroke="${c}" stroke-width="${big?4:6}" stroke-linecap="round"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${big?7:10}" fill="${c}"/></g>`};
   h+=n(.33,'#2fd0e0','a')+n(.6,'#b6e33c','b')+`<circle cx="200" cy="200" r="${big?7:10}" fill="#fff"/>`;
   return`<svg viewBox="0 0 400 210" role="img" aria-label="Wavelength dial">${h}</svg>`}
+// PARTY art: the snake board itself, printed in riso blue + pink on paper, filling the same frame as the dial.
+// On the big spotlight the pawns hop along the squares; on the shelf thumbnail it stays still.
+const BC=10,BR=5,BP=38,BX=10,BY=10,BN=BC*BR;
+const cellXY=k=>{const r=Math.floor(k/BC),c=r%2?BC-1-(k%BC):k%BC;return[BX+c*BP+BP/2,BY+(BR-1-r)*BP+BP/2]};
+const PAWNS=[['#ff6c2f',0],['#ffb511',3],['#2a52be',7]];
 function riso(big){const B='#2a52be',K='#ff4f9a';let h=`<rect width="400" height="210" rx="${big?14:10}" fill="#f4ecdc"/><g style="mix-blend-mode:multiply">`;
-  const cell=i=>{const r=Math.floor(i/5),c=r%2?4-(i%5):i%5;return[238+c*31,186-r*31]};
-  for(let i=0;i<30;i++){const[x,y]=cell(i),m=(i+1)%7===0;h+=(m?`<rect x="${x-11}" y="${y-11}" width="25" height="25" rx="5" fill="${K}"/>`:'')+`<rect x="${x-13}" y="${y-13}" width="25" height="25" rx="5" fill="none" stroke="${B}" stroke-width="2"/>`}
-  [[4,K],[11,B]].forEach(([k,c])=>{const[x,y]=cell(k);h+=`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`});
-  const P=(v,r)=>[110-r*Math.cos(Math.PI*v),190-r*Math.sin(Math.PI*v)],F=n=>n.toFixed(1),W=(a,b,r)=>{const p=P(a,r),q=P(b,r);return`M110 190L${F(p[0])} ${F(p[1])}A${r} ${r} 0 0 1 ${F(q[0])} ${F(q[1])}Z`};
-  h+=`<path d="M12 190A98 98 0 0 1 208 190" fill="none" stroke="${K}" stroke-width="3" transform="translate(2 2)"/><path d="${W(0,1,98)}" fill="none" stroke="${B}" stroke-width="3"/>`;
-  [[-2.5,-1.5,'#ffd0e4'],[-1.5,-.5,'#ff94c6'],[-.5,.5,K],[.5,1.5,'#ff94c6'],[1.5,2.5,'#ffd0e4']].forEach(([a,b,c])=>h+=`<path d="${W(.6+a*.045,.6+b*.045,92)}" fill="${c}"/>`);
-  const p=P(.57,94);h+=`<line x1="110" y1="190" x2="${F(p[0])}" y2="${F(p[1])}" stroke="${B}" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="190" r="6" fill="${B}"/>`;
-  h+=`<text x="16" y="38" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="28" fill="${K}" letter-spacing="-1">party</text><text x="13" y="36" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="28" fill="${B}" letter-spacing="-1">party</text></g>`;
-  return`<svg viewBox="0 0 400 210" role="img" aria-label="Wavelength party board">${h}</svg>`}
+  let d='';for(let k=0;k<BN;k++){const[x,y]=cellXY(k);d+=(k?'L':'M')+x+' '+y}
+  h+=`<path d="${d}" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>`;
+  for(let k=0;k<BN;k++){const[x,y]=cellXY(k),m=k>0&&k<BN-1&&k%7===0,fin=k===BN-1;
+    if(m)h+=`<rect x="${x-14}" y="${y-14}" width="30" height="30" rx="6" fill="${K}"/>`;
+    h+=`<rect x="${x-16}" y="${y-16}" width="30" height="30" rx="6" fill="${fin?B:'none'}" stroke="${B}" stroke-width="2"/>`;
+    if(big&&!fin)h+=`<text x="${x-12}" y="${y-5}" font-family="Inter,sans-serif" font-weight="700" font-size="8" fill="${B}">${k||'start'}</text>`}
+  h+='</g>';
+  PAWNS.forEach(([c,k],i)=>{const[x,y]=cellXY(k);h+=`<g class="pw" data-k="${k}" style="transform:translate(${x}px,${y}px)"><g class="pb"><circle cx="1.5" cy="1.5" r="8" fill="#1b1f4a" opacity=".8"/><circle r="8" fill="${c}"/></g></g>`});
+  return`<svg viewBox="0 0 400 210" role="img" aria-label="PARTY board with pawns">${h}</svg>`}
+function hopPawns(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ps=[...document.querySelectorAll('#art .pw')];if(!ps.length)return;
+  const p=ps[Math.floor(Math.random()*ps.length)];let k=+p.dataset.k;
+  if(k>=BN-1){k=0}else k=Math.min(BN-1,k+1);p.dataset.k=k;const[x,y]=cellXY(k);p.style.transform=`translate(${x}px,${y}px)`;
+  const b=p.querySelector('.pb');b.classList.remove('jump');void b.getBoundingClientRect();b.classList.add('jump')}
+setInterval(hopPawns,420);
 const GAMES=[{name:'Wavelength',url:'wavelength/',acc:'#ff3b6b',meta:'Party game · 2 to 4 teams · TV and laptop',desc:"Are you on the same wavelength as me, or are you stupid as fuck?",art:dial},{name:'PARTY',url:'party/',acc:'#ff4f9a',meta:'Wavelength board game · 2 to 4 teams · TV and laptop',desc:"Chaotic energy meets common lounge area meets costco rotisserie chicken.",art:riso}];
 const SOON=1;let cur=0;
 const $=id=>document.getElementById(id);
