@@ -189,6 +189,26 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 @keyframes pulse{to{transform:translateY(-3px)}}
 .app:not(.setup) h1 small{display:none}
 .app.mgon .panel{display:none}
+/* snip snip: charcoal, the photo as big as fits with a small margin, a ruler of years underneath */
+.app.mgon.mg-snip .stage{background:#1c1c1e;color:#e9e9ec;border-radius:16px;margin-top:12px;padding:16px 18px 14px;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;align-content:stretch;justify-items:stretch;overflow:hidden}
+.snph{min-height:0;display:grid;place-items:center;position:relative;overflow:hidden}
+.snph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;animation:snfade .9s ease-out}
+@keyframes snfade{from{opacity:0}}
+.snph .snmsg{display:grid;justify-items:center;gap:12px;text-align:center;color:#8a8a90;font-size:clamp(15px,1.3vw,18px)}
+.snph .snmsg b{font:700 clamp(44px,6vw,84px)/1 'Space Grotesk',Inter,sans-serif;color:#e9e9ec;letter-spacing:-.04em}
+.snr svg{width:100%;height:auto;display:block;overflow:visible}
+.snt{animation:snin .7s ease-out backwards}
+@keyframes snin{from{opacity:0;transform:translateY(-8px)}}
+.sna{display:flex;align-items:center;justify-content:center;gap:12px 18px;flex-wrap:wrap;min-height:56px}
+.sna .cap{flex-basis:100%;text-align:center;color:#8a8a90;font-size:14px;max-width:80ch;justify-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sna .btn{background:#f2f2f4;color:#1c1c1e;box-shadow:none;border-radius:10px;min-height:56px;padding:0 40px;font:700 20px/1 Inter,sans-serif}
+.sna .btn:hover{background:#fff;color:#000;box-shadow:none}
+.sna .btn.sec{background:transparent;color:#e9e9ec;border:1px solid #3a3a40}
+.sna .small-link{color:#8a8a90}
+.sna .tag{font-weight:700}
+.sndots{display:flex;gap:8px}.sndots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--c)}.sndots i.on{background:var(--c)}
+.sntot{display:grid;gap:10px;min-width:min(420px,90%)}.sntot div{display:flex;justify-content:space-between;gap:20px;font:600 clamp(18px,1.8vw,26px)/1.2 Inter,sans-serif;border-bottom:1px solid #2e2e33;padding-bottom:8px}
+@media(prefers-reduced-motion:reduce){.snph img,.snt{animation:none}}
 /* card-pick and clue steps: the dial is hidden, only this step sits in the middle; scoreboard and board stay */
 .app.focus .fig,.app.focus .ends{display:none}
 .app.focus .panel{flex:1 1 0;height:auto;border-top:0;margin-top:0;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:center;text-align:center;gap:clamp(18px,3.5vh,36px);overflow:auto}
@@ -340,7 +360,7 @@ input:focus{border-color:var(--ink)}
 .wpg{font:700 clamp(40px,5vw,72px)/1 'Space Grotesk',Inter,sans-serif;color:#ff5fa8;letter-spacing:-.04em}
 .wp .btn{background:#ff5fa8;color:#111119;box-shadow:none;min-height:56px;padding:0 34px;font-size:19px}
 .wp .btn:hover{background:#fff;color:#111119}
-.app.mgon .stage{background:#3a3c42 repeating-linear-gradient(90deg,#3a3c42 0 24px,#43464d 24px 44px);border-radius:16px;margin-top:12px;align-content:start;justify-items:center;padding:clamp(12px,2.4vh,28px) 16px 28px}
+.app.mgon.mg-quiz .stage{background:#3a3c42 repeating-linear-gradient(90deg,#3a3c42 0 24px,#43464d 24px 44px);border-radius:16px;margin-top:12px;align-content:start;justify-items:center;padding:clamp(12px,2.4vh,28px) 16px 28px}
 .rc{position:relative;width:min(760px,100%);background:#fbfaf4;color:#1c1c1c;font:500 clamp(16px,1.5vw,22px)/1.45 ui-monospace,Menlo,Consolas,monospace;padding:clamp(16px,2.4vh,28px) clamp(18px,2.4vw,36px) clamp(18px,2.6vh,30px);display:grid;gap:clamp(4px,.8vh,10px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:printin .5s ease-out}
 .rc::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,#fbfaf4 0),linear-gradient(45deg,transparent 8px,#fbfaf4 0);background-size:16px 16px;background-position:left bottom}
 @keyframes printin{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 -20px 0)}}
@@ -644,12 +664,12 @@ button:hover{background:#d8262f;border-color:#d8262f}
 let qFrame=null;
 function qDoc(){const m=st.mg;if(!m)return null;if(m.here){if(!qFrame){qFrame=document.createElement('div');qFrame.className='qhere';qFrame.innerHTML='<iframe title="Quiz input"></iframe>';document.body.appendChild(qFrame)}return qFrame.querySelector('iframe').contentDocument}
   if(qFrame){qFrame.remove();qFrame=null}return popOpen()?pop.document:null}
-function qWrite(title,body,bind){remoteSig='';const d=qDoc();if(!d)return;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${QCSS}</style></head><body><main>${body}</main></body></html>`);d.close();if(bind)bind(d);const f=d.querySelector('textarea,.ans button,button');if(f)try{f.focus()}catch(e){}}
+function qWrite(title,body,bind,css){remoteSig='';const d=qDoc();if(!d)return;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${css||QCSS}</style></head><body><main>${body}</main></body></html>`);d.close();if(bind)bind(d);const f=d.querySelector('textarea,.ans button,button');if(f)try{f.focus()}catch(e){}}
 const chip=i=>`<span class="t" style="background:${C(i)};color:${ON(C(i))}">${esc(st.teams[i].n)}</span>`;
 /* ---------- Mini-game picker: the lounge record ----------
    A record spins and the tonearm lands on one slice. There is one equal slice per mini-game (1 game = the whole record,
    2 games = 50/50, 3 = thirds...). The game is picked with crypto randomness and the needle lands on a random spot inside its slice. */
-const MGS=[{id:'quiz',name:'quiz',col:'#ff5fa8'}];
+const MGS=[{id:'quiz',name:'quiz',col:'#ff5fa8'},{id:'snip',name:'snip snip',col:'#d9d9de'}];
 const SLICES=MGS.map(m=>m.id);
 // The record window opens on its own when a team lands on a mini-game tile; the team presses Spin.
 const WSPIN={n:SLICES.length,seg:360/SLICES.length,P:35};
@@ -672,7 +692,76 @@ function spinWheel(){const el=document.querySelector('.wheelpop');if(!el||el.dat
     rot=360*(14+Math.floor(rand()*6))+P-((pick+.5)*seg)+jit,G=el.querySelector('#recG'),slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
   G.style.transition=slow?'none':'transform 9s cubic-bezier(.06,.8,.12,1)';if(!slow){wp.classList.add('spinning');setTimeout(()=>wp.classList.remove('spinning'),6200)}requestAnimationFrame(()=>requestAnimationFrame(()=>{G.style.transform=`rotate(${rot}deg)`}));
   setTimeout(()=>{const nm=MGS[pick].name;el.dataset.mg=MGS[pick].id;el.querySelector('.wpt').textContent='now playing';el.querySelector('#wpn').innerHTML=`<b class="wpg">${nm}</b>`;const b=el.querySelector('#wpGo');b.hidden=false;b.textContent=`Play ${nm}`;b.focus()},slow?300:9300)}
-function startMg(type){const x=st.mq[0],t=st.teams[x.i];st.mg={type:type||'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';render()}
+function startMg(type){if(type==='snip'){snipStart();return}const x=st.mq[0],t=st.teams[x.i];st.mg={type:type||'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';render()}
+/* ---------- Mini-game 2: snip snip ----------
+   A random photo from Wikimedia Commons: a random year 1930-2026 is picked first (so old years come up as often as new ones),
+   then a random photo filed under "<year> photographs". The year comes from the photo's recorded date taken.
+   Every team secretly picks a year on the laptop. Exact year = +3; otherwise the closest team(s) get +1;
+   if every team is equally close, nobody scores. 3 photos per mini-game. */
+const SY0=1930,SY1=2026,SN=3;
+const snipTitle=t=>t.replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,'').replace(/\s*\(\d+\)$/,'').replace(/[_]/g,' ');
+async function snipFetch(){for(let a=0;a<6;a++){const y=SY0+Math.floor(rand()*(SY1-SY0+1));
+  try{const q=encodeURIComponent(`incategory:${y}_photographs filetype:bitmap`);
+    const r=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrsort=random&gsrlimit=4&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1600&iiextmetadatafilter=DateTimeOriginal`);
+    const d=await r.json(),ps=Object.values((d.query||{}).pages||{});
+    for(const p of ps){const ii=(p.imageinfo||[])[0];if(!ii||!ii.thumburl||ii.width<480||ii.height<320)continue;
+      const raw=(((ii.extmetadata||{}).DateTimeOriginal||{}).value||'').replace(/<[^>]+>/g,''),ys=(raw.match(/\b(1[89]\d\d|20\d\d)\b/g)||[]).map(Number);
+      /* The year category says when it was taken. A different year in the file's date is usually a scan or upload date: skip those. */
+      if(ys.some(v=>v!==y))continue;return{src:ii.thumburl,year:y,title:snipTitle(p.title),url:ii.descriptionurl}}}catch(e){}}
+  return null}
+function snipLoad(i){const m=st.mg;m.photos[i]={loading:true};snipFetch().then(P=>{if(st.mg!==m)return;m.photos[i]=P||{err:true};
+  if(P){const im=new Image();im.src=P.src}if(i===m.qi&&m.step==='load'&&P){m.step='guess';m.turn=0;m.ans={};m.pass=false}if(i===m.qi){render();writeSnip()}else save()})}
+function snipStart(){const x=st.mq[0],N=st.teams.length;st.mg={type:'snip',team:x.i,tile:x.k,n:SN,qi:0,photos:[],step:'intro',ans:{},order:st.teams.map((_,j)=>(x.i+j)%N),turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';
+  for(let i=0;i<SN;i++)snipLoad(i);render()}
+const snReady=()=>{const P=st.mg.photos[st.mg.qi];return!!(P&&P.src)};
+function snipGo(){const m=st.mg;m.step=snReady()?'guess':'load';m.turn=0;m.ans={};m.pass=false;render();writeSnip()}
+function snipOther(){const m=st.mg;m.step='load';snipLoad(m.qi);render();writeSnip()}
+function snipReveal(){const m=st.mg,P=m.photos[m.qi],ds=m.order.map(k=>Math.abs(m.ans[k]-P.year)),mn=Math.min(...ds),pts={};
+  if(mn===0)m.order.forEach((k,j)=>{if(ds[j]===0)pts[k]=3});else{const w=m.order.filter((k,j)=>ds[j]===mn);if(w.length<m.order.length)w.forEach(k=>pts[k]=1)}
+  P.ans={...m.ans};P.pts=pts;Object.entries(pts).forEach(([k,v])=>{st.teams[k].s+=v;m.right[k]+=v});m.step='show';render();writeSnip();
+  if(Object.keys(pts).length)setTimeout(hop,HOP_DELAY)}
+function snipNext(){const m=st.mg;if(m.qi<m.n-1){m.qi++;const P=m.photos[m.qi];if(!P||P.err)snipLoad(m.qi);snipGo();return}m.step='end';render();writeSnip()}
+const SCSS=`*{box-sizing:border-box}body{margin:0;background:#1c1c1e;color:#e9e9ec;font:16px/1.4 Inter,system-ui,sans-serif;padding:16px 18px;min-height:100vh;user-select:none}
+main{max-width:640px;margin:0 auto;display:grid;gap:14px}.k{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#8a8a90;font-size:13px}
+.t{display:inline-block;font-weight:800;border-radius:999px;padding:2px 12px}h1{font-size:20px;margin:0;font-weight:600}
+img{width:100%;max-height:36vh;object-fit:contain;background:#141416;display:block}
+.yr{font:700 76px/1 Inter,system-ui,sans-serif;text-align:center;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#f2f2f4;height:40px;margin:0}.ends{display:flex;justify-content:space-between;color:#6b6b72;font-size:13px;margin-top:-8px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{font:700 18px Inter,system-ui,sans-serif;border:0;border-radius:10px;min-height:58px;cursor:pointer;background:#f2f2f4;color:#1c1c1e}
+button:hover{background:#fff}button.s{background:#2c2c30;color:#e9e9ec;min-height:46px}button.s:hover{background:#3a3a40}
+.c{min-height:70vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px}.c p{color:#8a8a90;margin:0}`;
+function writeSnip(){const m=st.mg;if(!m||m.type!=='snip')return;
+  if(m.step==='guess'){const ti=m.order[m.turn],P=m.photos[m.qi];
+    if(m.pass){qWrite('Pass the laptop',`<div class="c"><h1>Year locked.</h1><p>Pass the laptop to ${chip(ti)}</p><button id="go">We're ${esc(st.teams[ti].n)}</button></div>`,d=>{d.getElementById('go').onclick=()=>{m.pass=false;save();writeSnip()}},SCSS);return}
+    qWrite(`Guess: ${st.teams[ti].n}`,`<div class="k"><span>Photo ${m.qi+1} of ${m.n}</span>${chip(ti)}</div><h1>${esc(st.teams[ti].n)}, when was this photo taken?</h1>${m.here?`<img src="${esc(P.src)}" alt="">`:''}
+      <div class="yr" id="yr">1978</div><input type="range" id="r" min="${SY0}" max="${SY1}" step="1" value="1978" aria-label="Year"><div class="ends"><span>${SY0}</span><span>${SY1}</span></div>
+      <div class="row"><button class="s" data-d="-10">−10</button><button class="s" data-d="-1">−1</button><button class="s" data-d="1">+1</button><button class="s" data-d="10">+10</button></div>
+      <button id="lock">Lock in 1978</button>`,d=>{const r=d.getElementById('r'),set=v=>{v=Math.min(SY1,Math.max(SY0,v));r.value=v;d.getElementById('yr').textContent=v;d.getElementById('lock').textContent='Lock in '+v};
+        r.oninput=()=>set(+r.value);d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>set(+r.value+ +b.dataset.d));
+        d.getElementById('lock').onclick=()=>{m.ans[ti]=+r.value;m.turn++;if(m.turn>=m.order.length)m.step='locked';else m.pass=true;render();writeSnip()}},SCSS);return}
+  if(m.here){if(qFrame){qFrame.remove();qFrame=null}return}
+  if(remoteOn()){remoteSig='';syncRemote();return}
+  qWrite('Look at the TV','<div class="c"><h1>Look at the big screen.</h1></div>',null,SCSS)}
+function snRuler(P,show){const X=y=>20+(y-SY0)/(SY1-SY0)*960;const bx=show&&P&&P.ans?Math.min(962,Math.max(38,X(P.year))):-999;let h=`<line x1="20" y1="40" x2="980" y2="40" stroke="#77777d" stroke-width="1.5"/>`;
+  for(let y=SY0;y<=SY1;y++){const big=y%10===0||y===SY1;h+=`<line x1="${f(X(y))}" y1="40" x2="${f(X(y))}" y2="${big?54:46}" stroke="${big?'#8a8a90':'#4a4a50'}" stroke-width="${big?1.6:1}"/>`;if(big&&Math.abs(X(y)-bx)>58)h+=`<text x="${f(X(y))}" y="70" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="${y===SY0||y===SY1?'#8a8a90':'#55555c'}">${y}</text>`}
+  if(show&&P&&P.ans){st.mg.order.forEach((k,j)=>{const v=P.ans[k];if(v==null)return;const x=X(v);h+=`<g class="snt" style="animation-delay:${f(.2+j*.25)}s"><rect x="${f(x-2.5)}" y="16" width="5" height="24" fill="${C(k)}"/><text x="${f(x)}" y="${10-((j%2)*0)}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="13" fill="${C(k)}">${v}</text></g>`});
+    const x=X(P.year),dl=f(.4+st.mg.order.length*.25);h+=`<g class="snt" style="animation-delay:${dl}s"><line x1="${f(x)}" y1="2" x2="${f(x)}" y2="56" stroke="#fff" stroke-width="3"/><rect x="${f(bx-34)}" y="58" width="68" height="22" rx="3" fill="#fff"/><text x="${f(bx)}" y="75" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="17" fill="#1c1c1e">${P.year}</text></g>`}
+  return`<svg viewBox="0 -8 1000 92" role="img" aria-label="Years ${SY0} to ${SY1}">${h}</svg>`}
+function snipStage(S){const m=st.mg,P=m.photos[m.qi],ok=P&&P.src,skip='<button class="small-link" id="qSkip" type="button">skip mini-game</button>';let ph='',acts='';
+  const dots=`<div class="sndots">${m.order.map((k,j)=>`<i style="--c:${C(k)}" class="${m.ans[k]!=null&&(m.step!=='guess'||j<m.turn)?'on':''}"></i>`).join('')}</div>`;
+  if(m.step==='intro'){ph=`<div class="snmsg"><b>snip snip</b><span>When was the photo taken? ${m.n} photos · closest +1 · exact year +3</span></div>`;
+    acts=`${m.popFail?'<span style="color:#ff6a5a">Pop-up blocked. Allow pop-ups, or guess on this screen while the others look away.</span>':''}<button class="btn" id="snOpen" type="button">${popOpen()?'Start':'Open laptop window'}</button><button class="btn sec" id="snHere" type="button">Guess on this screen</button>${skip}`}
+  else if(m.step==='load'){ph=P&&P.err?`<div class="snmsg"><span>Couldn't reach the photo archive.</span></div>`:`<div class="snmsg"><span>Finding a photo…</span></div>`;acts=P&&P.err?`<button class="btn" id="snRetry" type="button">Try again</button>${skip}`:skip}
+  else if(m.step==='end'){ph=`<div class="snmsg"><b>snip snip</b><div class="sntot">${st.teams.map((t,i)=>`<div><span style="color:${C(i)}">${esc(t.n)}</span><span>+${m.right[i]}</span></div>`).join('')}</div></div>`;acts=`<button class="btn" id="qDone" type="button">Back to the board</button>`}
+  else{ph=ok?`<img class="snimg" data-src="${esc(P.src)}" src="${esc(P.src)}" alt="Photo to date">`:'';
+    const off=m.here?!qFrame:!popOpen();
+    if(m.step==='guess')acts=dots+(off?`<button class="btn" id="${m.here?'snHere':'snOpen'}" type="button">${m.here?'Show the year picker':'Reopen laptop window'}</button>`:'')+(m.turn===0&&!m.pass?'<button class="small-link" id="snOther" type="button">another photo</button>':'')+skip;
+    else if(m.step==='locked')acts=dots+'<button class="btn" id="snReveal" type="button">Reveal the year</button>';
+    else if(m.step==='show'){const pts=P.pts||{},ks=Object.keys(pts);acts=`<div class="cap">${esc(P.title||'')}</div>`+(ks.length?ks.map(k=>`<span class="tag" style="--o:${ON(C(+k))};--c:${C(+k)}">${esc(st.teams[k].n)} +${pts[k]}${pts[k]===3?' · exact':''}</span>`).join(''):'<span style="color:#8a8a90">Everyone equally close. No points.</span>')+`<button class="btn" id="snNext" type="button">${m.qi<m.n-1?'Next photo':'Finish'}</button>`}}
+  const old=S.querySelector('img.snimg');
+  S.innerHTML=`<div class="snph">${ph}</div><div class="snr">${['guess','locked','show'].includes(m.step)?snRuler(P,m.step==='show'):''}</div><div class="sna">${acts}</div>`;
+  const nw=S.querySelector('img.snimg');if(old&&nw&&old.dataset.src===nw.dataset.src)nw.replaceWith(old)}
 function qSetupQ(){const m=st.mg;m.order=st.teams.map((_,i)=>i).filter(i=>i!==m.team||m.n>1);m.turn=0;m.ans={};m.pass=false}
 function writeQuiz(){const m=st.mg;if(!m)return;const T=m.team;
   if(m.step==='write'){const j=m.qs.length;
@@ -698,7 +787,8 @@ function qReveal(){const m=st.mg,Q=m.qs[m.qi],ok=m.order.filter(k=>m.ans[k]===Q.
 function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSetupQ();render();writeQuiz();return}m.step='end';render();writeQuiz()}
 function finishMg(skip){if(qFrame){qFrame.remove();qFrame=null}st.mq.shift();st.mg=null;if(skip)st.mq=[];st.phase='reveal';st.wq=st.mq.length>0;render();if(!hopT)afterHop()}
 const line=(l,r='')=>`<div class="rl"><span>${l}</span><span>${r}</span></div>`;
-function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m;document.querySelector('.app').classList.toggle('mgon',!!on);if(!on){S.innerHTML='';return}
+function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m,A=document.querySelector('.app');A.classList.toggle('mgon',!!on);A.classList.toggle('mg-quiz',!!on&&m.type!=='snip');A.classList.toggle('mg-snip',!!on&&m.type==='snip');if(!on){S.innerHTML='';return}
+  if(m.type==='snip'){snipStage(S);return}
   const T=m.team,Q=m.qs[m.qi],tn=i=>esc(st.teams[i].n).toUpperCase(),top=`<div class="rh">*** PARTY QUIZ ***</div><div class="rs">${tn(T)}</div><hr>`;let h='';
   if(m.step==='intro')h=top+line(`${m.n} QUESTION${m.n>1?'S':''} BY ${tn(T)}`)+line('ANSWER IN SECRET')+line('WRITER SITS OUT')+`<hr>`+line('RIGHT ANSWER','+1 STEP')+line('EVERYONE RIGHT','NO POINTS');
   else if(m.step==='write'){const k=m.qs.length;h=top+`<div class="rq">${tn(T)} WRITING…</div>`+line(`QUESTION ${Math.min(k+(m.pass?0:1),m.n)} OF ${m.n}`,`[${'#'.repeat(k)}${'-'.repeat(m.n-k)}]`)+`<hr><div class="rs">everyone else: look away from the laptop</div>`}
@@ -750,14 +840,14 @@ function boardScreen(){let el=document.querySelector('.boardpop');if(st.phase!==
    the laptop never has to reach for the other screen. With nothing to do it stays open, greyed out. */
 const remoteOn=()=>!!(st.popup||st.guessPop);
 let remoteSig='',remoteBtns=[],remoteT=null;
-function remoteSpecial(){const m=st.mg;return st.phase==='secret'||(st.phase==='guess'&&gRemote())||(st.phase==='mg'&&m&&!m.here&&['write','answer'].includes(m.step))}
+function remoteSpecial(){const m=st.mg;return st.phase==='secret'||(st.phase==='guess'&&gRemote())||(st.phase==='mg'&&m&&!m.here&&(m.type==='snip'?['guess']:['write','answer']).includes(m.step))}
 const vis=b=>b&&!b.hidden&&b.offsetParent!==null&&getComputedStyle(b).visibility!=='hidden';
 function remoteModel(){let box=null,title='',sub='';const q=s=>document.querySelector(s);
   if(q('.winpop')){box=q('.winpop');title=box.querySelector('.ww').textContent}
   else if(q('.wheelpop')){box=q('.wheelpop');title=box.querySelector('.wpt').textContent;sub=box.querySelector('#wpn').textContent}
   else if(q('.boardpop')){box=q('.boardpop');title='Meet the teams'}
   else if(st.phase==='setup'){return{title:'Setting up the game',sub:'Finish the setup on the TV.',btns:[],cards:[]}}
-  else if(st.phase==='mg'){box=$('stage');title='Mini-game · quiz'}
+  else if(st.phase==='mg'){box=$('stage');title=st.mg&&st.mg.type==='snip'?'snip snip':'Mini-game · quiz'}
   else{box=$('panel');const h=box.querySelector('h2')||box.querySelector('.kick');title=h?h.textContent:'';const k=box.querySelector('.hint');sub=k?k.textContent:''}
   const all=[...box.querySelectorAll('button')].filter(vis);
   const cards=all.filter(b=>b.dataset.opt!=null).map(b=>({b,l:b.querySelector('.cl').textContent,r:b.querySelector('.cr').textContent,on:b.getAttribute('aria-pressed')==='true'}));
@@ -834,6 +924,12 @@ document.addEventListener('click',e=>{
   if(id==='qSkip'){finishMg(true);return}
   if(id==='qNext'){qNext();return}
   if(id==='qStart'){qStart();return}
+  if(id==='snOpen'){const m=st.mg;m.here=false;if(!ensurePop()){m.popFail=true;render();return}m.popFail=false;snipGo();try{pop.focus()}catch(e){}return}
+  if(id==='snHere'){st.mg.here=true;snipGo();return}
+  if(id==='snReveal'){snipReveal();return}
+  if(id==='snNext'){snipNext();return}
+  if(id==='snOther'){snipOther();return}
+  if(id==='snRetry'){snipLoad(st.mg.qi);render();return}
   if(id==='qReveal'){qReveal();return}
   if(id==='qDone'){finishMg();return}
   if(id==='next'){st.round++;newRound();return}
