@@ -195,15 +195,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rand=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}catch(e){return Math.random()}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const rnd=(a,b)=>a+rand()*(b-a);
-// Spread-out random target: the dial is cut into 5 zones. Each bag of 10 rounds uses every zone twice in shuffled
-// order, and two rounds in a row never use the same or neighbouring zones (so they are always at least 20% apart).
-// Inside a zone the spot is uniform, so over time every part of the dial gets exactly the same share.
-const ZN=5,ok=(a,b)=>a==null||Math.abs(a-b)>=2;
+// Balanced random target: the dial is cut into 5 equal zones. Every 10 rounds each zone is used exactly twice,
+// in shuffled order (the same zone can come twice in a row, so no area is ever ruled out by the last target).
+// Inside a zone the spot is fully random, so the edges come up exactly as often as the middle.
+const ZN=5;
 function newTarget(){let bag=Array.isArray(st.bag)?st.bag:[];
-  if(!bag.length){const left=[...Array(ZN).keys(),...Array(ZN).keys()];
-    const build=(prev,rest)=>{if(!rest.length)return[];for(const i of shuffle([...rest.keys()])){const z=rest[i];if(!ok(prev,z)||rest.indexOf(z)!==i)continue;const r=build(z,rest.filter((_,k)=>k!==i));if(r)return[z,...r]}return null};
-    bag=build(st.lastZ,left)||shuffle(left)}
-  const z=bag.shift();st.bag=bag;st.lastZ=z;return(z+rand())/ZN}
+  if(!bag.length)bag=shuffle([...Array(ZN).keys(),...Array(ZN).keys()]);
+  const z=bag.shift();st.bag=bag;return(z+rand())/ZN}
 const pt=(v,r)=>{const a=Math.PI*(1-v);return[200+r*Math.cos(a),200-r*Math.sin(a)]};
 const f=n=>n.toFixed(2);
 function wedge(a,b,r){a=Math.max(0,a);b=Math.min(1,b);if(b<=a)return'';const p=pt(a,r),q=pt(b,r);return`M200 200L${f(p[0])} ${f(p[1])}A${r} ${r} 0 0 1 ${f(q[0])} ${f(q[1])}Z`}
