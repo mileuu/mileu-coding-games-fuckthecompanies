@@ -838,21 +838,23 @@ function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSe
    5 products, one from each price band (under 5, 5-30, 30-100, 100-400, 400-1000 euros), in random order.
    Teams guess in turn and everyone sees every guess. The team that goes first rotates each product.
    Closest guess wins the product (ties: all tied teams win it). After 5 products the team with the most wins gets +2; a tie gives nothing.
-   price-products.json: 500 products as [name, euros, band, photo, page, shop, detail, source]. Prices come from each shop's own site (Dec 2026); other currencies converted at the ECB rate. */
+   price-products.json: 279 products from 49 shops as [name, euros, band, photo, page, shop, detail, source]. Prices come from each shop's own site (Dec 2026); other currencies converted at the ECB rate. */
 const PDN=5;
 let pdPool=null;
-async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json?v=5',{cache:'no-cache'})).json()}catch(e){pdPool=null}return pdPool}
+async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json?v=6',{cache:'no-cache'})).json()}catch(e){pdPool=null}return pdPool}
 /* Picking a round: one product per price band, each from a different kind of thing (snacks, toys, tech, drinks… or a different shop),
    kinds seen recently are avoided, and the kind is drawn first so big categories don't show up more often than small ones. */
-function pdPick(pool){const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};let seen=ls('wl.pdseen','[]'),recent=ls('wl.pdkinds','[]');let S=new Set(seen);
-  const K=p=>p[8]||p[5];
+function pdPick(pool){const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};let seen=ls('wl.pdseen','[]'),recent=ls('wl.pdshops','[]');let S=new Set(seen);
+  const K=p=>p[5];
   const by=[0,1,2,3,4].map(b=>pool.filter(p=>p[2]===b));if(by.some(l=>l.every(p=>S.has(p[4])))){seen=[];S=new Set()}
   const bands=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(rand()*(i+1));[bands[i],bands[j]]=[bands[j],bands[i]]}
   const used=new Set(),R=new Set(recent);
-  const items=bands.map(b=>{let fr=by[b].filter(p=>!S.has(p[4])&&!used.has(K(p)));if(!fr.length)fr=by[b].filter(p=>!S.has(p[4]));
-    const fresh=fr.filter(p=>!R.has(K(p))),list=fresh.length?fresh:fr,ks=[...new Set(list.map(K))],k=ks[Math.floor(rand()*ks.length)],opts=list.filter(p=>K(p)===k),p=opts[Math.floor(rand()*opts.length)];
-    used.add(K(p));seen.push(p[4]);recent.push(K(p));return{n:p[0],p:p[1],img:p[3],url:p[4],shop:p[5]||'',note:p[6]||'',src:p[7]||''}});
-  try{localStorage.setItem('wl.pdseen',JSON.stringify(seen.slice(-480)));localStorage.setItem('wl.pdkinds',JSON.stringify(recent.slice(-12)))}catch(e){}return items}
+  const items=bands.map(b=>{let fr=by[b].filter(p=>!S.has(p[4]));if(!fr.length)fr=by[b];
+    let ks=[...new Set(fr.map(K))].filter(k=>!used.has(k));if(!ks.length)ks=[...new Set(fr.map(K))];
+    const fk=ks.filter(k=>!R.has(k));if(fk.length)ks=fk;
+    const k=ks[Math.floor(rand()*ks.length)],opts=fr.filter(p=>K(p)===k),p=opts[Math.floor(rand()*opts.length)];
+    used.add(k);seen.push(p[4]);recent.push(k);return{n:p[0],p:p[1],b:p[2],img:p[3],url:p[4],shop:p[5]||'',note:p[6]||'',src:p[7]||''}});
+  try{localStorage.setItem('wl.pdseen',JSON.stringify(seen.slice(-260)));localStorage.setItem('wl.pdshops',JSON.stringify(recent.slice(-20)))}catch(e){}return items}
 function priceStart(){const x=st.mq[0];st.mg={type:'price',team:x.i,tile:x.k,n:PDN,qi:0,items:null,step:'intro',ans:{},turn:0,wins:st.teams.map(()=>0),res:[],cur:null};st.phase='mg';render();pdFill()}
 function pdFill(){const m=st.mg;pdLoad().then(pool=>{if(st.mg!==m)return;if(pool){if(!m.items)m.items=pdPick(pool);m.err=false;m.items.forEach(it=>{const im=new Image();im.src=it.img})}else m.err=true;render()})}
 const pdOrd=m=>{const N=st.teams.length,a=(m.team+m.qi)%N;return st.teams.map((_,j)=>(a+j)%N)};
@@ -878,6 +880,9 @@ function pdBind(S){const host=S.querySelector('.pdr.pick'),inp=S.querySelector('
   let down=false;host.onpointerdown=e=>{down=true;try{host.setPointerCapture(e.pointerId)}catch(_){}at(e);e.preventDefault()};host.onpointermove=e=>{if(down)at(e)};host.onpointerup=host.onpointercancel=()=>{down=false};
   host.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();const m=st.mg,v=m.cur||0,step=e.shiftKey?(v<10?1:v<100?10:100):(v<10?.05:v<100?.5:1);pdSet(Math.max(0,v+d*step));if(inp)inp.value=String((st.mg.cur||0).toFixed(2)).replace('.',',')};
   if(inp){inp.oninput=()=>{const t=inp.value.replace(/[^\d,.]/g,'').replace(',','.');const v=parseFloat(t);pdSet(isFinite(v)?v:null)};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){const b=$('pdLock');if(b)b.click()}}}}
+/* Practice only: swap the current product for a new one from the same price band (from a shop not already in this round). */
+function pdSkip(){const m=st.mg,cur=m.items[m.qi];if(!pdPool||!cur)return;let nx=null;for(let t=0;t<6&&!nx;t++)nx=pdPick(pdPool).find(x=>x.b===cur.b&&x.url!==cur.url&&!m.items.some(y=>y.shop===x.shop))||null;
+  if(!nx)nx=pdPick(pdPool).find(x=>x.b===cur.b);if(!nx)return;m.items[m.qi]=nx;m.ans={};m.turn=0;m.cur=null;m.step='guess';const im=new Image();im.src=nx.img;render()}
 function pdLock(){const m=st.mg;if(m.cur==null)return;const ord=pdOrd(m);m.ans[ord[m.turn]]=m.cur;m.cur=null;m.turn++;if(m.turn>=ord.length)m.step='locked';render();const i=$('pdIn');if(i)try{i.focus()}catch(e){}}
 function pdReveal(){const m=st.mg,it=m.items[m.qi],ord=pdOrd(m),ds=ord.map(k=>Math.abs(m.ans[k]-it.p)),mn=Math.min(...ds),w=ord.filter((k,j)=>ds[j]===mn);
   w.forEach(k=>m.wins[k]++);m.res[m.qi]={w};m.step='show';render()}
@@ -896,6 +901,7 @@ function priceStage(S){const m=st.mg,skip='<button class="small-link" id="qSkip"
   const old=S.querySelector('.pdph img');let acts='';
   if(m.step==='guess')acts=`<span class="pdwho" style="color:${C(ti)}">${esc(st.teams[ti].n)}, your guess</span><label class="pdin">€<input id="pdIn" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Price in euros" value="${m.cur==null?'':m.cur.toFixed(2).replace('.',',')}"></label><button class="btn${m.cur==null?' off':''}" id="pdLock" type="button">${m.cur==null?'Pick a price':'Lock in '+eur(m.cur)}</button>`+(m.qi===0&&m.turn===0?skip:'');
   else if(m.step==='locked')acts=`<button class="btn" id="pdReveal" type="button">Drop the price</button>`;
+  if(st.practice&&m.step!=='show')acts+=`<button class="small-link" id="pdSkip" type="button">Next product</button>`;
   else acts=`<span class="pdwho" style="color:#f4ecdc">${w.length>1?'Tie: '+w.map(k=>esc(st.teams[k].n)).join(' and ')+' both win it':esc(st.teams[w[0]].n)+' wins this one'}</span><button class="btn" id="pdNext" type="button">${m.qi<m.n-1?'Next product':'Final result'}</button>`;
   S.innerHTML=`<div class="pdtop"><div class="pdph"><img data-src="${esc(it.img)}" src="${esc(it.img)}" alt="${esc(it.n)}"></div>
     <div class="pdinfo"><div class="pdk">Product ${m.qi+1} of ${m.n}</div><div class="pdn">${esc(it.n)}</div><div class="pdshop">${esc(it.shop)}${it.note?` · <span>${esc(it.note)}</span>`:''}</div>
@@ -1063,6 +1069,7 @@ document.addEventListener('click',e=>{
   if(id==='pdLock'){pdLock();return}
   if(id==='pdReveal'){pdReveal();return}
   if(id==='pdNext'){pdNext();return}
+  if(id==='pdSkip'){pdSkip();return}
   if(id==='next'){st.round++;newRound();return}
 });
 function norm(x){if(x.card&&x.opts){const m=x.opts.find(o=>o[0]===x.card[0]&&o[1]===x.card[1]);if(m)x.card=m}if(!x.opts)x.opts=x.card?[x.card]:[];if(!x.choices)x.choices=2;if(!x.every)x.every=5;if(x.picked==null)x.picked=true;if(x.deck&&x.deck.length&&typeof x.deck[0]==='number')x.deck=[];(x.teams||[]).forEach((t,i)=>{if(!t.c)t.c=PAL[i]});return x}
