@@ -838,13 +838,13 @@ function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSe
    5 products, one from each price band (under 5, 5-30, 30-100, 100-400, 400-1000 euros), in random order.
    Teams guess in turn and everyone sees every guess. The team that goes first rotates each product.
    Closest guess wins the product (ties: all tied teams win it). After 5 products the team with the most wins gets +2; a tie gives nothing.
-   price-products.json: 471 products from 58 shops, as [..., kind]; mostly ordinary kinds, at most one spice pick per round as [name, euros, band, photo, page, shop, detail, source]. Prices come from each shop's own site (Dec 2026); other currencies converted at the ECB rate. */
+   price-products.json: 481 products from 57 shops, as [..., kind]; mostly ordinary kinds, at most one spice pick per round as [name, euros, band, photo, page, shop, detail, source]. Prices come from each shop's own site (Dec 2026); other currencies converted at the ECB rate. */
 const PDN=5;
 let pdPool=null;
-async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json?v=8',{cache:'no-cache'})).json()}catch(e){pdPool=null}return pdPool}
+async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json?v=9',{cache:'no-cache'})).json()}catch(e){pdPool=null}return pdPool}
 /* Picking a round: one product per price band, each from a different kind of thing (snacks, toys, tech, drinks… or a different shop),
    kinds seen recently are avoided, and the kind is drawn first so big categories don't show up more often than small ones. */
-const PDW={everyday:30,home:22,treats:12,nostalgia:9,tech:7,gear:7,weird:4,icons:3.5,adulting:3,music:2,games:2},PDX=new Set(['weird','icons','adulting','music','games']),PD2=new Set(['everyday','home']);
+const PDW={everyday:28,home:20,nostalgia:14,treats:10,tech:6,gear:6,weird:10,adulting:5,icons:2.5,music:1,games:.7},PDX=new Set(['weird','icons','adulting','music','games']),PD2=new Set(['everyday','home']);
 function pdMem(){const g=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};return{seen:g('wl.pdseen','[]'),kinds:g('wl.pdk','[]'),shops:g('wl.pdshops','[]')}}
 function pdSave(M){try{localStorage.setItem('wl.pdseen',JSON.stringify(M.seen.slice(-600)));localStorage.setItem('wl.pdk',JSON.stringify(M.kinds.slice(-10)));localStorage.setItem('wl.pdshops',JSON.stringify(M.shops.slice(-15)))}catch(e){}}
 function pdW(a,w){const ws=a.map(w);let r=rand()*ws.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){r-=ws[i];if(r<=0)return a[i]}return a[a.length-1]}
@@ -857,12 +857,12 @@ function pdOne(pool,M,b,used,noS,spice){const S=new Set(M.seen),cand=pool.filter
   const rc=s=>M.shops.filter(x=>x===s).length,fresh=k=>fr.some(p=>p[9]===k&&!rc(p[5])&&!noS.has(p[5]));
   const k=pdW(ks,k=>(PDW[k]||1)*(cnt(k)?.5:1)/(1+.5*M.kinds.filter(x=>x===k).length)*(fresh(k)?1:.15));
   const inK=fr.filter(p=>p[9]===k);let sh=[...new Set(inK.map(p=>p[5]))];const s2=sh.filter(s=>!noS.has(s));if(s2.length)sh=s2;
-  const s=pdW(sh,s=>Math.sqrt(inK.filter(p=>p[5]===s).length)/(1+6*rc(s)));
+  const s=pdW(sh,s=>Math.pow(inK.filter(p=>p[5]===s).length,.75)/(1+6*rc(s)));
   const o=inK.filter(p=>p[5]===s),p=o[Math.floor(rand()*o.length)];
   M.seen.push(p[4]+p[0]);M.kinds.push(k);M.shops.push(s);
   return{n:p[0],p:p[1],b:p[2],img:p[3],url:p[4],shop:p[5]||'',note:p[6]||'',src:p[7]||'',k}}
-// a round: one product per price band; about every other round one of them is a "spice" pick (ticket, record, game, odd stuff)
-function pdPick(pool){const M=pdMem(),used=[],noS=new Set(),items=[];const sb=rand()<.45?[0,1,1,2,2,3][Math.floor(rand()*6)]:-1;
+// a round: one product per price band; most rounds, one of them is a "spice" pick (ticket, record, game, odd stuff)
+function pdPick(pool){const M=pdMem(),used=[],noS=new Set(),items=[];const sb=rand()<.6?[0,1,1,2,2,3][Math.floor(rand()*6)]:-1;
   for(const b of [4,3,2,1,0]){const it=pdOne(pool,M,b,used,noS,b===sb);used.push(it.k);noS.add(it.shop);items.push(it)}
   for(let i=4;i>0;i--){const j=Math.floor(rand()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
   pdSave(M);return items}
