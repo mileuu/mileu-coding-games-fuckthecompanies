@@ -838,28 +838,32 @@ function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSe
    5 products, one from each price band (under 5, 5-30, 30-100, 100-400, 400-1000 euros), in random order.
    Teams guess in turn and everyone sees every guess. The team that goes first rotates each product.
    Closest guess wins the product (ties: all tied teams win it). After 5 products the team with the most wins gets +2; a tie gives nothing.
-   price-products.json: 319 products from 54 shops, as [..., kind]; rounds mix 5 kinds as [name, euros, band, photo, page, shop, detail, source]. Prices come from each shop's own site (Dec 2026); other currencies converted at the ECB rate. */
+   price-products.json: 471 products from 58 shops, as [..., kind]; mostly ordinary kinds, at most one spice pick per round as [name, euros, band, photo, page, shop, detail, source]. Prices come from each shop's own site (Dec 2026); other currencies converted at the ECB rate. */
 const PDN=5;
 let pdPool=null;
-async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json?v=7',{cache:'no-cache'})).json()}catch(e){pdPool=null}return pdPool}
+async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json?v=8',{cache:'no-cache'})).json()}catch(e){pdPool=null}return pdPool}
 /* Picking a round: one product per price band, each from a different kind of thing (snacks, toys, tech, drinks… or a different shop),
    kinds seen recently are avoided, and the kind is drawn first so big categories don't show up more often than small ones. */
-const PDW={everyday:3,home:2,treats:1.6,nostalgia:1.6,weird:1.4,icons:1.3,adulting:1.2,tech:1.1,gear:1,music:.8},PDA=new Set(['everyday','home']);
+const PDW={everyday:30,home:22,treats:12,nostalgia:9,tech:7,gear:7,weird:4,icons:3.5,adulting:3,music:2,games:2},PDX=new Set(['weird','icons','adulting','music','games']),PD2=new Set(['everyday','home']);
 function pdMem(){const g=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};return{seen:g('wl.pdseen','[]'),kinds:g('wl.pdk','[]'),shops:g('wl.pdshops','[]')}}
-function pdSave(M){try{localStorage.setItem('wl.pdseen',JSON.stringify(M.seen.slice(-400)));localStorage.setItem('wl.pdk',JSON.stringify(M.kinds.slice(-10)));localStorage.setItem('wl.pdshops',JSON.stringify(M.shops.slice(-15)))}catch(e){}}
+function pdSave(M){try{localStorage.setItem('wl.pdseen',JSON.stringify(M.seen.slice(-600)));localStorage.setItem('wl.pdk',JSON.stringify(M.kinds.slice(-10)));localStorage.setItem('wl.pdshops',JSON.stringify(M.shops.slice(-15)))}catch(e){}}
 function pdW(a,w){const ws=a.map(w);let r=rand()*ws.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){r-=ws[i];if(r<=0)return a[i]}return a[a.length-1]}
-function pdOne(pool,M,b,noK,noS,only){const S=new Set(M.seen),cand=pool.filter(p=>p[2]===b);let fr=cand.filter(p=>!S.has(p[4]+p[0]));
+// one product for price band b. used: kinds already in the round; spice: true = only spice kinds, false = no spice kinds
+function pdOne(pool,M,b,used,noS,spice){const S=new Set(M.seen),cand=pool.filter(p=>p[2]===b);let fr=cand.filter(p=>!S.has(p[4]+p[0]));
   if(!fr.length){const u=new Set(cand.map(p=>p[4]+p[0]));M.seen=M.seen.filter(x=>!u.has(x));fr=cand}
-  const all=[...new Set(fr.map(p=>p[9]))];let ks=all.filter(k=>!noK.has(k)&&(!only||only.has(k)));if(!ks.length)ks=all.filter(k=>!noK.has(k));if(!ks.length)ks=all;
+  const cnt=k=>used.filter(x=>x===k).length,all=[...new Set(fr.map(p=>p[9]))];
+  const okK=k=>!cnt(k)||(PD2.has(k)&&cnt(k)<2);
+  let ks=all.filter(k=>okK(k)&&PDX.has(k)===spice);if(!ks.length)ks=all.filter(k=>okK(k)&&!PDX.has(k));if(!ks.length)ks=all.filter(okK);if(!ks.length)ks=all;
   const rc=s=>M.shops.filter(x=>x===s).length,fresh=k=>fr.some(p=>p[9]===k&&!rc(p[5])&&!noS.has(p[5]));
-  const k=pdW(ks,k=>(PDW[k]||1)/(1+2*M.kinds.filter(x=>x===k).length)*(fresh(k)?1:.15));
+  const k=pdW(ks,k=>(PDW[k]||1)*(cnt(k)?.5:1)/(1+.5*M.kinds.filter(x=>x===k).length)*(fresh(k)?1:.15));
   const inK=fr.filter(p=>p[9]===k);let sh=[...new Set(inK.map(p=>p[5]))];const s2=sh.filter(s=>!noS.has(s));if(s2.length)sh=s2;
   const s=pdW(sh,s=>Math.sqrt(inK.filter(p=>p[5]===s).length)/(1+6*rc(s)));
   const o=inK.filter(p=>p[5]===s),p=o[Math.floor(rand()*o.length)];
   M.seen.push(p[4]+p[0]);M.kinds.push(k);M.shops.push(s);
   return{n:p[0],p:p[1],b:p[2],img:p[3],url:p[4],shop:p[5]||'',note:p[6]||'',src:p[7]||'',k}}
-function pdPick(pool){const M=pdMem(),noK=new Set(),noS=new Set(),items=[];
-  for(const b of [4,3,2,1,0]){const anc=items.some(x=>PDA.has(x.k));const it=pdOne(pool,M,b,noK,noS,b===0&&!anc?PDA:null);noK.add(it.k);noS.add(it.shop);items.push(it)}
+// a round: one product per price band; about every other round one of them is a "spice" pick (ticket, record, game, odd stuff)
+function pdPick(pool){const M=pdMem(),used=[],noS=new Set(),items=[];const sb=rand()<.45?[0,1,1,2,2,3][Math.floor(rand()*6)]:-1;
+  for(const b of [4,3,2,1,0]){const it=pdOne(pool,M,b,used,noS,b===sb);used.push(it.k);noS.add(it.shop);items.push(it)}
   for(let i=4;i>0;i--){const j=Math.floor(rand()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
   pdSave(M);return items}
 function priceStart(){const x=st.mq[0];st.mg={type:'price',team:x.i,tile:x.k,n:PDN,qi:0,items:null,step:'intro',ans:{},turn:0,wins:st.teams.map(()=>0),res:[],cur:null};st.phase='mg';render();pdFill()}
@@ -888,7 +892,7 @@ function pdBind(S){const host=S.querySelector('.pdr.pick'),inp=S.querySelector('
   host.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();const m=st.mg,v=m.cur||0,step=e.shiftKey?(v<10?1:v<100?10:100):(v<10?.05:v<100?.5:1);pdSet(Math.max(0,v+d*step));if(inp)inp.value=String((st.mg.cur||0).toFixed(2)).replace('.',',')};
   if(inp){inp.oninput=()=>{const t=inp.value.replace(/[^\d,.]/g,'').replace(',','.');const v=parseFloat(t);pdSet(isFinite(v)?v:null)};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){const b=$('pdLock');if(b)b.click()}}}}
 /* Practice only: swap the current product for a new one from the same price band (from a shop not already in this round). */
-function pdSkip(){const m=st.mg,cur=m.items[m.qi];if(!pdPool||!cur)return;const M=pdMem();const nx=pdOne(pdPool,M,cur.b,new Set(m.items.map(x=>x.k)),new Set(m.items.map(x=>x.shop)),null);pdSave(M);m.items[m.qi]=nx;m.ans={};m.turn=0;m.cur=null;m.step='guess';const im=new Image();im.src=nx.img;render()}
+function pdSkip(){const m=st.mg,cur=m.items[m.qi];if(!pdPool||!cur)return;const M=pdMem();const others=m.items.filter(x=>x!==cur),sp=!others.some(x=>PDX.has(x.k))&&rand()<.1;const nx=pdOne(pdPool,M,cur.b,others.map(x=>x.k).concat(cur.k),new Set(m.items.map(x=>x.shop)),sp);pdSave(M);m.items[m.qi]=nx;m.ans={};m.turn=0;m.cur=null;m.step='guess';const im=new Image();im.src=nx.img;render()}
 function pdLock(){const m=st.mg;if(m.cur==null)return;const ord=pdOrd(m);m.ans[ord[m.turn]]=m.cur;m.cur=null;m.turn++;if(m.turn>=ord.length)m.step='locked';render();const i=$('pdIn');if(i)try{i.focus()}catch(e){}}
 function pdReveal(){const m=st.mg,it=m.items[m.qi],ord=pdOrd(m),ds=ord.map(k=>Math.abs(m.ans[k]-it.p)),mn=Math.min(...ds),w=ord.filter((k,j)=>ds[j]===mn);
   w.forEach(k=>m.wins[k]++);m.res[m.qi]={w};m.step='show';render()}
