@@ -75,7 +75,15 @@ button{font:inherit;color:inherit}
 .end p{color:#c9c9cf;margin:0;font-size:18px}
 .end.win h1{color:var(--acc)}.end.lose h1{color:var(--bad)}
 .tally{display:flex;gap:26px;color:var(--mute)}.tally b{color:#fff;font-size:22px;display:block}
-@media(prefers-reduced-motion:reduce){.ph img,.verdict b{animation:none}.big{transition:none}}
+.meter{position:absolute;right:clamp(16px,2.4vw,40px);top:50%;transform:translateY(-50%);height:min(62%,440px);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:8px;z-index:1}
+.ml{font:700 22px/1 'Space Grotesk',Inter,sans-serif;color:var(--mute)}
+.mtr{position:relative;width:10px;border-radius:999px;background:var(--off)}
+.tk{position:absolute;left:-6px;width:22px;height:2px;top:var(--y);margin-top:-1px;background:#3a3a40}.tk.z{left:-12px;width:34px;background:#8a8a90}
+.mf{position:absolute;left:0;right:0;top:50%;height:0;border-radius:999px;transition:top .9s cubic-bezier(.3,1.2,.5,1),height .9s cubic-bezier(.3,1.2,.5,1)}.mf.pos{background:var(--good)}.mf.neg{background:var(--bad)}
+.mk{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #0a0a0c;transition:top .9s cubic-bezier(.3,1.2,.5,1)}
+.mk b{position:absolute;right:28px;top:50%;transform:translateY(-50%);font:700 20px/1 'Space Grotesk',Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mk.pos b{color:var(--good)}.mk.neg b{color:var(--bad)}
+@media(prefers-reduced-motion:reduce){.ph img,.verdict b{animation:none}.big{transition:none}.mf,.mk{transition:none}}
 @media(max-width:760px){body{overflow:auto}.page{height:auto;min-height:100%}.bar{grid-template-columns:1fr;justify-items:center}.bar .l,.bar .r{justify-self:center}.ph{height:55vh}.rules{grid-template-columns:1fr}}
 </style>
 </head>
@@ -137,7 +145,7 @@ function render(){hud();const M=$('main');
   const p=G.o[G.k],res=G.res[G.k];M.className='play';
   const old=M.querySelector('.ph img');
   if(G.step==='rate'){const v=G.cur;
-    M.innerHTML=`<div class="ph"><img src="${src(p)}" alt="Photo of Sam"></div>
+    M.innerHTML=`<div class="ph"><img src="${src(p)}" alt="Photo of Sam">${meter()}</div>
       <div class="bar"><div class="l"><span class="lab">Your rating</span><span class="val">${v==null?'–':fmt(v)}<small>/ 5</small></span></div>
         <div class="pickw"><button class="zero${v===0?' on':''}" id="zero" type="button" aria-label="Zero stars">0</button>${stars(v||0,'var(--acc)','pick')}</div>
         <div class="r"><button class="big" id="lock" type="button"${v==null?' disabled':''}>${v==null?'Pick a rating':'Lock in '+fmt(v)}</button></div></div>`;
@@ -148,11 +156,21 @@ function render(){hud();const M=$('main');
     sv.onclick=e=>{const h=at(e);if(h!=null)setCur(h)};
     sv.onkeydown=e=>{const d={ArrowLeft:-.5,ArrowDown:-.5,ArrowRight:.5,ArrowUp:.5}[e.key];if(d){setCur(Math.max(0,Math.min(5,(G.cur||0)+d)));e.preventDefault()}};
   }else{const r=R[p],ok=res.p===3,mid=res.p===1;
-    M.innerHTML=`<div class="ph"><img src="${src(p)}" alt="Photo of Sam"></div>
+    M.innerHTML=`<div class="ph"><img src="${src(p)}" alt="Photo of Sam">${meter()}</div>
       <div class="bar"><div class="l verdict ${ok?'g':mid?'m':'r'}"><b>${ok?'Exact!':mid?'So close.':'Wrong.'} ${sgn(res.p)}</b><span>${ok?'You read Mileu perfectly.':mid?'Half a star off.':`Off by ${fmt(Math.abs(res.g-r))} stars.`}</span></div>
         <div class="res"><span class="who">You</span><span class="row">${stars(res.g,'#c9c9cf')}<span class="n">${fmt(res.g)}</span></span><span class="who">Mileu</span><span class="row">${stars(r,'var(--acc)')}<span class="n">${fmt(r)}</span></span></div>
         <div class="r"><button class="big" id="next" type="button">${G.k<N-1?'Next photo':'See the result'}</button></div></div>`;preload(G.k+1)}
-  const nw=M.querySelector('.ph img');if(old&&nw&&old.getAttribute('src')===nw.getAttribute('src'))nw.replaceWith(old)}
+  const mt0=M.querySelector('.meter');if(mt0)setMeter(mt0,shownBal,true);const nw=M.querySelector('.ph img');if(old&&nw&&old.getAttribute('src')===nw.getAttribute('src'))nw.replaceWith(old);
+  const mt=M.querySelector('.meter');if(mt){void mt.offsetHeight;requestAnimationFrame(()=>setMeter(mt,bal()))}}
+/* The balance scale beside the photo: zero in the middle, plus up (green), minus down (red). It starts where it was and slides to the new balance. */
+let shownBal=0;
+const mSpan=b=>Math.max(15,Math.ceil(Math.abs(b)/5)*5);
+function meter(){const S=mSpan(Math.max(Math.abs(shownBal),Math.abs(bal())));let t='';for(let v=-S;v<=S;v+=5)t+=`<i class="tk${v===0?' z':''}" style="--y:${50-v/S*50}%"></i>`;
+  return`<div class="meter" data-s="${S}" aria-hidden="true"><span class="ml">+</span><div class="mtr">${t}<div class="mf"></div><div class="mk"><b></b></div></div><span class="ml">−</span></div>`}
+function setMeter(mt,b,inst){const S=+mt.dataset.s,y=50-b/S*50,f=mt.querySelector('.mf'),k=mt.querySelector('.mk');
+  if(inst){f.style.transition=k.style.transition='none'}
+  f.style.top=Math.min(50,y)+'%';f.style.height=Math.abs(50-y)+'%';f.className='mf '+(b<0?'neg':'pos');k.style.top=y+'%';k.className='mk '+(b<0?'neg':b>0?'pos':'');k.querySelector('b').textContent=sgn(b);
+  if(inst){void mt.offsetHeight;f.style.transition=k.style.transition=''}else shownBal=b}
 function paint(sv,v){const t=document.createElement('div');t.innerHTML=stars(v,'var(--acc)','pick');sv.innerHTML=t.firstChild.innerHTML}
 function setCur(v){G.cur=v;save();render();const sv=document.querySelector('.pick');if(sv)sv.focus({preventScroll:true})}
 
