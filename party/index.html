@@ -209,6 +209,32 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 .sndots{display:flex;gap:8px}.sndots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--c)}.sndots i.on{background:var(--c)}
 .sntot{display:grid;gap:10px;min-width:min(420px,90%)}.sntot div{display:flex;justify-content:space-between;gap:20px;font:600 clamp(18px,1.8vw,26px)/1.2 Inter,sans-serif;border-bottom:1px solid #2e2e33;padding-bottom:8px}
 @media(prefers-reduced-motion:reduce){.snph img,.snt{animation:none}}
+/* pricedrop: design A, a supermarket shelf tag. Dark stage, the product on white like the shop photo, a yellow tag with the price in red, and the stretched price ruler */
+.app.mgon.mg-price .stage{background:#151412;color:#f4ecdc;border-radius:16px;margin-top:12px;padding:20px 24px 14px;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;overflow:hidden}
+.pdtop{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,2.4vw,36px);min-height:0}
+.pdph{background:#fff;border-radius:12px;position:relative;min-height:0;overflow:hidden}.pdph img{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain;animation:snfade .6s ease-out}
+.pdinfo{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.6vh,18px);min-width:0}
+.pdk{color:#a59d8c;font-size:clamp(14px,1.1vw,17px);margin:0}
+.pdn{font:700 clamp(24px,2.5vw,40px)/1.1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pdtag{align-self:flex-start;background:#ffd400;color:#c4121a;border-radius:6px;padding:10px 20px 12px;box-shadow:0 6px 0 #a88c00;transform:rotate(-1.5deg)}
+.pdtag small{display:block;color:#5c4b00;font:800 13px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.pdtag b{display:block;font:800 clamp(46px,5.2vw,84px)/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pdtag.drop{animation:pdrop .7s cubic-bezier(.3,1.5,.5,1)}@keyframes pdrop{from{transform:translateY(-70px) rotate(-10deg);opacity:0}}
+.pdchips{display:flex;flex-wrap:wrap;gap:8px}.pdc{border-radius:6px;padding:6px 12px;font:700 clamp(14px,1.15vw,18px)/1.2 Inter,sans-serif}
+.pdc i{font-style:normal;font-weight:600;opacity:.8}.pdc.win{box-shadow:0 0 0 3px #ffd400}
+.pdc.wait{border:2px dashed var(--c);color:var(--c);opacity:.6}.pdc.now{border:2px solid var(--c);color:var(--c)}
+.pdsrc{color:#a59d8c;font-size:14px}.pdsrc a{color:#d8cfbd}
+.pdr svg{width:100%;height:auto;display:block;overflow:visible;outline:none}.pdr.pick{cursor:pointer;touch-action:none}
+.pda{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;min-height:58px}
+.pda .btn{background:#ffd400;color:#3a2a00;box-shadow:none;border-radius:10px;min-height:56px;padding:0 34px;font:800 20px/1 Inter,sans-serif}.pda .btn:hover{background:#ffe24d;color:#3a2a00;box-shadow:none}.pda .btn.off{opacity:.45}
+.pda .small-link{color:#a59d8c}.pdwho{font:800 20px/1 Inter,sans-serif}
+.pdin{display:flex;align-items:center;gap:4px;background:#24221e;border:2px solid #3a362f;border-radius:10px;padding:0 14px;font:800 24px Inter,sans-serif;color:#a59d8c}
+.pdin input{background:none;border:0;color:#f4ecdc;font:inherit;width:140px;outline:none;padding:10px 2px;font-variant-numeric:tabular-nums}.pdin:focus-within{border-color:#ffd400}
+.pdmsg{display:grid;place-content:center;justify-items:center;gap:20px;text-align:left;min-height:0}
+.pdlogo{font:800 clamp(56px,7vw,110px)/.9 'Space Grotesk',Inter,sans-serif;letter-spacing:-.05em;background:#ffd400;color:#c4121a;padding:8px 26px 14px;border-radius:8px;transform:rotate(-2deg);box-shadow:0 8px 0 #a88c00}.pdlogo span{color:#151412}
+.pdrules{margin:0;padding-left:1.3em;display:grid;gap:8px;font-size:clamp(16px,1.35vw,20px);max-width:720px;color:#d8cfbd}.pdrules b{color:#fff}
+.pdtot{display:grid;gap:10px;min-width:min(440px,90%)}.pdtot div{display:flex;justify-content:space-between;gap:20px;font:700 clamp(18px,1.8vw,26px)/1.2 Inter,sans-serif;border-bottom:1px solid #2e2b26;padding-bottom:8px}
+@media(prefers-reduced-motion:reduce){.pdtag.drop,.pdph img{animation:none}}
 /* card-pick and clue steps: the dial is hidden, only this step sits in the middle; scoreboard and board stay */
 .app.focus .fig,.app.focus .ends{display:none}
 .app.focus .panel{flex:1 1 0;height:auto;border-top:0;margin-top:0;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:center;text-align:center;gap:clamp(18px,3.5vh,36px);overflow:auto}
@@ -670,7 +696,7 @@ const chip=i=>`<span class="t" style="background:${C(i)};color:${ON(C(i))}">${es
 /* ---------- Mini-game picker: the lounge record ----------
    A record spins and the tonearm lands on one slice. There is one equal slice per mini-game (1 game = the whole record,
    2 games = 50/50, 3 = thirds...). The game is picked with crypto randomness and the needle lands on a random spot inside its slice. */
-const MGS=[{id:'quiz',name:'quiz',col:'#ff5fa8'},{id:'snip',name:'snip snip',col:'#d9d9de'}];
+const MGS=[{id:'quiz',name:'quiz',col:'#ff5fa8'},{id:'snip',name:'snip snip',col:'#d9d9de'},{id:'price',name:'pricedrop',col:'#ffd400'}];
 const SLICES=MGS.map(m=>m.id);
 // The record window opens on its own when a team lands on a mini-game tile; the team presses Spin.
 const WSPIN={n:SLICES.length,seg:360/SLICES.length,P:35};
@@ -693,7 +719,7 @@ function spinWheel(){const el=document.querySelector('.wheelpop');if(!el||el.dat
     rot=360*(14+Math.floor(rand()*6))+P-((pick+.5)*seg)+jit,G=el.querySelector('#recG'),slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
   G.style.transition=slow?'none':'transform 9s cubic-bezier(.06,.8,.12,1)';if(!slow){wp.classList.add('spinning');setTimeout(()=>wp.classList.remove('spinning'),6200)}requestAnimationFrame(()=>requestAnimationFrame(()=>{G.style.transform=`rotate(${rot}deg)`}));
   setTimeout(()=>{const nm=MGS[pick].name;el.dataset.mg=MGS[pick].id;el.querySelector('.wpt').textContent='now playing';el.querySelector('#wpn').innerHTML=`<b class="wpg">${nm}</b>`;const b=el.querySelector('#wpGo');b.hidden=false;b.textContent=`Play ${nm}`;b.focus()},slow?300:9300)}
-function startMg(type){if(type==='snip'){snipStart();return}const x=st.mq[0],t=st.teams[x.i];st.mg={type:type||'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';render()}
+function startMg(type){if(type==='snip'){snipStart();return}if(type==='price'){priceStart();return}const x=st.mq[0],t=st.teams[x.i];st.mg={type:type||'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';render()}
 /* ---------- Mini-game 2: snip snip ----------
    A random photo from Wikimedia Commons: a random year 1930-2026 is picked first (so old years come up as often as new ones),
    then a random photo filed under "<year> photographs". The year comes from the photo's recorded date taken.
@@ -808,13 +834,80 @@ function qReveal(){const m=st.mg,Q=m.qs[m.qi],ok=m.order.filter(k=>m.ans[k]===Q.
   Q.ok=ok;Q.pts=pay?ok:[];Q.pts.forEach(k=>{st.teams[k].s+=1;m.right[k]++});m.step='show';render();writeQuiz();
   if(Q.pts.length){setTimeout(hop,HOP_DELAY);confetti(Q.pts.map(C))}}
 function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSetupQ();render();writeQuiz();return}m.step='end';render();writeQuiz()}
+/* ---------- Mini-game 3: pricedrop ----------
+   5 products, one from each price band (under 5, 5-30, 30-100, 100-400, 400-1000 euros), in random order.
+   Teams guess in turn and everyone sees every guess. The team that goes first rotates each product.
+   Closest guess wins the product (ties: all tied teams win it). After 5 products the team with the most wins gets +2; a tie gives nothing.
+   Prices and photos come from price-products.json: 500 IKEA Ireland products with the official price read from ikea.com/ie. */
+const PDN=5,PD_SRC='IKEA Ireland, official price on ikea.com/ie (checked Dec 2026)';
+let pdPool=null;
+async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json',{cache:'force-cache'})).json()}catch(e){pdPool=null}return pdPool}
+function pdPick(pool){let seen=[];try{seen=JSON.parse(localStorage.getItem('wl.pdseen')||'[]')}catch(e){}let S=new Set(seen);
+  const by=[0,1,2,3,4].map(b=>pool.filter(p=>p[2]===b));if(by.some(l=>l.every(p=>S.has(p[4])))){seen=[];S=new Set()}
+  const bands=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(rand()*(i+1));[bands[i],bands[j]]=[bands[j],bands[i]]}
+  const items=bands.map(b=>{const fr=by[b].filter(p=>!S.has(p[4])),p=fr[Math.floor(rand()*fr.length)];seen.push(p[4]);return{n:p[0],p:p[1],img:p[3],url:p[4]}});
+  try{localStorage.setItem('wl.pdseen',JSON.stringify(seen.slice(-480)))}catch(e){}return items}
+function priceStart(){const x=st.mq[0];st.mg={type:'price',team:x.i,tile:x.k,n:PDN,qi:0,items:null,step:'intro',ans:{},turn:0,wins:st.teams.map(()=>0),res:[],cur:null};st.phase='mg';render();pdFill()}
+function pdFill(){const m=st.mg;pdLoad().then(pool=>{if(st.mg!==m)return;if(pool){if(!m.items)m.items=pdPick(pool);m.err=false;m.items.forEach(it=>{const im=new Image();im.src=it.img})}else m.err=true;render()})}
+const pdOrd=m=>{const N=st.teams.length,a=(m.team+m.qi)%N;return st.teams.map((_,j)=>(a+j)%N)};
+const eur=v=>'€'+(Math.round(v*100)/100).toFixed(2).replace('.',',');
+/* The ruler is stretched: 0-1, 1-10, 10-100 and 100-1000 euros each take a quarter, so cheap and expensive things are equally easy to aim at. */
+const pdT=p=>p<=1?p*.25:.25+.25*Math.log10(Math.min(1000,p)),pdP=t=>t<=.25?t/.25:Math.pow(10,(t-.25)/.25);
+const pdSnap=p=>{p=Math.min(1000,Math.max(0,p));return p<1?Math.round(p*100)/100:p<10?Math.round(p*20)/20:p<100?Math.round(p*2)/2:Math.round(p)};
+const pdX=p=>20+pdT(p)*960;
+function pdRuler(m,show,pk){const it=m.items[m.qi],ord=pdOrd(m);let h=`<line x1="20" y1="44" x2="980" y2="44" stroke="#5a554c" stroke-width="2"/>`;
+  [0,1,10,100,1000].forEach(v=>{const x=pdX(v);h+=`<line x1="${f(x)}" y1="44" x2="${f(x)}" y2="58" stroke="#a59d8c" stroke-width="2"/><text x="${f(x)}" y="76" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="600" fill="#a59d8c">€${v}</text>`});
+  for(let d=1;d<1000;d*=10)for(let k=2;k<10;k++){const x=pdX(d*k);h+=`<line x1="${f(x)}" y1="44" x2="${f(x)}" y2="51" stroke="#4a463f" stroke-width="1.2"/>`}
+  for(let k=1;k<10;k++){const x=pdX(k/10);h+=`<line x1="${f(x)}" y1="44" x2="${f(x)}" y2="49" stroke="#3d3a34" stroke-width="1"/>`}
+  ord.forEach((k,j)=>{const v=m.ans[k];if(v==null)return;const x=pdX(v),up=j%2?0:1;h+=`<rect x="${f(x-3)}" y="${up?18:24}" width="6" height="${up?26:20}" rx="2" fill="${C(k)}"/><text x="${f(x)}" y="${up?12:18}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="14" fill="${C(k)}">${eur(v)}</text>`});
+  if(pk&&pk.v!=null){const x=pdX(pk.v);h+=`<rect x="${f(x-4)}" y="10" width="8" height="34" rx="3" fill="${pk.c}"/><circle cx="${f(x)}" cy="44" r="8" fill="${pk.c}" stroke="#151412" stroke-width="3"/>`}
+  if(show){const x=pdX(it.p);h+=`<g class="snt" style="animation-delay:.3s"><line x1="${f(x)}" y1="0" x2="${f(x)}" y2="58" stroke="#ffd400" stroke-width="4"/><rect x="${f(Math.min(930,Math.max(70,x))-48)}" y="58" width="96" height="26" rx="4" fill="#ffd400"/><text x="${f(Math.min(930,Math.max(70,x)))}" y="77" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="17" fill="#c4121a">${eur(it.p)}</text></g>`}
+  if(pk)h+=`<rect class="hit" x="0" y="-6" width="1000" height="96" fill="transparent"/>`;
+  return`<svg viewBox="0 -6 1000 92" ${pk?`role="slider" tabindex="0" aria-label="Price" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="${pk.v||0}"`:'role="img" aria-label="Price ruler from 0 to 1000 euros"'}>${h}</svg>`}
+function pdSet(v){const m=st.mg;m.cur=v==null?null:Math.min(1000,Math.max(0,Math.round(v*100)/100));const host=document.querySelector('.pdr.pick');if(host)host.innerHTML=pdRuler(m,false,{v:m.cur,c:C(pdOrd(m)[m.turn])});
+  const b=$('pdLock');if(b){b.textContent=m.cur==null?'Pick a price':'Lock in '+eur(m.cur);b.classList.toggle('off',m.cur==null)}
+  const tg=document.querySelector('.pdc.now b');if(tg)tg.textContent=m.cur==null?'…':eur(m.cur)}
+function pdBind(S){const host=S.querySelector('.pdr.pick'),inp=S.querySelector('#pdIn');if(!host)return;
+  const at=e=>{const sv=host.querySelector('svg'),mx=sv&&sv.getScreenCTM();if(!mx)return;const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(mx.inverse()).x;const v=pdSnap(pdP(Math.min(1,Math.max(0,(x-20)/960))));pdSet(v);if(inp)inp.value=String(v.toFixed(2)).replace('.',',')};
+  let down=false;host.onpointerdown=e=>{down=true;try{host.setPointerCapture(e.pointerId)}catch(_){}at(e);e.preventDefault()};host.onpointermove=e=>{if(down)at(e)};host.onpointerup=host.onpointercancel=()=>{down=false};
+  host.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();const m=st.mg,v=m.cur||0,step=e.shiftKey?(v<10?1:v<100?10:100):(v<10?.05:v<100?.5:1);pdSet(Math.max(0,v+d*step));if(inp)inp.value=String((st.mg.cur||0).toFixed(2)).replace('.',',')};
+  if(inp){inp.oninput=()=>{const t=inp.value.replace(/[^\d,.]/g,'').replace(',','.');const v=parseFloat(t);pdSet(isFinite(v)?v:null)};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){const b=$('pdLock');if(b)b.click()}}}}
+function pdLock(){const m=st.mg;if(m.cur==null)return;const ord=pdOrd(m);m.ans[ord[m.turn]]=m.cur;m.cur=null;m.turn++;if(m.turn>=ord.length)m.step='locked';render();const i=$('pdIn');if(i)try{i.focus()}catch(e){}}
+function pdReveal(){const m=st.mg,it=m.items[m.qi],ord=pdOrd(m),ds=ord.map(k=>Math.abs(m.ans[k]-it.p)),mn=Math.min(...ds),w=ord.filter((k,j)=>ds[j]===mn);
+  w.forEach(k=>m.wins[k]++);m.res[m.qi]={w};m.step='show';render()}
+function pdNext(){const m=st.mg;if(m.qi<m.n-1){m.qi++;m.ans={};m.turn=0;m.cur=null;m.step='guess';render();return}
+  const mx=Math.max(...m.wins),lead=st.teams.map((_,i)=>i).filter(i=>m.wins[i]===mx);m.award=lead.length===1&&mx>0?lead[0]:-1;
+  if(m.award>=0){st.teams[m.award].s+=2;setTimeout(hop,HOP_DELAY)}m.step='end';render()}
+function priceStage(S){const m=st.mg,skip='<button class="small-link" id="qSkip" type="button">skip mini-game</button>';
+  if(m.step==='intro'){S.innerHTML=`<div class="pdmsg"><div class="pdlogo">price<span>drop</span></div>
+    <ol class="pdrules"><li><b>5 products</b>, one at a time, from €0 up to €1000.</li><li>Teams take turns guessing the price. <b>Everyone sees every guess.</b> The team that goes first changes every product.</li><li>The <b>closest guess wins</b> the product.</li><li>After 5 products, the team with the <b>most wins gets +2</b>. A tie gets nothing.</li></ol>
+    <div class="pdsrc">All prices: ${esc(PD_SRC)}.</div></div>
+    <div></div><div class="pda">${m.err?'<span style="color:#ff6a5a">Couldn\'t load the product list.</span><button class="btn" id="pdRetry" type="button">Try again</button>':`<button class="btn" id="pdGo" type="button"${m.items?'':' disabled'}>${m.items?'Start':'Loading products…'}</button>`}${skip}</div>`;return}
+  if(m.step==='end'){const mx=Math.max(...m.wins);S.innerHTML=`<div class="pdmsg"><div class="pdlogo">price<span>drop</span></div><div class="pdtot">${st.teams.map((t,i)=>`<div><span style="color:${C(i)}">${esc(t.n)}</span><span>${m.wins[i]} of ${m.n}${m.wins[i]===mx&&m.award===i?' · +2':''}</span></div>`).join('')}</div>
+    <p class="pdk">${m.award>=0?`${esc(st.teams[m.award].n)} guessed best and gets +2.`:'Tie at the top. Nobody gets the +2.'}</p></div><div></div><div class="pda"><button class="btn" id="qDone" type="button">Back to the board</button></div>`;return}
+  const it=m.items[m.qi],ord=pdOrd(m),show=m.step==='show',ti=ord[m.turn],w=show?m.res[m.qi].w:[];
+  const chips=ord.map((k,j)=>{const v=m.ans[k];if(v!=null)return`<span class="pdc${w.includes(k)?' win':''}" style="--c:${C(k)};background:${C(k)};color:${ON(C(k))}">${esc(st.teams[k].n)} · ${eur(v)}${show?` <i>${w.includes(k)?'· wins':'· off by '+eur(Math.abs(v-it.p))}</i>`:''}</span>`;
+    if(m.step==='guess'&&k===ti)return`<span class="pdc now" style="--c:${C(k)}">${esc(st.teams[k].n)} · <b>${m.cur==null?'…':eur(m.cur)}</b></span>`;return`<span class="pdc wait" style="--c:${C(k)}">${esc(st.teams[k].n)}</span>`}).join('');
+  const old=S.querySelector('.pdph img');let acts='';
+  if(m.step==='guess')acts=`<span class="pdwho" style="color:${C(ti)}">${esc(st.teams[ti].n)}, your guess</span><label class="pdin">€<input id="pdIn" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Price in euros" value="${m.cur==null?'':m.cur.toFixed(2).replace('.',',')}"></label><button class="btn${m.cur==null?' off':''}" id="pdLock" type="button">${m.cur==null?'Pick a price':'Lock in '+eur(m.cur)}</button>`+(m.qi===0&&m.turn===0?skip:'');
+  else if(m.step==='locked')acts=`<button class="btn" id="pdReveal" type="button">Drop the price</button>`;
+  else acts=`<span class="pdwho" style="color:#f4ecdc">${w.length>1?'Tie: '+w.map(k=>esc(st.teams[k].n)).join(' and ')+' both win it':esc(st.teams[w[0]].n)+' wins this one'}</span><button class="btn" id="pdNext" type="button">${m.qi<m.n-1?'Next product':'Final result'}</button>`;
+  S.innerHTML=`<div class="pdtop"><div class="pdph"><img data-src="${esc(it.img)}" src="${esc(it.img)}" alt="${esc(it.n)}"></div>
+    <div class="pdinfo"><div class="pdk">Product ${m.qi+1} of ${m.n}</div><div class="pdn">${esc(it.n)}</div>
+      <div class="pdtag${show?' drop':''}"><small>Price</small><b>${show?eur(it.p):'€ ?,??'}</b></div>
+      <div class="pdchips">${chips}</div>${show?`<div class="pdsrc">Source: ${esc(PD_SRC)} · <a href="${esc(it.url)}" target="_blank" rel="noopener">see the product</a></div>`:''}</div></div>
+    <div class="pdr${m.step==='guess'?' pick':''}">${pdRuler(m,show,m.step==='guess'?{v:m.cur,c:C(ti)}:null)}</div><div class="pda">${acts}</div>`;
+  const nw=S.querySelector('.pdph img');if(old&&nw&&old.dataset.src===nw.dataset.src)nw.replaceWith(old);
+  if(m.step==='guess')pdBind(S)}
+
 /* Practice: a mini-game on its own from the setup screen (or party/?try=snip). Nothing is saved; it ends back on setup with scores at 0. */
 function tryMg(type){readSetupSafe();prev=prev||null;st.practice=true;st.teams.forEach(t=>t.s=0);st.mq=[{i:0,k:0}];st.used=[];st.wq=false;if(remoteOn())ensurePop();startMg(type)}
 function finishMg(skip){if(qFrame){qFrame.remove();qFrame=null}
   if(st.practice){st.practice=false;st.mg=null;st.mq=[];st.wq=false;st.teams.forEach(t=>t.s=0);st.phase='setup';render();hop();return}st.mq.shift();st.mg=null;if(skip)st.mq=[];st.phase='reveal';st.wq=st.mq.length>0;render();if(!hopT)afterHop()}
 const line=(l,r='')=>`<div class="rl"><span>${l}</span><span>${r}</span></div>`;
-function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m,A=document.querySelector('.app');A.classList.toggle('mgon',!!on);A.classList.toggle('mg-quiz',!!on&&m.type!=='snip');A.classList.toggle('mg-snip',!!on&&m.type==='snip');if(!on){S.innerHTML='';return}
+function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m,A=document.querySelector('.app');A.classList.toggle('mgon',!!on);A.classList.toggle('mg-quiz',!!on&&m.type==='quiz');A.classList.toggle('mg-snip',!!on&&m.type==='snip');A.classList.toggle('mg-price',!!on&&m.type==='price');if(!on){S.innerHTML='';return}
   if(m.type==='snip'){snipStage(S);return}
+  if(m.type==='price'){priceStage(S);return}
   const T=m.team,Q=m.qs[m.qi],tn=i=>esc(st.teams[i].n).toUpperCase(),top=`<div class="rh">*** PARTY QUIZ ***</div><div class="rs">${tn(T)}</div><hr>`;let h='';
   if(m.step==='intro')h=top+line(`${m.n} QUESTION${m.n>1?'S':''} BY ${tn(T)}`)+line('ANSWER IN SECRET')+line('WRITER SITS OUT')+`<hr>`+line('RIGHT ANSWER','+1 STEP')+line('EVERYONE RIGHT','NO POINTS');
   else if(m.step==='write'){const k=m.qs.length;h=top+`<div class="rq">${tn(T)} WRITING…</div>`+line(`QUESTION ${Math.min(k+(m.pass?0:1),m.n)} OF ${m.n}`,`[${'#'.repeat(k)}${'-'.repeat(m.n-k)}]`)+`<hr><div class="rs">everyone else: look away from the laptop</div>`}
@@ -960,6 +1053,11 @@ document.addEventListener('click',e=>{
   if(id==='snRetry'){snipLoad(st.mg.qi);render();return}
   if(id==='qReveal'){qReveal();return}
   if(id==='qDone'){finishMg();return}
+  if(id==='pdGo'){const m=st.mg;if(m.items){m.step='guess';m.qi=0;m.ans={};m.turn=0;m.cur=null;render();const i=$('pdIn');if(i)try{i.focus()}catch(e){}}return}
+  if(id==='pdRetry'){pdFill();return}
+  if(id==='pdLock'){pdLock();return}
+  if(id==='pdReveal'){pdReveal();return}
+  if(id==='pdNext'){pdNext();return}
   if(id==='next'){st.round++;newRound();return}
 });
 function norm(x){if(x.card&&x.opts){const m=x.opts.find(o=>o[0]===x.card[0]&&o[1]===x.card[1]);if(m)x.card=m}if(!x.opts)x.opts=x.card?[x.card]:[];if(!x.choices)x.choices=2;if(!x.every)x.every=5;if(x.picked==null)x.picked=true;if(x.deck&&x.deck.length&&typeof x.deck[0]==='number')x.deck=[];(x.teams||[]).forEach((t,i)=>{if(!t.c)t.c=PAL[i]});return x}
