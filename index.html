@@ -49,7 +49,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 .shelf button svg{width:100%;height:100%}
 .shelf .lbl{font:600 14px/1.2 'Space Grotesk',Inter,sans-serif}
 .shelf .soonc{grid-template-rows:1fr auto;align-content:center;background:#0c0c0e}.shelf .soonc .lbl{font-size:17px;align-self:end}.shelf .soonc .cs{color:#6b6b72;font-size:13px}
-.nf{animation:drift 6s var(--d) ease-in-out infinite}@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.nf{animation:nin .7s var(--d) ease-out backwards}@keyframes nin{from{opacity:0}}
 .play[hidden]{display:none}
 .shelf .soon{border-style:dashed;background:none;color:#55555c;place-items:center;grid-template-rows:1fr;cursor:default;font-size:14px;text-align:center}
 .shelf .soon:hover{transform:none;border-color:var(--line)}
@@ -104,10 +104,11 @@ function samArt(big){const S='M12 1.6l3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.7l-6.5 3
   let h=pol(160,84,-9,.95,'sam/art/c.jpg')+pol(236,80,7,1,'sam/art/b.jpg');
   for(let i=0;i<5;i++){const a=i<4?1:.5,x=118+i*36;h+=`<g transform="translate(${x} 160) scale(1.25)"><path d="${S}" fill="#2c2c31"/><path class="${big?'sf':''}" style="--d:${i*.35}s" d="${S}" fill="${Y}"${a<1?' clip-path="url(#samh)"':''}/></g>`}
   return`<svg viewBox="0 0 400 210" role="img" aria-label="SAM: photos and a star rating"><defs><clipPath id="samh"><rect width="12" height="24"/></clipPath></defs>${h}</svg>`}
-// natas com búzios (coming soon): four photos of Nate dealt out like snapshots on custard-cream frames, drifting gently on the spotlight.
-function natasArt(big){const P=[[1,92,104,-9,'xMidYMin'],[2,172,98,4,'xMidYMid'],[3,250,106,-4,'xMidYMid'],[4,326,100,8,'xMidYMin']];let h='';
-  P.forEach(([n,x,y,r,a],i)=>{h+=`<g transform="translate(${x} ${y}) rotate(${r})"><g class="${big?'nf':''}" style="--d:${i*.6}s"><rect x="-40" y="-56" width="80" height="112" rx="3" fill="#fff1d2"/><image href="natas/${n}.jpg" x="-34" y="-50" width="68" height="88" preserveAspectRatio="${a} slice"/><circle cx="${n%2?-24:24}" cy="47" r="2.6" fill="#e0a43a"/></g></g>`});
-  return`<svg viewBox="0 0 400 210" role="img" aria-label="natas com búzios: four snapshots of Nate">${h}</svg>`}
+// natas com búzios (coming soon): Nate's four photos side by side as tall strips with rounded corners, no frames, slightly staggered.
+function natasArt(big){const P=[[1,'xMidYMin',0],[2,'xMaxYMid',10],[3,'xMidYMid',0],[4,'xMidYMin',10]],W=94,G=8,H=196;let h='<defs>';
+  P.forEach((_,i)=>{h+=`<clipPath id="nc${i}${big?'b':''}"><rect x="${i*(W+G)}" y="${2+P[i][2]}" width="${W}" height="${H-10}" rx="8"/></clipPath>`});h+='</defs>';
+  P.forEach(([n,a,dy],i)=>{h+=`<image class="${big?'nf':''}" style="--d:${i*.12}s" href="natas/${n}.jpg" x="${i*(W+G)}" y="${2+dy}" width="${W}" height="${H-10}" preserveAspectRatio="${a} slice" clip-path="url(#nc${i}${big?'b':''})"/>`});
+  return`<svg viewBox="-1 0 402 210" role="img" aria-label="natas com búzios: four photos of Nate">${h}</svg>`}
 function hopPawns(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ps=[...document.querySelectorAll('#art .pw')];if(!ps.length)return;
   const p=ps[Math.floor(Math.random()*ps.length)];let k=+p.dataset.k;
   if(k>=BN-1){k=0}else k=Math.min(BN-1,k+1);p.dataset.k=k;const[x,y]=cellXY(k);p.style.transform=`translate(${x}px,${y}px)`;
