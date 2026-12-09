@@ -51,10 +51,12 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 .shelf .soon{border-style:dashed;background:none;color:#55555c;place-items:center;grid-template-rows:1fr;cursor:default;font-size:14px;text-align:center}
 .shelf .soon:hover{transform:none;border-color:var(--line)}
 @media(max-width:760px){.page{height:auto}.spot{grid-template-columns:1fr}.art{order:-1;min-height:0}.name{font-size:clamp(44px,14vw,72px)}}
+.sf{animation:sfill 4.2s var(--d) ease-out infinite backwards}
+@keyframes sfill{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
 .pw{transition:transform .38s cubic-bezier(.3,1.5,.5,1)}
 .pb.jump{animation:jump .38s ease-out}
 @keyframes jump{40%{transform:translateY(-12px) scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.ndl{animation:none}.play,.shelf button{transition:none}}
+@media(prefers-reduced-motion:reduce){.ndl,.sf{animation:none}.play,.shelf button{transition:none}}
 </style>
 </head>
 <body>
@@ -93,12 +95,18 @@ function riso(big){const B='#f2e9d6',K='#ff4f9a';let h=`<g>`;
   h+='</g>';
   PAWNS.forEach(([c,k],i)=>{const[x,y]=cellXY(k);h+=`<g class="pw" data-k="${k}" style="transform:translate(${x}px,${y}px)"><g class="pb"><circle r="12" fill="${c}" opacity=".18"/><circle r="8" fill="${c}"/></g></g>`});
   return`<svg viewBox="0 0 400 210" role="img" aria-label="PARTY board with pawns">${h}</svg>`}
+// SAM art: two polaroids leaning on each other above a row of five stars. On the spotlight the stars fill in one by one to 4.5.
+function samArt(big){const S='M12 1.6l3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.7l-6.5 3.6 1.5-7.2-5.4-5 7.3-.8z',Y='#ffc93c';
+  const pol=(x,y,r,o)=>`<g transform="translate(${x} ${y}) rotate(${r})" opacity="${o}"><rect x="-52" y="-60" width="104" height="120" rx="3" fill="#f2f2f4"/><rect x="-44" y="-52" width="88" height="88" fill="#16161a"/><circle cx="0" cy="-14" r="14" fill="#2c2c31"/><path d="M-30 36a30 26 0 0 1 60 0z" fill="#2c2c31"/></g>`;
+  let h=pol(160,84,-9,.55)+pol(236,80,7,1);
+  for(let i=0;i<5;i++){const a=i<4?1:.5,x=118+i*36;h+=`<g transform="translate(${x} 160) scale(1.25)"><path d="${S}" fill="#2c2c31"/><path class="${big?'sf':''}" style="--d:${i*.35}s" d="${S}" fill="${Y}"${a<1?' clip-path="url(#samh)"':''}/></g>`}
+  return`<svg viewBox="0 0 400 210" role="img" aria-label="SAM: photos and a star rating"><defs><clipPath id="samh"><rect width="12" height="24"/></clipPath></defs>${h}</svg>`}
 function hopPawns(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ps=[...document.querySelectorAll('#art .pw')];if(!ps.length)return;
   const p=ps[Math.floor(Math.random()*ps.length)];let k=+p.dataset.k;
   if(k>=BN-1){k=0}else k=Math.min(BN-1,k+1);p.dataset.k=k;const[x,y]=cellXY(k);p.style.transform=`translate(${x}px,${y}px)`;
   const b=p.querySelector('.pb');b.classList.remove('jump');void b.getBoundingClientRect();b.classList.add('jump')}
 setInterval(hopPawns,420);
-const GAMES=[{name:'Wavelength',url:'wavelength/',acc:'#ff3b6b',meta:'Party game · 2 to 4 teams · TV and laptop',desc:"Are we on the same Wavelength? Cause λ = v/f and maybe there's a chance we aren't because you don't know wtf is that.",html:'Are we on the same Wavelength? Cause <span class="eq"><i>λ</i> = <span class="frac"><i>v</i><i>f</i></span></span> and maybe there’s a chance we aren’t because you don’t know wtf is that.',art:dial},{name:'PARTY',url:'party/',acc:'#ff4f9a',meta:'Wavelength board game · 2 to 4 teams · TV and laptop',desc:"Chaotic energy meets common lounge area meets costco rotisserie chicken.",html:'Chaotic energy meets <span class="nw">common lounge area</span> meets <span class="nw">costco rotisserie chicken</span>.',art:riso}];
+const GAMES=[{name:'Wavelength',url:'wavelength/',acc:'#ff3b6b',meta:'Party game · 2 to 4 teams · TV and laptop',desc:"Are we on the same Wavelength? Cause λ = v/f and maybe there's a chance we aren't because you don't know wtf is that.",html:'Are we on the same Wavelength? Cause <span class="eq"><i>λ</i> = <span class="frac"><i>v</i><i>f</i></span></span> and maybe there’s a chance we aren’t because you don’t know wtf is that.',art:dial},{name:'PARTY',url:'party/',acc:'#ff4f9a',meta:'Wavelength board game · 2 to 4 teams · TV and laptop',desc:"Chaotic energy meets common lounge area meets costco rotisserie chicken.",html:'Chaotic energy meets <span class="nw">common lounge area</span> meets <span class="nw">costco rotisserie chicken</span>.',art:riso},{name:'SAM',url:'sam/',acc:'#ffc93c',meta:'Rating game · everyone on one team · TV',desc:"Look at the photos of Sam. Guess how many stars Mileu gave each one. It's harder than it sounds.",art:samArt}];
 const SOON=1;let cur=0;
 const $=id=>document.getElementById(id);
 function show(i){cur=i;const g=GAMES[i];$('page').style.setProperty('--acc',g.acc);$('meta').textContent=g.meta;$('name').textContent=g.name;$('desc').innerHTML=g.html||g.desc;$('play').href=g.url;$('play').setAttribute('aria-label','Play '+g.name);$('art').innerHTML=g.art(true);
