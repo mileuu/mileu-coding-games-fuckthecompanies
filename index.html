@@ -97,8 +97,8 @@ function riso(big){const B='#f2e9d6',K='#ff4f9a';let h=`<g>`;
   return`<svg viewBox="0 0 400 210" role="img" aria-label="PARTY board with pawns">${h}</svg>`}
 // SAM art: two polaroids leaning on each other above a row of five stars. On the spotlight the stars fill in one by one to 4.5.
 function samArt(big){const S='M12 1.6l3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.7l-6.5 3.6 1.5-7.2-5.4-5 7.3-.8z',Y='#ffc93c';
-  const pol=(x,y,r,o)=>`<g transform="translate(${x} ${y}) rotate(${r})" opacity="${o}"><rect x="-52" y="-60" width="104" height="120" rx="3" fill="#f2f2f4"/><rect x="-44" y="-52" width="88" height="88" fill="#16161a"/><circle cx="0" cy="-14" r="14" fill="#2c2c31"/><path d="M-30 36a30 26 0 0 1 60 0z" fill="#2c2c31"/></g>`;
-  let h=pol(160,84,-9,.55)+pol(236,80,7,1);
+  const pol=(x,y,r,o,img)=>`<g transform="translate(${x} ${y}) rotate(${r})" opacity="${o}"><rect x="-52" y="-60" width="104" height="120" rx="3" fill="#f2f2f4"/><rect x="-44" y="-52" width="88" height="88" fill="#16161a"/><image href="${img}" x="-44" y="-52" width="88" height="88" preserveAspectRatio="xMidYMid slice"/></g>`;
+  let h=pol(160,84,-9,.8,'sam/art/a.jpg')+pol(236,80,7,1,'sam/art/b.jpg');
   for(let i=0;i<5;i++){const a=i<4?1:.5,x=118+i*36;h+=`<g transform="translate(${x} 160) scale(1.25)"><path d="${S}" fill="#2c2c31"/><path class="${big?'sf':''}" style="--d:${i*.35}s" d="${S}" fill="${Y}"${a<1?' clip-path="url(#samh)"':''}/></g>`}
   return`<svg viewBox="0 0 400 210" role="img" aria-label="SAM: photos and a star rating"><defs><clipPath id="samh"><rect width="12" height="24"/></clipPath></defs>${h}</svg>`}
 function hopPawns(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ps=[...document.querySelectorAll('#art .pw')];if(!ps.length)return;
