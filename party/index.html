@@ -841,17 +841,18 @@ function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSe
    price-products.json: 500 products as [name, euros, band, photo, page, shop, detail, source]. Prices come from each shop's own site (Dec 2026); other currencies converted at the ECB rate. */
 const PDN=5;
 let pdPool=null;
-async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json?v=3',{cache:'no-cache'})).json()}catch(e){pdPool=null}return pdPool}
-/* Picking a round: one product per price band, every product from a different shop, shops seen recently are avoided,
-   and the shop is drawn first (then a product from it) so big shops don't show up more often than small ones. */
-function pdPick(pool){const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};let seen=ls('wl.pdseen','[]'),recent=ls('wl.pdshops','[]');let S=new Set(seen);
+async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json?v=5',{cache:'no-cache'})).json()}catch(e){pdPool=null}return pdPool}
+/* Picking a round: one product per price band, each from a different kind of thing (snacks, toys, tech, drinks… or a different shop),
+   kinds seen recently are avoided, and the kind is drawn first so big categories don't show up more often than small ones. */
+function pdPick(pool){const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};let seen=ls('wl.pdseen','[]'),recent=ls('wl.pdkinds','[]');let S=new Set(seen);
+  const K=p=>p[8]||p[5];
   const by=[0,1,2,3,4].map(b=>pool.filter(p=>p[2]===b));if(by.some(l=>l.every(p=>S.has(p[4])))){seen=[];S=new Set()}
   const bands=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(rand()*(i+1));[bands[i],bands[j]]=[bands[j],bands[i]]}
   const used=new Set(),R=new Set(recent);
-  const items=bands.map(b=>{let fr=by[b].filter(p=>!S.has(p[4])&&!used.has(p[5]));if(!fr.length)fr=by[b].filter(p=>!S.has(p[4]));
-    const fresh=fr.filter(p=>!R.has(p[5])),list=fresh.length?fresh:fr,shops=[...new Set(list.map(p=>p[5]))],sh=shops[Math.floor(rand()*shops.length)],opts=list.filter(p=>p[5]===sh),p=opts[Math.floor(rand()*opts.length)];
-    used.add(p[5]);seen.push(p[4]);recent.push(p[5]);return{n:p[0],p:p[1],img:p[3],url:p[4],shop:p[5]||'',note:p[6]||'',src:p[7]||''}});
-  try{localStorage.setItem('wl.pdseen',JSON.stringify(seen.slice(-480)));localStorage.setItem('wl.pdshops',JSON.stringify(recent.slice(-30)))}catch(e){}return items}
+  const items=bands.map(b=>{let fr=by[b].filter(p=>!S.has(p[4])&&!used.has(K(p)));if(!fr.length)fr=by[b].filter(p=>!S.has(p[4]));
+    const fresh=fr.filter(p=>!R.has(K(p))),list=fresh.length?fresh:fr,ks=[...new Set(list.map(K))],k=ks[Math.floor(rand()*ks.length)],opts=list.filter(p=>K(p)===k),p=opts[Math.floor(rand()*opts.length)];
+    used.add(K(p));seen.push(p[4]);recent.push(K(p));return{n:p[0],p:p[1],img:p[3],url:p[4],shop:p[5]||'',note:p[6]||'',src:p[7]||''}});
+  try{localStorage.setItem('wl.pdseen',JSON.stringify(seen.slice(-480)));localStorage.setItem('wl.pdkinds',JSON.stringify(recent.slice(-12)))}catch(e){}return items}
 function priceStart(){const x=st.mq[0];st.mg={type:'price',team:x.i,tile:x.k,n:PDN,qi:0,items:null,step:'intro',ans:{},turn:0,wins:st.teams.map(()=>0),res:[],cur:null};st.phase='mg';render();pdFill()}
 function pdFill(){const m=st.mg;pdLoad().then(pool=>{if(st.mg!==m)return;if(pool){if(!m.items)m.items=pdPick(pool);m.err=false;m.items.forEach(it=>{const im=new Image();im.src=it.img})}else m.err=true;render()})}
 const pdOrd=m=>{const N=st.teams.length,a=(m.team+m.qi)%N;return st.teams.map((_,j)=>(a+j)%N)};
