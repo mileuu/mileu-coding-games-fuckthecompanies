@@ -223,7 +223,7 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 .pdchips{display:flex;flex-wrap:wrap;gap:8px}.pdc{border-radius:6px;padding:6px 12px;font:700 clamp(14px,1.15vw,18px)/1.2 Inter,sans-serif}
 .pdc i{font-style:normal;font-weight:600;opacity:.8}.pdc.win{box-shadow:0 0 0 3px #ffd400}
 .pdc.wait{border:2px dashed var(--c);color:var(--c);opacity:.6}.pdc.now{border:2px solid var(--c);color:var(--c)}
-.pdsrc{color:#a59d8c;font-size:14px}.pdsrc a{color:#d8cfbd}
+.pdsrc{color:#a59d8c;font-size:14px}.pdshop{color:#d8cfbd;font:600 clamp(15px,1.25vw,19px)/1.3 Inter,sans-serif;margin-top:-6px}.pdshop span{color:#ffd400}.pdsrc a{color:#d8cfbd}
 .pdr svg{width:100%;height:auto;display:block;overflow:visible;outline:none}.pdr.pick{cursor:pointer;touch-action:none}
 .pda{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;min-height:58px}
 .pda .btn{background:#ffd400;color:#3a2a00;box-shadow:none;border-radius:10px;min-height:56px;padding:0 34px;font:800 20px/1 Inter,sans-serif}.pda .btn:hover{background:#ffe24d;color:#3a2a00;box-shadow:none}.pda .btn.off{opacity:.45}
@@ -232,7 +232,7 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 .pdin input{background:none;border:0;color:#f4ecdc;font:inherit;width:140px;outline:none;padding:10px 2px;font-variant-numeric:tabular-nums}.pdin:focus-within{border-color:#ffd400}
 .pdmsg{display:grid;place-content:center;justify-items:center;gap:20px;text-align:left;min-height:0}
 .pdlogo{font:800 clamp(56px,7vw,110px)/.9 'Space Grotesk',Inter,sans-serif;letter-spacing:-.05em;background:#ffd400;color:#c4121a;padding:8px 26px 14px;border-radius:8px;transform:rotate(-2deg);box-shadow:0 8px 0 #a88c00}.pdlogo span{color:#151412}
-.pdrules{margin:0;padding-left:1.3em;display:grid;gap:8px;font-size:clamp(16px,1.35vw,20px);max-width:720px;color:#d8cfbd}.pdrules b{color:#fff}
+.pdrules{display:grid;gap:10px;text-align:center;}.pdrules p{margin:0}.pdrules{font-size:clamp(16px,1.35vw,20px);max-width:720px;color:#d8cfbd}.pdrules b{color:#fff}
 .pdtot{display:grid;gap:10px;min-width:min(440px,90%)}.pdtot div{display:flex;justify-content:space-between;gap:20px;font:700 clamp(18px,1.8vw,26px)/1.2 Inter,sans-serif;border-bottom:1px solid #2e2b26;padding-bottom:8px}
 @media(prefers-reduced-motion:reduce){.pdtag.drop,.pdph img{animation:none}}
 /* card-pick and clue steps: the dial is hidden, only this step sits in the middle; scoreboard and board stay */
@@ -838,14 +838,14 @@ function qNext(){const m=st.mg;if(m.qi<m.qs.length-1){m.qi++;m.step='answer';qSe
    5 products, one from each price band (under 5, 5-30, 30-100, 100-400, 400-1000 euros), in random order.
    Teams guess in turn and everyone sees every guess. The team that goes first rotates each product.
    Closest guess wins the product (ties: all tied teams win it). After 5 products the team with the most wins gets +2; a tie gives nothing.
-   Prices and photos come from price-products.json: 500 IKEA Ireland products with the official price read from ikea.com/ie. */
-const PDN=5,PD_SRC='IKEA Ireland, official price on ikea.com/ie (checked Dec 2026)';
+   price-products.json: 500 products as [name, euros, band, photo, page, shop, detail, source]. Prices come from each shop's own site (Dec 2026); other currencies converted at the ECB rate. */
+const PDN=5;
 let pdPool=null;
-async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json',{cache:'force-cache'})).json()}catch(e){pdPool=null}return pdPool}
+async function pdLoad(){if(pdPool)return pdPool;try{pdPool=await (await fetch('price-products.json?v=2',{cache:'no-cache'})).json()}catch(e){pdPool=null}return pdPool}
 function pdPick(pool){let seen=[];try{seen=JSON.parse(localStorage.getItem('wl.pdseen')||'[]')}catch(e){}let S=new Set(seen);
   const by=[0,1,2,3,4].map(b=>pool.filter(p=>p[2]===b));if(by.some(l=>l.every(p=>S.has(p[4])))){seen=[];S=new Set()}
   const bands=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(rand()*(i+1));[bands[i],bands[j]]=[bands[j],bands[i]]}
-  const items=bands.map(b=>{const fr=by[b].filter(p=>!S.has(p[4])),p=fr[Math.floor(rand()*fr.length)];seen.push(p[4]);return{n:p[0],p:p[1],img:p[3],url:p[4]}});
+  const items=bands.map(b=>{const fr=by[b].filter(p=>!S.has(p[4])),p=fr[Math.floor(rand()*fr.length)];seen.push(p[4]);return{n:p[0],p:p[1],img:p[3],url:p[4],shop:p[5]||'',note:p[6]||'',src:p[7]||''}});
   try{localStorage.setItem('wl.pdseen',JSON.stringify(seen.slice(-480)))}catch(e){}return items}
 function priceStart(){const x=st.mq[0];st.mg={type:'price',team:x.i,tile:x.k,n:PDN,qi:0,items:null,step:'intro',ans:{},turn:0,wins:st.teams.map(()=>0),res:[],cur:null};st.phase='mg';render();pdFill()}
 function pdFill(){const m=st.mg;pdLoad().then(pool=>{if(st.mg!==m)return;if(pool){if(!m.items)m.items=pdPick(pool);m.err=false;m.items.forEach(it=>{const im=new Image();im.src=it.img})}else m.err=true;render()})}
@@ -880,8 +880,7 @@ function pdNext(){const m=st.mg;if(m.qi<m.n-1){m.qi++;m.ans={};m.turn=0;m.cur=nu
   if(m.award>=0){st.teams[m.award].s+=2;setTimeout(hop,HOP_DELAY)}m.step='end';render()}
 function priceStage(S){const m=st.mg,skip='<button class="small-link" id="qSkip" type="button">skip mini-game</button>';
   if(m.step==='intro'){S.innerHTML=`<div class="pdmsg"><div class="pdlogo">price<span>drop</span></div>
-    <ol class="pdrules"><li><b>5 products</b>, one at a time, from €0 up to €1000.</li><li>Teams take turns guessing the price. <b>Everyone sees every guess.</b> The team that goes first changes every product.</li><li>The <b>closest guess wins</b> the product.</li><li>After 5 products, the team with the <b>most wins gets +2</b>. A tie gets nothing.</li></ol>
-    <div class="pdsrc">All prices: ${esc(PD_SRC)}.</div></div>
+    <div class="pdrules"><p>5 products, one at a time, from €0 up to €1000.</p><p>Teams take turns guessing the price.</p><p>After 5 products, the team with the most wins gets +2. A tie gets nothing.</p></div></div>
     <div></div><div class="pda">${m.err?'<span style="color:#ff6a5a">Couldn\'t load the product list.</span><button class="btn" id="pdRetry" type="button">Try again</button>':`<button class="btn" id="pdGo" type="button"${m.items?'':' disabled'}>${m.items?'Start':'Loading products…'}</button>`}${skip}</div>`;return}
   if(m.step==='end'){const mx=Math.max(...m.wins);S.innerHTML=`<div class="pdmsg"><div class="pdlogo">price<span>drop</span></div><div class="pdtot">${st.teams.map((t,i)=>`<div><span style="color:${C(i)}">${esc(t.n)}</span><span>${m.wins[i]} of ${m.n}${m.wins[i]===mx&&m.award===i?' · +2':''}</span></div>`).join('')}</div>
     <p class="pdk">${m.award>=0?`${esc(st.teams[m.award].n)} guessed best and gets +2.`:'Tie at the top. Nobody gets the +2.'}</p></div><div></div><div class="pda"><button class="btn" id="qDone" type="button">Back to the board</button></div>`;return}
@@ -893,9 +892,9 @@ function priceStage(S){const m=st.mg,skip='<button class="small-link" id="qSkip"
   else if(m.step==='locked')acts=`<button class="btn" id="pdReveal" type="button">Drop the price</button>`;
   else acts=`<span class="pdwho" style="color:#f4ecdc">${w.length>1?'Tie: '+w.map(k=>esc(st.teams[k].n)).join(' and ')+' both win it':esc(st.teams[w[0]].n)+' wins this one'}</span><button class="btn" id="pdNext" type="button">${m.qi<m.n-1?'Next product':'Final result'}</button>`;
   S.innerHTML=`<div class="pdtop"><div class="pdph"><img data-src="${esc(it.img)}" src="${esc(it.img)}" alt="${esc(it.n)}"></div>
-    <div class="pdinfo"><div class="pdk">Product ${m.qi+1} of ${m.n}</div><div class="pdn">${esc(it.n)}</div>
+    <div class="pdinfo"><div class="pdk">Product ${m.qi+1} of ${m.n}</div><div class="pdn">${esc(it.n)}</div><div class="pdshop">${esc(it.shop)}${it.note?` · <span>${esc(it.note)}</span>`:''}</div>
       <div class="pdtag${show?' drop':''}"><small>Price</small><b>${show?eur(it.p):'€ ?,??'}</b></div>
-      <div class="pdchips">${chips}</div>${show?`<div class="pdsrc">Source: ${esc(PD_SRC)} · <a href="${esc(it.url)}" target="_blank" rel="noopener">see the product</a></div>`:''}</div></div>
+      <div class="pdchips">${chips}</div>${show?`<div class="pdsrc">Source: ${esc(it.src)} · <a href="${esc(it.url)}" target="_blank" rel="noopener">see the product</a></div>`:''}</div></div>
     <div class="pdr${m.step==='guess'?' pick':''}">${pdRuler(m,show,m.step==='guess'?{v:m.cur,c:C(ti)}:null)}</div><div class="pda">${acts}</div>`;
   const nw=S.querySelector('.pdph img');if(old&&nw&&old.dataset.src===nw.dataset.src)nw.replaceWith(old);
   if(m.step==='guess')pdBind(S)}
