@@ -591,7 +591,11 @@ function track(sv,drop){
   sv.innerHTML=h+'</g>';
 }
 // A mini-game tile fires once per game: the first team to reach it plays it, then it turns grey for everyone.
-function miniHits(pts){const ev=st.every||7,out=[],used=new Set(st.used||[]);st.teams.forEach((t,i)=>{const nw=Math.min(t.s,st.goal),old=Math.min(t.s-pts[i],st.goal);for(let k=old+1;k<=nw;k++)if(k<st.goal&&k%ev===0&&!used.has(k)){used.add(k);out.push({i,k})}});st.used=[...used];return out}
+/* Tiles every N steps start a mini-game, once per tile. If several teams cross the same tile in the same round,
+   they all "reached" it: one of them is picked at random (not announced) to be the hitting team. */
+function miniHits(pts){const ev=st.every||7,used=new Set(st.used||[]),by=new Map();st.teams.forEach((t,i)=>{const nw=Math.min(t.s,st.goal),old=Math.min(t.s-pts[i],st.goal);for(let k=old+1;k<=nw;k++)if(k<st.goal&&k%ev===0&&!used.has(k)){if(!by.has(k))by.set(k,[]);by.get(k).push(i)}});
+  const out=[...by.keys()].sort((a,b)=>a-b).map(k=>{used.add(k);const w=by.get(k);return{i:w[Math.floor(rand()*w.length)],k,all:w.length>1?w:null}});st.used=[...used];return out}
+const hitWho=x=>x.all?(x.all.length===st.teams.length?(x.all.length===2?'Both teams':'All teams'):x.all.map(i=>esc(st.teams[i].n)).join(' and ')):null;
 const trkRO=new ResizeObserver(()=>track());trkRO.observe($('trk'));
 document.addEventListener('input',e=>{if(e.target.id==='goal'){const g=parseInt(e.target.value,10);if(g>0){st.goal=g;track()}}});
 function scores(){
@@ -667,7 +671,7 @@ function writeDonePop(){if(!popOpen())return;const d=pop.document;d.open();d.wri
 function startGuessing(){st.phase='guess';st.pos=.5;st.gHere=false;if(st.guessPop){if(ensurePop()){render();writeGuessPop();return}st.gHere=true;st.popFail=true}render()}
 function doLock(){st.guesses[st.order[st.turn]]=st.pos;st.turn++;st.pos=.5;if(st.turn>=st.order.length){const pts=st.guesses.map(g=>score(g,st.target));pts.forEach((p,i)=>st.teams[i].s+=p);st.minis=miniHits(pts);st.mq=st.minis.slice();st.wq=st.minis.length>0;setTimeout(hop,HOP_DELAY);const ds=st.guesses.map(g=>Math.abs(g-st.target)),mn=Math.min(...ds);const best=ds.filter(d=>d===mn).length===1?ds.indexOf(mn):null;st.last={pts,best};st.phase='reveal';render();const mxp=Math.max(...pts);if(mxp===3)fireworks(st.teams.map((t,i)=>pts[i]===3?C(i):null).filter(Boolean));else if(mxp>0)confetti(st.teams.map((t,i)=>pts[i]===mxp?C(i):null).filter(Boolean));return}render();if(gRemote())writeGuessPop()}
 function setMode(m){document.documentElement.dataset.mode=m;LS.set('pmode',m);const b=$('modeBtn');if(b){b.textContent=m==='dark'?'☀':'☾';b.setAttribute('aria-label',m==='dark'?'Light mode':'Dark mode');b.title=b.getAttribute('aria-label')}track();draw()}
-function stamp(m){const el=document.createElement('div');el.className='stamp';el.innerHTML=`<b>mini-game!</b><span>${m.map(x=>esc(st.teams[x.i].n)+' hit '+x.k).join(' · ')}</span>`;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
+function stamp(m){const el=document.createElement('div');el.className='stamp';el.innerHTML=`<b>mini-game!</b><span>${m.map(x=>(hitWho(x)||esc(st.teams[x.i].n))+' hit '+x.k).join(' · ')}</span>`;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
 /* ---------- Mini-game 1: quiz ----------
    The team that hit the tile writes one multiple-choice question per player, one player at a time, on the laptop.
    Then every question is shown on the TV and each team answers secretly on the laptop (the writer sits out for their own team).
@@ -711,7 +715,7 @@ function openWheel(){if(document.querySelector('.wheelpop')||!(st.mq||[]).length
   const el=document.createElement('div');el.className='wheelpop';el.innerHTML=`<div class="wp" role="dialog" aria-label="Mini-game wheel"><div class="wpk">side B · track ${st.mq[0].k}</div><div class="wpt">mini-game!</div>
     <svg viewBox="0 0 400 400" class="rec" aria-hidden="true"><circle cx="200" cy="200" r="194" fill="#050507"/><g id="recG" style="transform-origin:200px 200px">${g}</g>
     <circle cx="360" cy="44" r="20" fill="#2a2a35" stroke="#c9c9d6" stroke-width="3"/><circle cx="360" cy="44" r="7" fill="#c9c9d6"/><path d="M360 44L338 168L${f(tx+8)} ${f(ty-10)}" fill="none" stroke="#c9c9d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="${f(tx-6)}" y="${f(ty-16)}" width="24" height="16" rx="3" fill="#ff5fa8" transform="rotate(-35 ${f(tx+6)} ${f(ty-8)})"/></svg>
-    <div class="wpn" id="wpn">${tag(st.mq[0].i)} hit tile ${st.mq[0].k}</div><button class="btn big" id="wpSpin" type="button">Spin the record</button><button class="btn" id="wpGo" type="button" hidden>Play</button></div>`;
+    <div class="wpn" id="wpn">${hitWho(st.mq[0])?hitWho(st.mq[0])+' reached':tag(st.mq[0].i)+' hit'} tile ${st.mq[0].k}</div><button class="btn big" id="wpSpin" type="button">Spin the record</button><button class="btn" id="wpGo" type="button" hidden>Play</button></div>`;
   document.body.appendChild(el);el.querySelector('#wpSpin').focus()}
 function spinWheel(){const el=document.querySelector('.wheelpop');if(!el||el.dataset.spun)return;el.dataset.spun=1;const {n,seg,P}=WSPIN,wp=el.querySelector('.wp');
   el.querySelector('#wpSpin').hidden=true;el.querySelector('.wpt').textContent='spinning…';
@@ -719,6 +723,9 @@ function spinWheel(){const el=document.querySelector('.wheelpop');if(!el||el.dat
     rot=360*(14+Math.floor(rand()*6))+P-((pick+.5)*seg)+jit,G=el.querySelector('#recG'),slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
   G.style.transition=slow?'none':'transform 9s cubic-bezier(.06,.8,.12,1)';if(!slow){wp.classList.add('spinning');setTimeout(()=>wp.classList.remove('spinning'),6200)}requestAnimationFrame(()=>requestAnimationFrame(()=>{G.style.transform=`rotate(${rot}deg)`}));
   setTimeout(()=>{const nm=MGS[pick].name;el.dataset.mg=MGS[pick].id;el.querySelector('.wpt').textContent='now playing';el.querySelector('#wpn').innerHTML=`<b class="wpg">${nm}</b>`;const b=el.querySelector('#wpGo');b.hidden=false;b.textContent=`Play ${nm}`;b.focus()},slow?300:9300)}
+/* Who guesses first in a mini-game: the team that hit the tile has a small edge. On the 1st, 3rd, 5th... photo/product/question
+   the other team(s) go first and the hitting team goes last; on the 2nd, 4th... the hitting team goes first. */
+function mgOrd(team,qi){const N=st.teams.length,a=qi%2?team:(team+1)%N;return st.teams.map((_,j)=>(a+j)%N)}
 function startMg(type){if(type==='snip'){snipStart();return}if(type==='price'){priceStart();return}const x=st.mq[0],t=st.teams[x.i];st.mg={type:type||'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';render()}
 /* ---------- Mini-game 2: snip snip ----------
    A random photo from Wikimedia Commons: a random year 1930-2026 is picked first (so old years come up as often as new ones),
@@ -751,10 +758,10 @@ async function snipFetch(){const pool=await snipPool();
   return null}
 function snipLoad(i){const m=st.mg;m.photos[i]={loading:true};snipFetch().then(P=>{if(st.mg!==m)return;m.photos[i]=P||{err:true};
   if(P){const im=new Image();im.onerror=()=>{if(st.mg===m&&m.photos[i]===P&&!P.ans&&!(i===m.qi&&m.step==='locked')){if(i===m.qi)m.step='load';snipLoad(i)}};im.src=P.src}if(i===m.qi&&m.step==='load'&&P){m.step='guess';m.turn=0;m.ans={};m.pass=false}if(i===m.qi){render();writeSnip()}else save()})}
-function snipStart(){const x=st.mq[0],N=st.teams.length;st.mg={type:'snip',team:x.i,tile:x.k,n:SN,qi:0,photos:[],step:'intro',ans:{},order:st.teams.map((_,j)=>(x.i+j)%N),turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';
+function snipStart(){const x=st.mq[0],N=st.teams.length;st.mg={type:'snip',team:x.i,tile:x.k,n:SN,qi:0,photos:[],step:'intro',ans:{},order:mgOrd(x.i,0),turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';
   for(let i=0;i<SN;i++)snipLoad(i);render()}
 const snReady=()=>{const P=st.mg.photos[st.mg.qi];return!!(P&&P.src)};
-function snipGo(){const m=st.mg;m.step=snReady()?'guess':'load';m.turn=0;m.ans={};m.pass=false;m.cur=1978;if(m.step==='load')snipLoad(m.qi);render();writeSnip()}
+function snipGo(){const m=st.mg;m.order=mgOrd(m.team,m.qi);m.step=snReady()?'guess':'load';m.turn=0;m.ans={};m.pass=false;m.cur=1978;if(m.step==='load')snipLoad(m.qi);render();writeSnip()}
 function snipOther(){const m=st.mg;m.step='load';snipLoad(m.qi);render();writeSnip()}
 function snipReveal(){const m=st.mg,P=m.photos[m.qi],ds=m.order.map(k=>Math.abs(m.ans[k]-P.year)),mn=Math.min(...ds),pts={};
   if(mn===0)m.order.forEach((k,j)=>{if(ds[j]===0)pts[k]=3});else{const w=m.order.filter((k,j)=>ds[j]===mn);if(w.length<m.order.length)w.forEach(k=>pts[k]=1)}
@@ -811,7 +818,7 @@ function snipStage(S){const m=st.mg,P=m.photos[m.qi],ok=P&&P.src,skip='<button c
   S.innerHTML=`<div class="snph">${ph}</div><div class="snr${picking?' pick':''}">${['guess','locked','show'].includes(m.step)&&!picking?snRuler(P,m.step==='show'):''}</div><div class="sna">${acts}</div>`;
   if(picking)snPick(S.querySelector('.snr'),m.cur,C(m.order[m.turn]),n=>{m.cur=n;const b=$('snLock');if(b)b.textContent='Lock in '+n});
   const nw=S.querySelector('img.snimg');if(old&&nw&&old.dataset.src===nw.dataset.src)nw.replaceWith(old)}
-function qSetupQ(){const m=st.mg;m.order=st.teams.map((_,i)=>i).filter(i=>i!==m.team||m.n>1);m.turn=0;m.ans={};m.pass=false}
+function qSetupQ(){const m=st.mg;m.order=mgOrd(m.team,m.qi).filter(i=>i!==m.team||m.n>1);m.turn=0;m.ans={};m.pass=false}
 function writeQuiz(){const m=st.mg;if(!m)return;const T=m.team;
   if(m.step==='write'){const j=m.qs.length;
     if(m.pass){qWrite('Pass the laptop',`<div class="c"><h1>Question ${j} saved.</h1><p>Pass the laptop to the next player of ${chip(T)}</p><button id="go">I'm player ${j+1}, show me the form</button></div>`,d=>{d.getElementById('go').onclick=()=>{m.pass=false;save();writeQuiz()}});return}
@@ -868,7 +875,7 @@ function pdPick(pool){const M=pdMem(),used=[],noS=new Set(),items=[];const sb=ra
   pdSave(M);return items}
 function priceStart(){const x=st.mq[0];st.mg={type:'price',team:x.i,tile:x.k,n:PDN,qi:0,items:null,step:'intro',ans:{},turn:0,wins:st.teams.map(()=>0),res:[],cur:null};st.phase='mg';render();pdFill()}
 function pdFill(){const m=st.mg;pdLoad().then(pool=>{if(st.mg!==m)return;if(pool){if(!m.items)m.items=pdPick(pool);m.err=false;m.items.forEach(it=>{const im=new Image();im.src=it.img})}else m.err=true;render()})}
-const pdOrd=m=>{const N=st.teams.length,a=(m.team+m.qi)%N;return st.teams.map((_,j)=>(a+j)%N)};
+const pdOrd=m=>mgOrd(m.team,m.qi);
 const eur=v=>'€'+(Math.round(v*100)/100).toFixed(2).replace('.',',');
 /* The ruler is stretched: 0-1, 1-10, 10-100 and 100-1000 euros each take a quarter, so cheap and expensive things are equally easy to aim at. */
 const pdT=p=>p<=1?p*.25:.25+.25*Math.log10(Math.min(1000,p)),pdP=t=>t<=.25?t/.25:Math.pow(10,(t-.25)/.25);
@@ -911,8 +918,8 @@ function priceStage(S){const m=st.mg,skip='<button class="small-link" id="qSkip"
   const old=S.querySelector('.pdph img');let acts='';
   if(m.step==='guess')acts=`<span class="pdwho" style="color:${C(ti)}">${esc(st.teams[ti].n)}, your guess</span><label class="pdin">€<input id="pdIn" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Price in euros" value="${m.cur==null?'':m.cur.toFixed(2).replace('.',',')}"></label><button class="btn${m.cur==null?' off':''}" id="pdLock" type="button">${m.cur==null?'Pick a price':'Lock in '+eur(m.cur)}</button>`+(m.qi===0&&m.turn===0?skip:'');
   else if(m.step==='locked')acts=`<button class="btn" id="pdReveal" type="button">Drop the price</button>`;
-  if(st.practice&&m.step!=='show')acts+=`<button class="small-link" id="pdSkip" type="button">Next product</button>`;
   else acts=`<span class="pdwho" style="color:#f4ecdc">${w.length>1?'Tie: '+w.map(k=>esc(st.teams[k].n)).join(' and ')+' both win it':esc(st.teams[w[0]].n)+' wins this one'}</span><button class="btn" id="pdNext" type="button">${m.qi<m.n-1?'Next product':'Final result'}</button>`;
+  if(st.practice&&m.step!=='show')acts+=`<button class="small-link" id="pdSkip" type="button">Next product</button>`;
   S.innerHTML=`<div class="pdtop"><div class="pdph"><img data-src="${esc(it.img)}" src="${esc(it.img)}" alt="${esc(it.n)}"></div>
     <div class="pdinfo"><div class="pdk">Product ${m.qi+1} of ${m.n}</div><div class="pdn">${esc(it.n)}</div><div class="pdshop">${esc(it.shop)}${it.note?` · <span>${esc(it.note)}</span>`:''}</div>
       <div class="pdtag${show?' drop':''}"><small>Price</small><b>${show?eur(it.p):'€ ?,??'}</b></div>
