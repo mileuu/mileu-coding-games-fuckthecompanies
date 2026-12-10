@@ -696,6 +696,8 @@ let qFrame=null;
 function qDoc(){const m=st.mg;if(!m)return null;if(m.here){if(!qFrame){qFrame=document.createElement('div');qFrame.className='qhere';qFrame.innerHTML='<iframe title="Quiz input"></iframe>';document.body.appendChild(qFrame)}return qFrame.querySelector('iframe').contentDocument}
   if(qFrame){qFrame.remove();qFrame=null}return popOpen()?pop.document:null}
 function qWrite(title,body,bind,css){remoteSig='';const d=qDoc();if(!d)return;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${css||QCSS}</style></head><body><main>${body}</main></body></html>`);d.close();if(bind)bind(d);const f=d.querySelector('textarea,.ans button,button');if(f)try{f.focus()}catch(e){}}
+/* When answering moves back to the TV, the laptop window (if open) stops showing a form. */
+function popTV(){if(!popOpen())return;if(remoteOn()){remoteSig='';syncRemote();return}const d=pop.document;d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Look at the TV</title><style>${SCSS}</style></head><body><main><div class="c"><h1>Look at the big screen.</h1></div></main></body></html>`);d.close()}
 const chip=i=>`<span class="t" style="background:${C(i)};color:${ON(C(i))}">${esc(st.teams[i].n)}</span>`;
 /* ---------- Mini-game picker: the lounge record ----------
    A record spins and the tonearm lands on one slice. There is one equal slice per mini-game (1 game = the whole record,
@@ -726,7 +728,7 @@ function spinWheel(){const el=document.querySelector('.wheelpop');if(!el||el.dat
 /* Who guesses first in a mini-game: the team that hit the tile has a small edge. On the 1st, 3rd, 5th... photo/product/question
    the other team(s) go first and the hitting team goes last; on the 2nd, 4th... the hitting team goes first. */
 function mgOrd(team,qi){const N=st.teams.length,a=qi%2?team:(team+1)%N;return st.teams.map((_,j)=>(a+j)%N)}
-function startMg(type){if(type==='snip'){snipStart();return}if(type==='price'){priceStart();return}const x=st.mq[0],t=st.teams[x.i];st.mg={type:type||'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';render()}
+function startMg(type){if(type==='snip'){snipStart();return}if(type==='price'){priceStart();return}const x=st.mq[0],t=st.teams[x.i];st.mg={type:type||'quiz',team:x.i,tile:x.k,n:Math.max(1,t.p||2),qs:[],step:'intro',qi:0,ans:{},order:[],turn:0,right:st.teams.map(()=>0),pass:false,here:false};st.phase='mg';/* the quiz uses the laptop window: open it right away when this follows a click (browsers block pop-ups otherwise) */if(!(navigator.userActivation&&!navigator.userActivation.isActive)&&!ensurePop())st.mg.popFail=true;render();popTV()}
 /* ---------- Mini-game 2: snip snip ----------
    A random photo from Wikimedia Commons: a random year 1930-2026 is picked first (so old years come up as often as new ones),
    then a random photo filed under "<year> photographs". The year comes from the photo's recorded date taken.
@@ -804,13 +806,13 @@ function snPick(host,v,c,onSet){const draw=()=>{host.innerHTML=snRuler(null,fals
 function snipStage(S){const m=st.mg,P=m.photos[m.qi],ok=P&&P.src,skip='<button class="small-link" id="qSkip" type="button">skip mini-game</button>';let ph='',acts='';
   const dots=`<div class="sndots">${m.order.map((k,j)=>`<i style="--c:${C(k)}" class="${m.ans[k]!=null&&(m.step!=='guess'||j<m.turn)?'on':''}"></i>`).join('')}</div>`;
   if(m.step==='intro'){ph=`<div class="snmsg"><b>snip snip</b><span>When was the photo taken? ${m.n} photos · closest +1 · exact year +3</span></div>`;
-    acts=`${m.popFail?'<span style="color:#ff6a5a">Pop-up blocked. Allow pop-ups, or guess on this screen while the others look away.</span>':''}<button class="btn" id="snOpen" type="button">${popOpen()?'Start':'Open laptop window'}</button><button class="btn sec" id="snHere" type="button">Guess on this screen</button>${skip}`}
+    acts=`${m.popFail?'<span style="color:#ff6a5a">Pop-up blocked. Allow pop-ups to use the laptop, or just start here.</span>':''}<button class="btn" id="snHere" type="button">Start</button><button class="btn sec" id="snOpen" type="button">Guess on the laptop</button>${skip}`}
   else if(m.step==='load'){ph=P&&P.err?`<div class="snmsg"><span>Couldn't reach the photo archive.</span></div>`:`<div class="snmsg"><span>Finding a photo…</span></div>`;acts=P&&P.err?`<button class="btn" id="snRetry" type="button">Try again</button>${skip}`:skip}
   else if(m.step==='end'){ph=`<div class="snmsg"><b>snip snip</b><div class="sntot">${st.teams.map((t,i)=>`<div><span style="color:${C(i)}">${esc(t.n)}</span><span>+${m.right[i]}</span></div>`).join('')}</div></div>`;acts=`<button class="btn" id="qDone" type="button">Back to the board</button>`}
   else{ph=ok?`<img class="snimg" data-src="${esc(P.src)}" src="${esc(P.src)}" alt="Photo to date">`:'';
     const off=!m.here&&!popOpen(),ti=m.order[m.turn];
-    if(m.step==='guess'&&m.here){m.cur=m.cur||1978;acts=dots+`<span class="sntm" style="color:${C(ti)}">${esc(st.teams[ti].n)}</span><button class="btn" id="snLock" type="button">Lock in ${m.cur}</button>`+(m.turn===0?'<button class="small-link" id="snOther" type="button">another photo</button>':'')+skip}
-    else if(m.step==='guess')acts=dots+(off?`<button class="btn" id="snOpen" type="button">Reopen laptop window</button>`:'')+(m.turn===0&&!m.pass?'<button class="small-link" id="snOther" type="button">another photo</button>':'')+skip;
+    if(m.step==='guess'&&m.here){m.cur=m.cur||1978;acts=dots+`<span class="sntm" style="color:${C(ti)}">${esc(st.teams[ti].n)}</span><button class="btn" id="snLock" type="button">Lock in ${m.cur}</button>`+(m.turn===0?'<button class="small-link" id="snOther" type="button">another photo</button>':'')+(m.popFail?'<span style="color:#ff6a5a">Pop-up blocked. Allow pop-ups to use the laptop.</span>':'<button class="small-link" id="snLap" type="button">use the laptop</button>')+skip}
+    else if(m.step==='guess')acts=dots+`<span class="sntm" style="color:${C(ti)}">${esc(st.teams[ti].n)} · on the laptop</span><button class="btn" id="snToHere" type="button">Guess on this screen</button>`+(off?`<button class="btn sec" id="snLap" type="button">Reopen laptop window</button>`:'')+(m.turn===0&&!m.pass?'<button class="small-link" id="snOther" type="button">another photo</button>':'')+skip;
     else if(m.step==='locked')acts=dots+'<button class="btn" id="snReveal" type="button">Reveal the year</button>';
     else if(m.step==='show'){const pts=P.pts||{},ks=Object.keys(pts);acts=`<div class="cap">${esc(P.title||'')}</div>`+(ks.length?ks.map(k=>`<span class="tag" style="--o:${ON(C(+k))};--c:${C(+k)}">${esc(st.teams[k].n)} +${pts[k]}${pts[k]===3?' · exact':''}</span>`).join(''):'<span style="color:#8a8a90">Everyone equally close. No points.</span>')+`<button class="btn" id="snNext" type="button">${m.qi<m.n-1?'Next photo':'Finish'}</button>`}}
   const old=S.querySelector('img.snimg');
@@ -873,7 +875,7 @@ function pdPick(pool){const M=pdMem(),used=[],noS=new Set(),items=[];const sb=ra
   for(const b of [4,3,2,1,0]){const it=pdOne(pool,M,b,used,noS,b===sb);used.push(it.k);noS.add(it.shop);items.push(it)}
   for(let i=4;i>0;i--){const j=Math.floor(rand()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
   pdSave(M);return items}
-function priceStart(){const x=st.mq[0];st.mg={type:'price',team:x.i,tile:x.k,n:PDN,qi:0,items:null,step:'intro',ans:{},turn:0,wins:st.teams.map(()=>0),res:[],cur:null};st.phase='mg';render();pdFill()}
+function priceStart(){const x=st.mq[0];st.mg={type:'price',team:x.i,tile:x.k,n:PDN,qi:0,items:null,step:'intro',ans:{},turn:0,wins:st.teams.map(()=>0),res:[],cur:null,here:true,pass:false};st.phase='mg';render();pdFill()}
 function pdFill(){const m=st.mg;pdLoad().then(pool=>{if(st.mg!==m)return;if(pool){if(!m.items)m.items=pdPick(pool);m.err=false;m.items.forEach(it=>{const im=new Image();im.src=it.img})}else m.err=true;render()})}
 const pdOrd=m=>mgOrd(m.team,m.qi);
 const eur=v=>'€'+(Math.round(v*100)/100).toFixed(2).replace('.',',');
@@ -885,7 +887,7 @@ function pdRuler(m,show,pk){const it=m.items[m.qi],ord=pdOrd(m);let h=`<line x1=
   [0,1,10,100,1000].forEach(v=>{const x=pdX(v);h+=`<line x1="${f(x)}" y1="44" x2="${f(x)}" y2="58" stroke="#a59d8c" stroke-width="2"/><text x="${f(x)}" y="76" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="600" fill="#a59d8c">€${v}</text>`});
   for(let d=1;d<1000;d*=10)for(let k=2;k<10;k++){const x=pdX(d*k);h+=`<line x1="${f(x)}" y1="44" x2="${f(x)}" y2="51" stroke="#4a463f" stroke-width="1.2"/>`}
   for(let k=1;k<10;k++){const x=pdX(k/10);h+=`<line x1="${f(x)}" y1="44" x2="${f(x)}" y2="49" stroke="#3d3a34" stroke-width="1"/>`}
-  ord.forEach((k,j)=>{const v=m.ans[k];if(v==null)return;const x=pdX(v),up=j%2?0:1;h+=`<rect x="${f(x-3)}" y="${up?18:24}" width="6" height="${up?26:20}" rx="2" fill="${C(k)}"/><text x="${f(x)}" y="${up?12:18}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="14" fill="${C(k)}">${eur(v)}</text>`});
+  ord.forEach((k,j)=>{const v=m.ans[k];if(v==null||(!show&&(m.lap||{})[k]))return;const x=pdX(v),up=j%2?0:1;h+=`<rect x="${f(x-3)}" y="${up?18:24}" width="6" height="${up?26:20}" rx="2" fill="${C(k)}"/><text x="${f(x)}" y="${up?12:18}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="14" fill="${C(k)}">${eur(v)}</text>`});
   if(pk&&pk.v!=null){const x=pdX(pk.v);h+=`<rect x="${f(x-4)}" y="10" width="8" height="34" rx="3" fill="${pk.c}"/><circle cx="${f(x)}" cy="44" r="8" fill="${pk.c}" stroke="#151412" stroke-width="3"/>`}
   if(show){const x=pdX(it.p);h+=`<g class="snt" style="animation-delay:.3s"><line x1="${f(x)}" y1="0" x2="${f(x)}" y2="58" stroke="#ffd400" stroke-width="4"/><rect x="${f(Math.min(930,Math.max(70,x))-48)}" y="58" width="96" height="26" rx="4" fill="#ffd400"/><text x="${f(Math.min(930,Math.max(70,x)))}" y="77" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="17" fill="#c4121a">${eur(it.p)}</text></g>`}
   if(pk)h+=`<rect class="hit" x="0" y="-6" width="1000" height="96" fill="transparent"/>`;
@@ -899,24 +901,35 @@ function pdBind(S){const host=S.querySelector('.pdr.pick'),inp=S.querySelector('
   host.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();const m=st.mg,v=m.cur||0,step=e.shiftKey?(v<10?1:v<100?10:100):(v<10?.05:v<100?.5:1);pdSet(Math.max(0,v+d*step));if(inp)inp.value=String((st.mg.cur||0).toFixed(2)).replace('.',',')};
   if(inp){inp.oninput=()=>{const t=inp.value.replace(/[^\d,.]/g,'').replace(',','.');const v=parseFloat(t);pdSet(isFinite(v)?v:null)};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){const b=$('pdLock');if(b)b.click()}}}}
 /* Practice only: swap the current product for a new one from the same price band (from a shop not already in this round). */
-function pdSkip(){const m=st.mg,cur=m.items[m.qi];if(!pdPool||!cur)return;const M=pdMem();const others=m.items.filter(x=>x!==cur),sp=!others.some(x=>PDX.has(x.k))&&rand()<.1;const nx=pdOne(pdPool,M,cur.b,others.map(x=>x.k).concat(cur.k),new Set(m.items.map(x=>x.shop)),sp);pdSave(M);m.items[m.qi]=nx;m.ans={};m.turn=0;m.cur=null;m.step='guess';const im=new Image();im.src=nx.img;render()}
+/* The laptop window for pricedrop: one team at a time types its price, then passes the laptop on. */
+function writePrice(){const m=st.mg;if(!m||m.type!=='price'||m.here)return;
+  if(m.step!=='guess'){popTV();return}const ti=pdOrd(m)[m.turn],it=m.items[m.qi];
+  if(m.pass){qWrite('Pass the laptop',`<div class="c"><h1>Price locked.</h1><p>Pass the laptop to ${chip(ti)}</p><button id="go">We're ${esc(st.teams[ti].n)}</button></div>`,d=>{d.getElementById('go').onclick=()=>{m.pass=false;save();render();writePrice()}},SCSS);return}
+  qWrite(`Guess: ${st.teams[ti].n}`,`<div class="k"><span>Product ${m.qi+1} of ${m.n} · ${esc(st.teams[ti].n)}, how much?</span>${chip(ti)}</div><h2 style="margin:6px 0">${esc(it.n)}</h2><p style="color:#8a8a90;margin:0 0 10px">${esc(it.shop)}</p>
+    <label style="display:flex;align-items:center;gap:6px;font:800 40px Inter,system-ui,sans-serif">€<input id="v" inputmode="decimal" autocomplete="off" placeholder="0,00" style="font:inherit;width:100%;background:#2c2c30;color:#fff;border:0;border-radius:10px;padding:8px 12px"></label>
+    <p id="err" style="color:#ff6a5a;min-height:1.4em;margin:6px 0"></p><button id="lock">Lock in</button>`,d=>{const i=d.getElementById('v'),b=d.getElementById('lock');i.focus();
+    const val=()=>{const v=parseFloat(i.value.replace(/[^\d,.]/g,'').replace(',','.'));return isFinite(v)&&v>=0?Math.min(1000,Math.round(v*100)/100):null};
+    i.oninput=()=>{const v=val();b.textContent=v==null?'Lock in':'Lock in '+eur(v)};i.onkeydown=e=>{if(e.key==='Enter')b.click()};
+    b.onclick=()=>{const v=val();if(v==null){d.getElementById('err').textContent='Type a price first.';return}m.ans[ti]=v;(m.lap=m.lap||{})[ti]=true;m.turn++;if(m.turn>=pdOrd(m).length)m.step='locked';else m.pass=true;render();writePrice()}},SCSS)}
+function pdSkip(){const m=st.mg,cur=m.items[m.qi];if(!pdPool||!cur)return;const M=pdMem();const others=m.items.filter(x=>x!==cur),sp=!others.some(x=>PDX.has(x.k))&&rand()<.1;const nx=pdOne(pdPool,M,cur.b,others.map(x=>x.k).concat(cur.k),new Set(m.items.map(x=>x.shop)),sp);pdSave(M);m.items[m.qi]=nx;m.ans={};m.lap={};m.turn=0;m.cur=null;m.pass=false;m.step='guess';const im=new Image();im.src=nx.img;render();writePrice()}
 function pdLock(){const m=st.mg;if(m.cur==null)return;const ord=pdOrd(m);m.ans[ord[m.turn]]=m.cur;m.cur=null;m.turn++;if(m.turn>=ord.length)m.step='locked';render();const i=$('pdIn');if(i)try{i.focus()}catch(e){}}
 function pdReveal(){const m=st.mg,it=m.items[m.qi],ord=pdOrd(m),ds=ord.map(k=>Math.abs(m.ans[k]-it.p)),mn=Math.min(...ds),w=ord.filter((k,j)=>ds[j]===mn);
-  w.forEach(k=>m.wins[k]++);m.res[m.qi]={w};m.step='show';render()}
-function pdNext(){const m=st.mg;if(m.qi<m.n-1){m.qi++;m.ans={};m.turn=0;m.cur=null;m.step='guess';render();return}
+  w.forEach(k=>m.wins[k]++);m.res[m.qi]={w};m.step='show';render();popTV()}
+function pdNext(){const m=st.mg;if(m.qi<m.n-1){m.qi++;m.ans={};m.lap={};m.turn=0;m.cur=null;m.pass=false;m.step='guess';render();writePrice();return}
   const mx=Math.max(...m.wins),lead=st.teams.map((_,i)=>i).filter(i=>m.wins[i]===mx);m.award=lead.length===1&&mx>0?lead[0]:-1;
   if(m.award>=0){st.teams[m.award].s+=2;setTimeout(hop,HOP_DELAY)}m.step='end';render()}
 function priceStage(S){const m=st.mg,skip='<button class="small-link" id="qSkip" type="button">skip mini-game</button>';
   if(m.step==='intro'){S.innerHTML=`<div class="pdmsg"><div class="pdlogo">price<span>drop</span></div>
     <div class="pdrules"><p>5 products, one at a time, from €0 up to €1000.</p><p>Teams take turns guessing the price.</p><p>After 5 products, the team with the most wins gets +2. A tie gets nothing.</p></div></div>
-    <div></div><div class="pda">${m.err?'<span style="color:#ff6a5a">Couldn\'t load the product list.</span><button class="btn" id="pdRetry" type="button">Try again</button>':`<button class="btn" id="pdGo" type="button"${m.items?'':' disabled'}>${m.items?'Start':'Loading products…'}</button>`}${skip}</div>`;return}
+    <div></div><div class="pda">${m.err?'<span style="color:#ff6a5a">Couldn\'t load the product list.</span><button class="btn" id="pdRetry" type="button">Try again</button>':`${m.popFail?'<span style="color:#ff6a5a">Pop-up blocked. Allow pop-ups to use the laptop, or just start here.</span>':''}<button class="btn" id="pdGo" type="button"${m.items?'':' disabled'}>${m.items?'Start':'Loading products…'}</button>${m.items?'<button class="btn sec" id="pdLap" type="button">Guess on the laptop</button>':''}`}${skip}</div>`;return}
   if(m.step==='end'){const mx=Math.max(...m.wins);S.innerHTML=`<div class="pdmsg"><div class="pdlogo">price<span>drop</span></div><div class="pdtot">${st.teams.map((t,i)=>`<div><span style="color:${C(i)}">${esc(t.n)}</span><span>${m.wins[i]} of ${m.n}${m.wins[i]===mx&&m.award===i?' · +2':''}</span></div>`).join('')}</div>
     <p class="pdk">${m.award>=0?`${esc(st.teams[m.award].n)} guessed best and gets +2.`:'Tie at the top. Nobody gets the +2.'}</p></div><div></div><div class="pda"><button class="btn" id="qDone" type="button">Back to the board</button></div>`;return}
   const it=m.items[m.qi],ord=pdOrd(m),show=m.step==='show',ti=ord[m.turn],w=show?m.res[m.qi].w:[];
-  const chips=ord.map((k,j)=>{const v=m.ans[k];if(v!=null)return`<span class="pdc${w.includes(k)?' win':''}" style="--c:${C(k)};background:${C(k)};color:${ON(C(k))}">${esc(st.teams[k].n)} · ${eur(v)}${show?` <i>${w.includes(k)?'· wins':'· off by '+eur(Math.abs(v-it.p))}</i>`:''}</span>`;
+  const chips=ord.map((k,j)=>{const v=m.ans[k];if(v!=null&&!show&&(m.lap||{})[k])return`<span class="pdc" style="--c:${C(k)};background:${C(k)};color:${ON(C(k))}">${esc(st.teams[k].n)} · locked</span>`;if(v!=null)return`<span class="pdc${w.includes(k)?' win':''}" style="--c:${C(k)};background:${C(k)};color:${ON(C(k))}">${esc(st.teams[k].n)} · ${eur(v)}${show?` <i>${w.includes(k)?'· wins':'· off by '+eur(Math.abs(v-it.p))}</i>`:''}</span>`;
     if(m.step==='guess'&&k===ti)return`<span class="pdc now" style="--c:${C(k)}">${esc(st.teams[k].n)} · <b>${m.cur==null?'…':eur(m.cur)}</b></span>`;return`<span class="pdc wait" style="--c:${C(k)}">${esc(st.teams[k].n)}</span>`}).join('');
   const old=S.querySelector('.pdph img');let acts='';
-  if(m.step==='guess')acts=`<span class="pdwho" style="color:${C(ti)}">${esc(st.teams[ti].n)}, your guess</span><label class="pdin">€<input id="pdIn" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Price in euros" value="${m.cur==null?'':m.cur.toFixed(2).replace('.',',')}"></label><button class="btn${m.cur==null?' off':''}" id="pdLock" type="button">${m.cur==null?'Pick a price':'Lock in '+eur(m.cur)}</button>`+(m.qi===0&&m.turn===0?skip:'');
+  if(m.step==='guess'&&!m.here)acts=`<span class="pdwho" style="color:${C(ti)}">${esc(st.teams[ti].n)} · on the laptop</span><button class="btn" id="pdToHere" type="button">Guess on this screen</button>`+(popOpen()?'':'<button class="btn sec" id="pdLap" type="button">Reopen laptop window</button>');
+  else if(m.step==='guess')acts=`<span class="pdwho" style="color:${C(ti)}">${esc(st.teams[ti].n)}, your guess</span><label class="pdin">€<input id="pdIn" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Price in euros" value="${m.cur==null?'':m.cur.toFixed(2).replace('.',',')}"></label><button class="btn${m.cur==null?' off':''}" id="pdLock" type="button">${m.cur==null?'Pick a price':'Lock in '+eur(m.cur)}</button>`+(m.popFail?'<span style="color:#ff6a5a">Pop-up blocked. Allow pop-ups to use the laptop.</span>':'<button class="small-link" id="pdLap" type="button">use the laptop</button>')+(m.qi===0&&m.turn===0?skip:'');
   else if(m.step==='locked')acts=`<button class="btn" id="pdReveal" type="button">Drop the price</button>`;
   else acts=`<span class="pdwho" style="color:#f4ecdc">${w.length>1?'Tie: '+w.map(k=>esc(st.teams[k].n)).join(' and ')+' both win it':esc(st.teams[w[0]].n)+' wins this one'}</span><button class="btn" id="pdNext" type="button">${m.qi<m.n-1?'Next product':'Final result'}</button>`;
   if(st.practice&&m.step!=='show')acts+=`<button class="small-link" id="pdSkip" type="button">Next product</button>`;
@@ -924,9 +937,9 @@ function priceStage(S){const m=st.mg,skip='<button class="small-link" id="qSkip"
     <div class="pdinfo"><div class="pdk">Product ${m.qi+1} of ${m.n}</div><div class="pdn">${esc(it.n)}</div><div class="pdshop">${esc(it.shop)}${it.note?` · <span>${esc(it.note)}</span>`:''}</div>
       <div class="pdtag${show?' drop':''}"><small>Price</small><b>${show?eur(it.p):'€ ?,??'}</b></div>
       <div class="pdchips">${chips}</div>${show?`<div class="pdsrc">Source: ${esc(it.src)} · <a href="${esc(it.url)}" target="_blank" rel="noopener">see the product</a></div>`:''}</div></div>
-    <div class="pdr${m.step==='guess'?' pick':''}">${pdRuler(m,show,m.step==='guess'?{v:m.cur,c:C(ti)}:null)}</div><div class="pda">${acts}</div>`;
+    <div class="pdr${m.step==='guess'&&m.here?' pick':''}">${pdRuler(m,show,m.step==='guess'&&m.here?{v:m.cur,c:C(ti)}:null)}</div><div class="pda">${acts}</div>`;
   const nw=S.querySelector('.pdph img');if(old&&nw&&old.dataset.src===nw.dataset.src)nw.replaceWith(old);
-  if(m.step==='guess')pdBind(S)}
+  if(m.step==='guess'&&m.here)pdBind(S)}
 
 /* Practice: a mini-game on its own from the setup screen (or party/?try=snip). Nothing is saved; it ends back on setup with scores at 0. */
 function tryMg(type){readSetupSafe();prev=prev||null;st.practice=true;st.teams.forEach(t=>t.s=0);st.mq=[{i:0,k:0}];st.used=[];st.wq=false;if(remoteOn())ensurePop();startMg(type)}
@@ -948,7 +961,7 @@ function stage(){const S=$('stage'),m=st.mg,on=st.phase==='mg'&&m,A=document.que
   S.innerHTML=`<div class="rc">${h}<div class="racts">${qActs()}</div></div>`}
 // The quiz's buttons live on the receipt itself, big, under the text.
 function qActs(){const m=st.mg,off=m.here?!qFrame:!popOpen(),ro=m.here?'qHere':'qOpen',skip='<button class="small-link" id="qSkip" type="button">skip mini-game</button>';
-  if(m.step==='intro')return`${m.popFail?'<div class="warn">POP-UP BLOCKED. ALLOW POP-UPS, OR WRITE ON THIS SCREEN WHILE EVERYONE LOOKS AWAY.</div>':''}<button class="btn" id="qOpen" type="button">${popOpen()?'Start writing questions':'Open laptop window'}</button><button class="btn sec" id="qHere" type="button">Write on this screen</button>${skip}`;
+  if(m.step==='intro')return`${m.popFail?'<div class="warn">POP-UP BLOCKED. ALLOW POP-UPS FOR THIS SITE, THEN PRESS THE BUTTON AGAIN.</div>':''}<button class="btn" id="qOpen" type="button">${popOpen()?'Start writing questions':'Open laptop window'}</button>${skip}`;
   if(m.step==='write'||m.step==='answer')return off?`<div class="warn">${m.here?'THE INPUT PANEL IS CLOSED':'THE LAPTOP WINDOW IS CLOSED'}</div><button class="btn" id="${ro}" type="button">${m.here?'Show the input again':'Reopen laptop window'}</button>${skip}`:skip;
   if(m.step==='ready')return`<button class="btn" id="qStart" type="button">Start quiz</button>`;
   if(m.step==='locked')return`<button class="btn" id="qReveal" type="button">Reveal results</button>`;
@@ -987,14 +1000,14 @@ function boardScreen(){let el=document.querySelector('.boardpop');if(st.phase!==
    the laptop never has to reach for the other screen. With nothing to do it stays open, greyed out. */
 const remoteOn=()=>!!(st.popup||st.guessPop);
 let remoteSig='',remoteBtns=[],remoteT=null;
-function remoteSpecial(){const m=st.mg;return st.phase==='secret'||(st.phase==='guess'&&gRemote())||(st.phase==='mg'&&m&&!m.here&&(m.type==='snip'?['guess']:['write','answer']).includes(m.step))}
+function remoteSpecial(){const m=st.mg;return st.phase==='secret'||(st.phase==='guess'&&gRemote())||(st.phase==='mg'&&m&&!m.here&&(m.type==='snip'||m.type==='price'?['guess']:['write','answer']).includes(m.step))}
 const vis=b=>b&&!b.hidden&&b.offsetParent!==null&&getComputedStyle(b).visibility!=='hidden';
 function remoteModel(){let box=null,title='',sub='';const q=s=>document.querySelector(s);
   if(q('.winpop')){box=q('.winpop');title=box.querySelector('.ww').textContent}
   else if(q('.wheelpop')){box=q('.wheelpop');title=box.querySelector('.wpt').textContent;sub=box.querySelector('#wpn').textContent}
   else if(q('.boardpop')){box=q('.boardpop');title='Meet the teams'}
   else if(st.phase==='setup'){return{title:'Setting up the game',sub:'Finish the setup on the TV.',btns:[],cards:[]}}
-  else if(st.phase==='mg'){box=$('stage');title=st.mg&&st.mg.type==='snip'?'snip snip':'Mini-game · quiz'}
+  else if(st.phase==='mg'){box=$('stage');title=st.mg&&st.mg.type==='snip'?'snip snip':st.mg&&st.mg.type==='price'?'pricedrop':'Mini-game · quiz'}
   else{box=$('panel');const h=box.querySelector('h2')||box.querySelector('.kick');title=h?h.textContent:'';const k=box.querySelector('.hint');sub=k?k.textContent:''}
   const all=[...box.querySelectorAll('button')].filter(vis);
   const cards=all.filter(b=>b.dataset.opt!=null).map(b=>({b,l:b.querySelector('.cl').textContent,r:b.querySelector('.cr').textContent,on:b.getAttribute('aria-pressed')==='true'}));
@@ -1073,7 +1086,9 @@ document.addEventListener('click',e=>{
   if(id==='qNext'){qNext();return}
   if(id==='qStart'){qStart();return}
   if(id==='snOpen'){const m=st.mg;m.here=false;if(!ensurePop()){m.popFail=true;render();return}m.popFail=false;snipGo();try{pop.focus()}catch(e){}return}
-  if(id==='snHere'){st.mg.here=true;snipGo();return}
+  if(id==='snHere'){st.mg.here=true;snipGo();popTV();return}
+  if(id==='snToHere'){const m=st.mg;m.here=true;m.pass=false;m.cur=m.cur||1978;popTV();render();return}
+  if(id==='snLap'){const m=st.mg;if(!ensurePop()){m.popFail=true;render();return}m.popFail=false;m.here=false;m.pass=false;render();writeSnip();try{pop.focus()}catch(e){}return}
   if(id==='snLock'){const m=st.mg;m.ans[m.order[m.turn]]=m.cur||1978;m.cur=1978;m.turn++;if(m.turn>=m.order.length)m.step='locked';render();return}
   if(id==='snReveal'){snipReveal();return}
   if(id==='snNext'){snipNext();return}
@@ -1081,7 +1096,9 @@ document.addEventListener('click',e=>{
   if(id==='snRetry'){snipLoad(st.mg.qi);render();return}
   if(id==='qReveal'){qReveal();return}
   if(id==='qDone'){finishMg();return}
-  if(id==='pdGo'){const m=st.mg;if(m.items){m.step='guess';m.qi=0;m.ans={};m.turn=0;m.cur=null;render();const i=$('pdIn');if(i)try{i.focus()}catch(e){}}return}
+  if(id==='pdGo'){const m=st.mg;if(m.items){m.here=true;m.step='guess';m.qi=0;m.ans={};m.lap={};m.turn=0;m.cur=null;render();popTV();const i=$('pdIn');if(i)try{i.focus()}catch(e){}}return}
+  if(id==='pdLap'){const m=st.mg;if(!m.items)return;if(!ensurePop()){m.popFail=true;render();return}m.popFail=false;m.here=false;m.pass=false;if(m.step==='intro'){m.step='guess';m.qi=0;m.ans={};m.lap={};m.turn=0}m.cur=null;render();writePrice();try{pop.focus()}catch(e){}return}
+  if(id==='pdToHere'){const m=st.mg;m.here=true;m.pass=false;m.cur=null;popTV();render();const i=$('pdIn');if(i)try{i.focus()}catch(e){}return}
   if(id==='pdRetry'){pdFill();return}
   if(id==='pdLock'){pdLock();return}
   if(id==='pdReveal'){pdReveal();return}
