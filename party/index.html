@@ -275,6 +275,7 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 @keyframes glow{to{box-shadow:0 0 0 3px #ff5fa8,0 0 110px rgba(255,95,168,.8),0 30px 80px rgba(0,0,0,.6)}}
 .wp .btn.big{min-height:68px;font-size:24px;padding:0 48px}
 .winpop{position:fixed;inset:0;z-index:46;background:rgba(5,5,10,.6);display:grid;place-items:center;padding:3vh 3vw}
+.wsub{font-weight:700;color:var(--mute)}
 .wn{background:var(--bg);border:3px solid var(--ink);border-radius:22px;box-shadow:10px 10px 0 var(--pk);padding:clamp(16px,3vh,30px) clamp(20px,3vw,40px);display:grid;justify-items:center;gap:clamp(8px,1.5vh,14px);max-height:94vh;animation:popin .6s cubic-bezier(.2,1.5,.4,1)}
 .wn .wk{font:800 14px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--pk)}
 .wn .ww{font:800 clamp(44px,6vw,92px)/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.05em;text-shadow:5px 4px 0 var(--ink);text-align:center}
@@ -565,9 +566,17 @@ function hop(){clearTimeout(hopT);if(!disp||disp.length!==st.teams.length)disp=s
   document.querySelectorAll('#scores .sc').forEach((el,i)=>{const p=el.querySelector('.pt');if(p&&disp[i]!=null)p.textContent=disp[i];el.classList.toggle('moving',disp[i]!==st.teams[i].s)});
   if(more)hopT=setTimeout(hop,HOP);else{hopT=null;afterHop()}}
 function winner(){const w=st.teams.map((t,i)=>i).filter(i=>st.teams[i].s>=st.goal).sort((a,b)=>st.teams[b].s-st.teams[a].s);if(!w.length)return null;const top=st.teams[w[0]].s;return w.filter(i=>st.teams[i].s===top).length>1?null:w[0]}
-function afterHop(){if(st.phase!=='reveal'||document.querySelector('.wheelpop,.winpop'))return;const w=winner();if(w!=null){showWin(w);return}if(st.wq&&(st.mq||[]).length){st.wq=false;save();setTimeout(openWheel,300)}}
-function showWin(w){if(st.won)return;st.won=true;save();const c=C(w),el=document.createElement('div');el.className='winpop';
-  el.innerHTML=`<div class="wn" role="dialog" aria-label="Winner"><div class="wk">we have a winner</div><div class="ww" style="color:${c}">${esc(st.teams[w].n)} wins!</div><div class="wsc">${[...st.teams.keys()].sort((a,b)=>st.teams[b].s-st.teams[a].s).map(i=>`<span class="tag" style="--o:${ON(C(i))};--c:${C(i)}">${esc(st.teams[i].n)} · ${st.teams[i].s}</span>`).join('')}</div><svg id="trkW" role="img" aria-label="Final board"></svg><div class="row"><button class="btn" id="restart" type="button">Play again</button><button class="btn sec" id="winClose" type="button">Close</button></div></div>`;
+/* The winner is checked whenever the score animation ends, whatever screen the game is on (except mid mini-game,
+   which checks when it ends), so pressing "Next round" early can't skip it. */
+function afterHop(){const w=winner();if(w!=null&&!['setup','mg'].includes(st.phase)&&!st.practice){if(!document.querySelector('.winpop'))showWin(w);return}
+  if(st.phase!=='reveal'||document.querySelector('.wheelpop,.winpop'))return;if(st.wq&&(st.mq||[]).length){st.wq=false;save();setTimeout(openWheel,300)}}
+/* After a win: back to the New game screen with every score, the board and the rounds reset.
+   Team names, colours, settings and the deck are kept. */
+function toMenu(){document.querySelectorAll('.winpop,.wheelpop').forEach(e=>e.remove());if(qFrame){qFrame.remove();qFrame=null}clearTimeout(hopT);hopT=null;
+  Object.assign(st,{round:0,phase:'setup',card:null,opts:[],picked:true,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[],bag:null,minis:[],mq:[],mg:null,back:null,used:[],won:false,wq:false,practice:false});
+  st.teams.forEach(t=>t.s=0);prev=null;disp=null;save();render();popTV()}
+function showWin(w){if(st.won&&document.querySelector('.winpop'))return;st.won=true;save();const c=C(w),el=document.createElement('div');el.className='winpop';
+  el.innerHTML=`<div class="wn" role="dialog" aria-label="Winner"><div class="wk">we have a winner</div><div class="ww" style="color:${c}">${esc(st.teams[w].n)} wins!</div><div class="wsc">${[...st.teams.keys()].sort((a,b)=>st.teams[b].s-st.teams[a].s).map(i=>`<span class="tag" style="--o:${ON(C(i))};--c:${C(i)}">${esc(st.teams[i].n)} · ${st.teams[i].s}</span>`).join('')}</div><svg id="trkW" role="img" aria-label="Final board"></svg><div class="wsub">The game is finished.</div><div class="row"><button class="btn" id="winMenu" type="button">Back to the menu</button></div></div>`;
   document.body.appendChild(el);track($('trkW'));const cols=[c,c,'#ff5ca8','#ffd23f'];confetti(cols);setTimeout(()=>confetti(cols),1800);setTimeout(()=>confetti(cols),3600)}
 function cellXY(k,cols,sz,H){const r=Math.floor(k/cols),c=r%2?cols-1-(k%cols):k%cols;return[c*sz+sz/2,H-(r*sz+sz/2)]}
 function track(sv,drop){
@@ -641,7 +650,7 @@ function panel(){
   }else if(st.phase==='reveal'){
     const L=st.last,w=winner(),tie=st.teams.some(t=>t.s>=st.goal)&&w==null;
     h=`<div class="rdone"><span class="kick" style="flex-basis:100%">Round ${st.round+1} done</span>${st.teams.map((t,i)=>`<span class="tag" style="--o:${ON(C(i))};--c:${C(i)}">${esc(t.n)} +${L.pts[i]}</span>`).join('')}</div>`;
-    if(w!=null)h+=`<div class="row"><button class="btn big" id="restart" type="button">Play again</button></div>`;
+    if(w!=null)h+=`<div class="row"><button class="btn big" id="winShow" type="button">See the winner</button></div>`;
     else if((st.mq||[]).length)h+=`<div class="row"><button class="btn big" id="mgGo" type="button">Mini-game</button></div>`;
     else h+=`<div class="row"><button class="btn big" id="next" type="button">${tie?'Tiebreak round':'Next round'}</button></div>`;
   }
@@ -1104,13 +1113,15 @@ document.addEventListener('click',e=>{
   if(id==='pdReveal'){pdReveal();return}
   if(id==='pdNext'){pdNext();return}
   if(id==='pdSkip'){pdSkip();return}
-  if(id==='next'){st.round++;newRound();return}
+  if(id==='next'){const w=winner();if(w!=null&&!st.practice){showWin(w);return}st.round++;newRound();return}
+  if(id==='winMenu'){toMenu();return}
+  if(id==='winShow'){const w=winner();if(w!=null)showWin(w);return}
 });
 function norm(x){if(x.card&&x.opts){const m=x.opts.find(o=>o[0]===x.card[0]&&o[1]===x.card[1]);if(m)x.card=m}if(!x.opts)x.opts=x.card?[x.card]:[];if(!x.choices)x.choices=2;if(!x.every)x.every=5;if(x.picked==null)x.picked=true;if(x.deck&&x.deck.length&&typeof x.deck[0]==='number')x.deck=[];(x.teams||[]).forEach((t,i)=>{if(!t.c)t.c=PAL[i]});return x}
 // Every visit opens on a fresh "New game" screen. Team names, colours and settings are kept;
 // an unfinished game is kept aside so it can still be continued from a small link.
 function start(d){setMode(LS.get('pmode','light'));
-  if(d&&d.teams){norm(d);if(d.phase&&d.phase!=='setup'&&(d.round||d.teams.some(t=>t.s>0)))prev=JSON.parse(JSON.stringify(d));
+  if(d&&d.teams){norm(d);if(d.phase&&d.phase!=='setup'&&!d.won&&(d.round||d.teams.some(t=>t.s>0)))prev=JSON.parse(JSON.stringify(d));
     ['goal','every','choices','popup','guessPop'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});st.teams=d.teams.map(t=>({n:t.n,c:t.c,p:t.p||2,s:0}))}
   Object.assign(st,{round:0,phase:'setup',card:null,opts:[],picked:true,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[],bag:null,minis:[],mq:[],mg:null,back:null,used:[],won:false,wq:false});disp=null;
   render();const t=new URLSearchParams(location.search).get('try');if(t&&MGS.some(g=>g.id===t))tryMg(t)}
