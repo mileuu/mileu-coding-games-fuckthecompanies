@@ -387,6 +387,9 @@ input:focus{border-color:var(--ink)}
 .wpg{font:700 clamp(40px,5vw,72px)/1 'Space Grotesk',Inter,sans-serif;color:#ff5fa8;letter-spacing:-.04em}
 .wp .btn{background:#ff5fa8;color:#111119;box-shadow:none;min-height:56px;padding:0 34px;font-size:19px}
 .wp .btn:hover{background:#fff;color:#111119}
+.wtogs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.wtogs[hidden]{display:none}
+.wtog{border:2px solid var(--c);background:none;color:#9a9ab8;border-radius:999px;padding:6px 16px;min-height:38px;font:700 15px Inter,sans-serif;cursor:pointer;text-decoration:line-through}
+.wtog[aria-pressed=true]{background:var(--c);color:#111119;text-decoration:none}
 .app.mgon.mg-quiz .stage{background:#3a3c42 repeating-linear-gradient(90deg,#3a3c42 0 24px,#43464d 24px 44px);border-radius:16px;margin-top:12px;align-content:start;justify-items:center;padding:clamp(12px,2.4vh,28px) 16px 28px}
 .rc{position:relative;width:min(760px,100%);background:#fbfaf4;color:#1c1c1c;font:500 clamp(16px,1.5vw,22px)/1.45 ui-monospace,Menlo,Consolas,monospace;padding:clamp(16px,2.4vh,28px) clamp(18px,2.4vw,36px) clamp(18px,2.6vh,30px);display:grid;gap:clamp(4px,.8vh,10px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:printin .5s ease-out}
 .rc::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,#fbfaf4 0),linear-gradient(45deg,transparent 8px,#fbfaf4 0);background-size:16px 16px;background-position:left bottom}
@@ -437,9 +440,9 @@ const PAL=['#ff4f9a','#2a52be','#00a2a8','#ffb511','#ff6c2f','#765ba7','#00a95c'
 const ON=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(.299*r+.587*g+.114*b)>150?'#1b1f4a':'#fffaf0'};
 const C=i=>st.teams[i].c||PAL[i];
 const CARDS=[["Hot","Cold"],["Overrated","Underrated"],["Useless","Useful"],["Boring","Exciting"],["Cheap","Expensive"],["Healthy","Unhealthy"],["Easy to spell","Hard to spell"],["Smells bad","Smells good"],["Sad song","Happy song"],["Normal pet","Weird pet"],["Soft","Hard"],["Villain","Hero"],["Rough","Smooth"],["Fantasy","Reality"],["Old-fashioned","Futuristic"],["Small talk topic","Deep talk topic"],["Bad habit","Good habit"],["Forgettable","Unforgettable"],["Easy job","Hard job"],["Quiet place","Loud place"],["Mild","Spicy"],["Casual","Formal"],["Bad movie","Great movie"],["Ugly animal","Cute animal"],["Fragile","Indestructible"],["Morning thing","Night thing"],["Underpaid","Overpaid"],["Unknown","Famous"],["Dangerous","Safe"],["Snack","Meal"],["Lazy sport","Exhausting sport"],["Mainstream","Niche"],["Basic","Fancy"],["Tastes bad","Tastes good"],["Short-lived","Lasts forever"],["Wet","Dry"],["Unpopular opinion","Popular opinion"],["Bad gift","Great gift"],["Kid's food","Adult food"],["Peaceful","Chaotic"],["Low skill","High skill"],["Thing to do alone","Thing to do with friends"],["Ethical","Unethical"],["Disgusting","Delicious"],["Tiny","Huge"],["Annoying","Charming"],["Worst superpower","Best superpower"],["Unreliable","Reliable"],["Romantic","Unromantic"],["Cheesy pickup line","Smooth pickup line"],["Normal thing to own","Weird thing to own"],["Underrated city","Overrated city"],["Smart","Dumb"],["Light","Heavy"],["Comedy","Drama"],["Relaxing","Stressful"],["Rare","Common"],["Good for a first date","Bad for a first date"],["Introvert activity","Extrovert activity"],["Sweet","Savory"],["Analog","Digital"],["Guilty pleasure","Proud pleasure"],["Ordinary","Magical"],["Classy","Trashy"],["Waste of money","Worth every cent"],["Feels like 5 minutes","Feels like 5 hours"],["Bad name for a boat","Great name for a boat"],["Simple","Complicated"],["Calm animal","Wild animal"],["Inside","Outside"]];
-const W=0.04; // width of one scoring band as a share of the dial
+const W=0.052; // width of one scoring band as a share of the dial (1.3x the original 0.04)
 // Default settings for a first game: 2 teams (orange, yellow) of 2 players, 2 cards to pick from, a mini-game every 5 steps, 30 steps to win, secret target on the laptop.
-const st={teams:[{n:"Team A",s:0,c:'#ff6c2f',p:2},{n:"Team B",s:0,c:'#ffb511',p:2}],goal:30,every:5,choices:2,popup:true,guessPop:false,round:0,phase:'setup',card:null,target:.5,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[]};
+const st={teams:[{n:"Team A",s:0,c:'#ff6c2f',p:2},{n:"Team B",s:0,c:'#ffb511',p:2}],goal:20,every:4,choices:2,popup:true,guessPop:false,round:0,phase:'setup',card:null,target:.5,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rand=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}catch(e){return Math.random()}};
@@ -573,7 +576,7 @@ function afterHop(){const w=winner();if(w!=null&&!['setup','mg'].includes(st.pha
 /* After a win: back to the New game screen with every score, the board and the rounds reset.
    Team names, colours, settings and the deck are kept. */
 function toMenu(){document.querySelectorAll('.winpop,.wheelpop').forEach(e=>e.remove());if(qFrame){qFrame.remove();qFrame=null}clearTimeout(hopT);hopT=null;
-  Object.assign(st,{round:0,phase:'setup',card:null,opts:[],picked:true,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[],bag:null,minis:[],mq:[],mg:null,back:null,used:[],won:false,wq:false,practice:false});
+  Object.assign(st,{mgOff:[],round:0,phase:'setup',card:null,opts:[],picked:true,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[],bag:null,minis:[],mq:[],mg:null,back:null,used:[],won:false,wq:false,practice:false});
   st.teams.forEach(t=>t.s=0);prev=null;disp=null;save();render();popTV()}
 function showWin(w){if(st.won&&document.querySelector('.winpop'))return;st.won=true;save();const c=C(w),el=document.createElement('div');el.className='winpop';
   el.innerHTML=`<div class="wn" role="dialog" aria-label="Winner"><div class="wk">we have a winner</div><div class="ww" style="color:${c}">${esc(st.teams[w].n)} wins!</div><div class="wsc">${[...st.teams.keys()].sort((a,b)=>st.teams[b].s-st.teams[a].s).map(i=>`<span class="tag" style="--o:${ON(C(i))};--c:${C(i)}">${esc(st.teams[i].n)} · ${st.teams[i].s}</span>`).join('')}</div><svg id="trkW" role="img" aria-label="Final board"></svg><div class="wsub">The game is finished.</div><div class="row"><button class="btn" id="winMenu" type="button">Back to the menu</button></div></div>`;
@@ -581,7 +584,7 @@ function showWin(w){if(st.won&&document.querySelector('.winpop'))return;st.won=t
 function cellXY(k,cols,sz,H){const r=Math.floor(k/cols),c=r%2?cols-1-(k%cols):k%cols;return[c*sz+sz/2,H-(r*sz+sz/2)]}
 function track(sv,drop){
   sv=sv||$('trk');const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
-  const G=Math.max(1,st.goal),N=G+1,ev=st.every||7;if(!disp||disp.length!==st.teams.length)disp=st.teams.map(t=>t.s);
+  const G=Math.max(1,st.goal),N=G+1,ev=st.every>0?st.every:0;if(!disp||disp.length!==st.teams.length)disp=st.teams.map(t=>t.s);
   let best=null;for(let c=3;c<=12;c++){const rows=Math.ceil(N/c),sz=Math.min((W-8)/c,(H-8)/rows);if(!best||sz>best.sz)best={c,rows,sz}}
   const {c:cols,rows,sz}=best,ox=(W-cols*sz)/2,oy=(H-rows*sz)/2,XY=k=>{const[x,y]=cellXY(k,cols,sz,rows*sz);return[ox+x,oy+y]};
   const used=new Set((st.used||[]).filter(k=>!(st.mq||[]).some(x=>x.k===k))),B='var(--ink)',K='var(--pk)',cs=sz*.82,rr=Math.max(4,sz*.16),fs=Math.max(11,Math.min(15,sz*.22));
@@ -602,11 +605,11 @@ function track(sv,drop){
 // A mini-game tile fires once per game: the first team to reach it plays it, then it turns grey for everyone.
 /* Tiles every N steps start a mini-game, once per tile. If several teams cross the same tile in the same round,
    they all "reached" it: one of them is picked at random (not announced) to be the hitting team. */
-function miniHits(pts){const ev=st.every||7,used=new Set(st.used||[]),by=new Map();st.teams.forEach((t,i)=>{const nw=Math.min(t.s,st.goal),old=Math.min(t.s-pts[i],st.goal);for(let k=old+1;k<=nw;k++)if(k<st.goal&&k%ev===0&&!used.has(k)){if(!by.has(k))by.set(k,[]);by.get(k).push(i)}});
+function miniHits(pts){const ev=st.every>0?st.every:0;if(!ev)return[];const used=new Set(st.used||[]),by=new Map();st.teams.forEach((t,i)=>{const nw=Math.min(t.s,st.goal),old=Math.min(t.s-pts[i],st.goal);for(let k=old+1;k<=nw;k++)if(k<st.goal&&k%ev===0&&!used.has(k)){if(!by.has(k))by.set(k,[]);by.get(k).push(i)}});
   const out=[...by.keys()].sort((a,b)=>a-b).map(k=>{used.add(k);const w=by.get(k);return{i:w[Math.floor(rand()*w.length)],k,all:w.length>1?w:null}});st.used=[...used];return out}
 const hitWho=x=>x.all?(x.all.length===st.teams.length?(x.all.length===2?'Both teams':'All teams'):x.all.map(i=>esc(st.teams[i].n)).join(' and ')):null;
 const trkRO=new ResizeObserver(()=>track());trkRO.observe($('trk'));
-document.addEventListener('input',e=>{if(e.target.id==='goal'){const g=parseInt(e.target.value,10);if(g>0){st.goal=g;track()}}});
+document.addEventListener('input',e=>{if(e.target.id==='every'){readSetup();panel();track();return}if(e.target.id==='goal'){const g=parseInt(e.target.value,10);if(g>0){st.goal=g;track()}}});
 function scores(){
   track();save();
   const g=st.round%st.teams.length;
@@ -624,7 +627,7 @@ function panel(){
     <div class="sbox"><h3>Game</h3>
       <div class="srow"><span class="lbl">Deck of cards</span><div class="deckline"><b>${esc(dk.name)}</b><span>${dk.n} cards</span><button class="mini" id="cardsBtn2" type="button">Change deck</button></div></div>
       <div class="srow"><span class="lbl">Cards the clue-giver picks from</span><div class="chips">${[1,2,3].map(n=>`<button type="button" class="chip" data-ch="${n}" aria-pressed="${(st.choices||1)===n}">${n}</button>`).join('')}</div></div>
-      <div class="srow"><span class="lbl">Mini-game every</span><div class="chips">${[5,6,7,8,9,10].map(n=>`<button type="button" class="chip" data-ev="${n}" aria-pressed="${(st.every||7)===n}">${n}</button>`).join('')}<span class="lbl" style="align-self:center">steps</span></div></div>
+      <div class="srow"><span class="lbl">Mini-game every</span><div class="chips"><select id="every" aria-label="Mini-game every how many steps" style="min-height:36px;padding:4px 10px">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${(st.every>0?st.every:0)===n?' selected':''}>${n?n:'None'}</option>`).join('')}</select><span class="lbl" style="align-self:center">${st.every>0?'steps':'(no mini-games)'}</span></div></div>
       <label style="width:140px">Steps to win<input type="number" id="goal" min="5" max="99" value="${st.goal}"></label></div>
     <div class="sbox"><h3>Laptop</h3>
       <div class="srow"><span class="lbl">Secret target for the clue-giver</span><div class="chips"><button type="button" class="chip" data-pop="0" aria-pressed="${!st.popup}">On this screen</button><button type="button" class="chip" data-pop="1" aria-pressed="${!!st.popup}">Pop-up on the laptop</button></div></div>
@@ -713,27 +716,32 @@ const chip=i=>`<span class="t" style="background:${C(i)};color:${ON(C(i))}">${es
    2 games = 50/50, 3 = thirds...). The game is picked with crypto randomness and the needle lands on a random spot inside its slice. */
 const MGS=[{id:'quiz',name:'quiz',col:'#ff5fa8'},{id:'snip',name:'snip snip',col:'#d9d9de'},{id:'price',name:'pricedrop',col:'#ffd400'}];
 const SLICES=MGS.map(m=>m.id);
+// Mini-games switched off on the record (tap a name under it); the record only holds the ones still on.
+const liveMgs=()=>{const off=st.mgOff||[],l=MGS.filter(m=>!off.includes(m.id));return l.length?l:MGS};
 // The record window opens on its own when a team lands on a mini-game tile; the team presses Spin.
 const WSPIN={n:SLICES.length,seg:360/SLICES.length,P:35};
-function openWheel(){if(document.querySelector('.wheelpop')||!(st.mq||[]).length||st.phase!=='reveal')return;const n=SLICES.length,seg=360/n,P=35,R0=200;
+function recG(){const L=liveMgs(),n=L.length,seg=360/n,R0=200;
   const pt=(a,r)=>[R0+r*Math.sin(a*Math.PI/180),R0-r*Math.cos(a*Math.PI/180)],wd=(a0,a1,r)=>{const p=pt(a0,r),q=pt(a1,r);return`M${R0} ${R0}L${f(p[0])} ${f(p[1])}A${r} ${r} 0 0 1 ${f(q[0])} ${f(q[1])}Z`};
   let g='';for(let k=0;k<26;k++)g+=`<circle cx="200" cy="200" r="${186-k*3.1}" fill="none" stroke="${k%5?'#24242e':'#30303c'}" stroke-width="1"/>`;
   g+=`<path d="M200 200L${f(pt(-14,186)[0])} ${f(pt(-14,186)[1])}A186 186 0 0 1 ${f(pt(14,186)[0])} ${f(pt(14,186)[1])}Z" fill="#fff" opacity=".04"/>`;
-  SLICES.forEach((nm,i)=>{const live=MGS.find(x=>x.id===nm);g+=n===1?`<circle cx="200" cy="200" r="104" fill="${live.col}"/>`:`<path d="${wd(i*seg,(i+1)*seg,104)}" fill="${live.col}" stroke="#111119" stroke-width="2.5"/>`;
+  L.forEach((live,i)=>{g+=n===1?`<circle cx="200" cy="200" r="104" fill="${live.col}"/>`:`<path d="${wd(i*seg,(i+1)*seg,104)}" fill="${live.col}" stroke="#111119" stroke-width="2.5"/>`;
     const a=(i+.5)*seg,[x,y]=n===1?[200,150]:pt(a,66);g+=`<text x="${f(x)}" y="${f(y)}" transform="rotate(${f(n===1?0:a)} ${f(x)} ${f(y)})" text-anchor="middle" dominant-baseline="central" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="24" fill="#111119">${live.name}</text>`});
-  g+=`<circle cx="200" cy="200" r="9" fill="#111119"/><circle cx="200" cy="200" r="3" fill="#9a9ab8"/>`;
+  g+=`<circle cx="200" cy="200" r="9" fill="#111119"/><circle cx="200" cy="200" r="3" fill="#9a9ab8"/>`;return g}
+const wTogs=()=>{const off=st.mgOff||[];return MGS.map(m=>{const on=!off.includes(m.id);return`<button type="button" class="wtog" data-wt="${m.id}" aria-pressed="${on}" style="--c:${m.col}">${on?'✓ ':''}${m.name}</button>`}).join('')};
+function openWheel(){if(document.querySelector('.wheelpop')||!(st.mq||[]).length||st.phase!=='reveal')return;const P=35,R0=200,g=recG();
+  const pt=(a,r)=>[R0+r*Math.sin(a*Math.PI/180),R0-r*Math.cos(a*Math.PI/180)];
   const [tx,ty]=pt(P,92);
   const el=document.createElement('div');el.className='wheelpop';el.innerHTML=`<div class="wp" role="dialog" aria-label="Mini-game wheel"><div class="wpk">side B · track ${st.mq[0].k}</div><div class="wpt">mini-game!</div>
     <svg viewBox="0 0 400 400" class="rec" aria-hidden="true"><circle cx="200" cy="200" r="194" fill="#050507"/><g id="recG" style="transform-origin:200px 200px">${g}</g>
     <circle cx="360" cy="44" r="20" fill="#2a2a35" stroke="#c9c9d6" stroke-width="3"/><circle cx="360" cy="44" r="7" fill="#c9c9d6"/><path d="M360 44L338 168L${f(tx+8)} ${f(ty-10)}" fill="none" stroke="#c9c9d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="${f(tx-6)}" y="${f(ty-16)}" width="24" height="16" rx="3" fill="#ff5fa8" transform="rotate(-35 ${f(tx+6)} ${f(ty-8)})"/></svg>
-    <div class="wpn" id="wpn">${hitWho(st.mq[0])?hitWho(st.mq[0])+' reached':tag(st.mq[0].i)+' hit'} tile ${st.mq[0].k}</div><button class="btn big" id="wpSpin" type="button">Spin the record</button><button class="btn" id="wpGo" type="button" hidden>Play</button></div>`;
+    <div class="wpn" id="wpn">${hitWho(st.mq[0])?hitWho(st.mq[0])+' reached':tag(st.mq[0].i)+' hit'} tile ${st.mq[0].k}</div><div class="wtogs" id="wtogs" aria-label="Mini-games on the record">${wTogs()}</div><button class="btn big" id="wpSpin" type="button">Spin the record</button><button class="btn" id="wpGo" type="button" hidden>Play</button></div>`;
   document.body.appendChild(el);el.querySelector('#wpSpin').focus()}
-function spinWheel(){const el=document.querySelector('.wheelpop');if(!el||el.dataset.spun)return;el.dataset.spun=1;const {n,seg,P}=WSPIN,wp=el.querySelector('.wp');
+function spinWheel(){const el=document.querySelector('.wheelpop');if(!el||el.dataset.spun)return;el.dataset.spun=1;const L=liveMgs(),n=L.length,seg=360/n,P=35,wp=el.querySelector('.wp');el.querySelector('#wtogs').hidden=true;
   el.querySelector('#wpSpin').hidden=true;el.querySelector('.wpt').textContent='spinning…';
   const pick=Math.floor(rand()*n),jit=(rand()-.5)*seg*(n===1?1:.8),
     rot=360*(14+Math.floor(rand()*6))+P-((pick+.5)*seg)+jit,G=el.querySelector('#recG'),slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
   G.style.transition=slow?'none':'transform 9s cubic-bezier(.06,.8,.12,1)';if(!slow){wp.classList.add('spinning');setTimeout(()=>wp.classList.remove('spinning'),6200)}requestAnimationFrame(()=>requestAnimationFrame(()=>{G.style.transform=`rotate(${rot}deg)`}));
-  setTimeout(()=>{const nm=MGS[pick].name;el.dataset.mg=MGS[pick].id;el.querySelector('.wpt').textContent='now playing';el.querySelector('#wpn').innerHTML=`<b class="wpg">${nm}</b>`;const b=el.querySelector('#wpGo');b.hidden=false;b.textContent=`Play ${nm}`;b.focus()},slow?300:9300)}
+  setTimeout(()=>{const nm=L[pick].name;el.dataset.mg=L[pick].id;el.querySelector('.wpt').textContent='now playing';el.querySelector('#wpn').innerHTML=`<b class="wpg">${nm}</b>`;const b=el.querySelector('#wpGo');b.hidden=false;b.textContent=`Play ${nm}`;b.focus()},slow?300:9300)}
 /* Who guesses first in a mini-game: the team that hit the tile has a small edge. On the 1st, 3rd, 5th... photo/product/question
    the other team(s) go first and the hitting team goes last; on the 2nd, 4th... the hitting team goes first. */
 function mgOrd(team,qi){const N=st.teams.length,a=qi%2?team:(team+1)%N;return st.teams.map((_,j)=>(a+j)%N)}
@@ -1046,7 +1054,7 @@ function syncRemote(){clearTimeout(remoteT);remoteT=null;
 new MutationObserver(()=>{if(!remoteT)remoteT=setTimeout(syncRemote,80)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-pressed']});
 function readSetupSafe(){if($('tn0'))readSetup()}
 function newRound(){drawCard();st.target=newTarget();st.guesses=st.teams.map(()=>null);const n=st.teams.length,s=st.round%n;st.order=st.teams.map((_,i)=>(i+s+1)%n);st.turn=0;st.pos=.5;st.gHere=false;st.phase='giver';render()}
-function readSetup(){st.teams.forEach((t,i)=>{const v=$('tn'+i).value.trim();t.n=v||`Team ${i+1}`;const p=parseInt(($('tp'+i)||{}).value,10);t.p=p>0?Math.min(12,p):(t.p||2)});const g=parseInt($('goal').value,10);st.goal=g>0?g:35;track()}
+function readSetup(){st.teams.forEach((t,i)=>{const v=$('tn'+i).value.trim();t.n=v||`Team ${i+1}`;const p=parseInt(($('tp'+i)||{}).value,10);t.p=p>0?Math.min(12,p):(t.p||2)});const g=parseInt($('goal').value,10);st.goal=g>0?g:20;const e=$('every');if(e)st.every=+e.value;track()}
 function setPos(e){const s=$('dial'),m=s.getScreenCTM();if(!m)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());let a=Math.atan2(200-p.y,p.x-200);if(a<0)a=p.x<200?Math.PI:0;st.pos=Math.min(1,Math.max(0,1-a/Math.PI));draw()}
 let drag=false;
 $('fig').addEventListener('pointerdown',e=>{if(st.phase!=='guess'||gRemote())return;drag=true;$('fig').setPointerCapture(e.pointerId);setPos(e)});
@@ -1080,13 +1088,13 @@ document.addEventListener('click',e=>{
   if(id==='reroll'){st.target=newTarget();draw();return}
   if(b.dataset.opt){st.card=st.opts[+b.dataset.opt];st.picked=true;if(st.popup){beginPeek();return}render();return}
   if(b.dataset.ch){readSetup();st.choices=+b.dataset.ch;panel();return}
-  if(b.dataset.ev){readSetup();st.every=+b.dataset.ev;panel();track();return}
   if(id==='hide'){if((st.opts||[]).length>1){st.deck.unshift(...st.opts.filter(o=>o!==st.card));st.opts=[st.card]}startGuessing();return}
   if(id==='lock'){doLock();return}
   if(id==='undo'){doUndo();return}
   if(id==='modeBtn'){setMode(document.documentElement.dataset.mode==='dark'?'light':'dark');return}
   if(id==='mgGo'){openWheel();return}
   if(id==='wpSpin'){spinWheel();return}
+  if(b.dataset.wt){const w=document.querySelector('.wheelpop');if(!w||w.dataset.spun)return;const off=new Set(st.mgOff||[]),k=b.dataset.wt;if(off.has(k))off.delete(k);else if(MGS.length-off.size>1)off.add(k);else{const n=w.querySelector('#wpn'),o=n.textContent;n.textContent='Keep at least one mini-game on the record';setTimeout(()=>{if(!w.dataset.spun)n.textContent=o},1600);return}st.mgOff=[...off];save();w.querySelector('#recG').innerHTML=recG();w.querySelector('#wtogs').innerHTML=wTogs();syncRemote();return}
   if(id==='winClose'){const w=document.querySelector('.winpop');if(w)w.remove();return}
   if(id==='wpGo'){const w=document.querySelector('.wheelpop'),t=w&&w.dataset.mg;if(w)w.remove();startMg(t);return}
   if(id==='qOpen'){st.mg.here=false;if(!ensurePop()){st.mg.popFail=true;render();return}st.mg.popFail=false;if(st.mg.step==='intro')st.mg.step='write';render();writeQuiz();try{pop.focus()}catch(e){}return}
@@ -1117,12 +1125,12 @@ document.addEventListener('click',e=>{
   if(id==='winMenu'){toMenu();return}
   if(id==='winShow'){const w=winner();if(w!=null)showWin(w);return}
 });
-function norm(x){if(x.card&&x.opts){const m=x.opts.find(o=>o[0]===x.card[0]&&o[1]===x.card[1]);if(m)x.card=m}if(!x.opts)x.opts=x.card?[x.card]:[];if(!x.choices)x.choices=2;if(!x.every)x.every=5;if(x.picked==null)x.picked=true;if(x.deck&&x.deck.length&&typeof x.deck[0]==='number')x.deck=[];(x.teams||[]).forEach((t,i)=>{if(!t.c)t.c=PAL[i]});return x}
+function norm(x){if(x.card&&x.opts){const m=x.opts.find(o=>o[0]===x.card[0]&&o[1]===x.card[1]);if(m)x.card=m}if(!x.opts)x.opts=x.card?[x.card]:[];if(!x.choices)x.choices=2;if(x.every==null)x.every=4;if(x.picked==null)x.picked=true;if(x.deck&&x.deck.length&&typeof x.deck[0]==='number')x.deck=[];(x.teams||[]).forEach((t,i)=>{if(!t.c)t.c=PAL[i]});return x}
 // Every visit opens on a fresh "New game" screen. Team names, colours and settings are kept;
 // an unfinished game is kept aside so it can still be continued from a small link.
 function start(d){setMode(LS.get('pmode','light'));
   if(d&&d.teams){norm(d);if(d.phase&&d.phase!=='setup'&&!d.won&&(d.round||d.teams.some(t=>t.s>0)))prev=JSON.parse(JSON.stringify(d));
-    ['goal','every','choices','popup','guessPop'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});st.teams=d.teams.map(t=>({n:t.n,c:t.c,p:t.p||2,s:0}))}
+    const fresh=LS.get('pdef',0)<2;LS.set('pdef',2);['goal','every','choices','popup','guessPop'].forEach(k=>{if(d[k]!=null&&!(fresh&&(k==='goal'||k==='every')))st[k]=d[k]});st.teams=d.teams.map(t=>({n:t.n,c:t.c,p:t.p||2,s:0}))}
   Object.assign(st,{round:0,phase:'setup',card:null,opts:[],picked:true,guesses:[],order:[],turn:0,pos:.5,last:null,deck:[],bag:null,minis:[],mq:[],mg:null,back:null,used:[],won:false,wq:false});disp=null;
   render();const t=new URLSearchParams(location.search).get('try');if(t&&MGS.some(g=>g.id===t))tryMg(t)}
 window.claude?.hot?.snapshot?.(()=>st);
